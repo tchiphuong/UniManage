@@ -96,7 +96,17 @@ Regenerate: Open `CoreCommon.tt` → Right-click → "Run Custom Tool".
 | `TranslateHelper`  | `GetLanguageSuffix()`, `TranslateAsync()`                                |
 | `CacheHelper`      | `BuildKey()`, `RemoveByPatternAsync()`                                   |
 
-## MediatR Pipeline Order
+## WebApi Middleware & MediatR Pipeline Order
+
+### HTTP Middleware Order (`Program.cs`)
+`ForwardedHeaders → CorrelationIdMiddleware → ResponseCompression → RateLimiter → ExceptionHandlingMiddleware → SecurityHeadersMiddleware → CultureMiddleware → Routing → ApiLoggingMiddleware → StrictCors → Authentication → Authorization → MapControllers`
+
+- `CorrelationIdMiddleware`: Reuses or creates `X-Correlation-Id`, sets `context.TraceIdentifier` and returns header.
+- `SecurityHeadersMiddleware`: Attaches `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-XSS-Protection`, `Content-Security-Policy`, and `Strict-Transport-Security` (non-localhost).
+- `ExceptionHandlingMiddleware`: Converts `ValidationException` to HTTP `400` (`FieldError[]`) and unhandled exceptions to HTTP `500` in **camelCase** with `TraceId`, never exposing `ex.Message`.
+- `LoggingBehavior`: Masks sensitive fields (`password`, `token`, `accessToken`, `refreshToken`, `secret`, `authorization`, `pin`, `otp`) and returns empty `Errors` on exception (never leaks `ex.Message`).
+
+### MediatR Pipeline Order
 
 `Logging → Validation → Authorization → Transaction (Command only) → Caching (Query only)`
 
@@ -114,11 +124,18 @@ For complete, ready-to-copy code templates, read the files in the `examples/` di
 1. **ILoggableCommand (CRITICAL RULE)**: All Commands/Queries inherit `BaseCommand`/`BaseQuery` which implements `ILoggableCommand`. Logging is automated by `LoggingBehavior` pipeline.
    - 🚫 **FORBIDDEN**: Do NOT instantiate `ApiLogModel`.
    - 🚫 **FORBIDDEN**: Do NOT call `UniLogManager.WriteApiLog(log)`.
-   - 🚫 **FORBIDDEN**: Do NOT wrap Handler logic in a `try-catch-finally` just to write logs. Throw exceptions normally so the pipeline can catch and log them.
-2. **Nested Response**: `public sealed record Response` nested inside the Command/Query class.
+   - 🚫 **FORBIDDEN**: Do NOT wrap Handler logic in a `try-catch-finally` just to write logs. Pipeline handles logging automatically.
+2. **Nested Response**: `public sealed record Response` hoặc `public sealed class Result` nested inside the Command/Query class.
 3. **DbContext scope**: `using (var dbContext = new DbContext(openTransaction: true))` wraps OUTSIDE a single `try-catch`.
-   - When an exception occurs, call `await dbContext.RollbackAsync()` then `throw;` to let the pipeline log the 500 error.
-4. **Validators grouped**: One file per feature group (e.g., `UserQueriesValidators.cs`).
+   - When an exception occurs, call `await dbContext.RollbackAsync()` and return `ResponseHelper.Error<TResponse>(CoreResource.common_error)`. 🚫 **FORBIDDEN**: NEVER `throw;` to prevent leaking unhandled 500 errors to frontend.
+4. **Validators grouped (GOLDEN REFERENCE - SyRole & SyUser)**: Bắt buộc tách thành đúng 2 file riêng biệt: `{Module}CommandsValidators.cs` (trong `Commands/`) và `{Module}QueriesValidators.cs` (trong `Queries/`). Không được để validator inline trong file Command/Query.
+   - `SyRole`: mẫu chuẩn CRUD / hybrid EF + Dapper / Concurrency / Permission Matrix.
+   - `SyUser`: mẫu chuẩn Account / BCrypt / chống IDOR (`ChangePasswordCommand`).
+5. **Naming Consistency**:
+   - Action names ngắn gọn, không lặp entity (`GetList`, `GetByCode`/`GetById`, `GetCombobox`, `Create`, `Update`, `Delete`).
+   - Parameter `CancellationToken` luôn đặt tên `cancellationToken`.
+   - List endpoint luôn trả `PagedResponse<T>`.
+   - Nested return type ưu tiên thống nhất `Response` (`sealed class Response` cho Command, `sealed record Response` cho Query).
 
 ## Controller Formatting
 

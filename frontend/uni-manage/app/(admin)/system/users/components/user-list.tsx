@@ -8,6 +8,7 @@ import {
 import { useTranslations } from "next-intl";
 
 import { Chip, Table, TableAction, TableColumn } from "@/components/common";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { UserModel } from "@/types/system";
 
 interface UserListProps {
@@ -33,6 +34,7 @@ export function UserList({
 }: Readonly<UserListProps>) {
     const t = useTranslations("common");
     const tSys = useTranslations("system.users");
+    const { formatDate } = useDateFormatter();
 
     const columns: TableColumn<UserModel>[] = [
         { key: "username", label: tSys("fields.username") },
@@ -49,19 +51,7 @@ export function UserList({
         {
             key: "createdAt",
             label: tSys("fields.createdAt"),
-            render: (item) => {
-                try {
-                    return new Date(item.createdAt).toLocaleString("vi-VN", {
-                        day: "2-digit",
-                        month: "2-digit",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                    });
-                } catch {
-                    return item.createdAt;
-                }
-            },
+            render: (item) => formatDate(item.createdAt),
         },
         {
             key: "status",

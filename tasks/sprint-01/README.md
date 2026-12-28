@@ -1,7 +1,7 @@
 # Sprint 01: Core System & Security — Task Board
 
-- **Thời gian**: `27/07/2026` ➔ `07/08/2026`
-- **DEADLINE SPRINT**: ⏰ **07/08/2026 - 17:00**
+- **Thời gian**: `04/01/2027` → `15/01/2027` (Re-baseline ngày `29/12/2026`)
+- **DEADLINE SPRINT**: **15/01/2027 - 17:00**
 - **Trạng thái**: 🟡 In Progress
 - **Kế hoạch SP**: `20 Story Points`
 
@@ -11,12 +11,12 @@
 
 | Mã Task | Tên nhiệm vụ | Phân hệ | Gán cho (Role) | Points | Deadline | Trạng thái |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: |
-| **[TASK-01](TASK-01-system-users.md)** | Quản lý Người dùng (Users CRUD, Reset Pwd) | `System` | Fullstack / QA | `4 SP` | **30/07** | 🟡 In Progress |
-| **[TASK-02](TASK-02-system-roles.md)** | Quản lý Vai trò & Phân quyền (Roles & Permissions) | `System` | Fullstack / QA | `4 SP` | **03/08** | ⚪ Todo |
-| **[TASK-03](TASK-03-hr-employees.md)** | Quản lý Hồ sơ Nhân viên (HrEmployees) | `HR` | Fullstack / Dev | `5 SP` | **04/08** | ⚪ Todo |
-| `TSK-SYS-05` | Tham số Cấu hình Hệ thống (System Parameters) | `System` | Backend Dev | `3 SP` | **05/08** | ⚪ Todo |
-| `TSK-SYS-07` | Quy tắc Đánh mã tự động (Numbering Rules) | `System` | Backend Dev | `3 SP` | **06/08** | ⚪ Todo |
-| `TSK-SYS-QA` | Playwright E2E Test Suite cho Sprint 01 | `Auto Test` | QA Engineer | `3 SP` | **07/08** | ⚪ Todo |
+| **[TASK-01](TASK-01-system-users.md)** | Quản lý Người dùng (Users CRUD, Reset Pwd) | `System` | Fullstack / QA | `4 SP` | **30/07** | ✅ Done |
+| **[TASK-02](TASK-02-system-roles.md)** | Quản lý Vai trò & Phân quyền (Roles & Permissions) | `System` | Fullstack / QA | `4 SP` | **03/08** | ✅ Done |
+| **[TASK-03](TASK-03-hr-employees.md)** | Quản lý Hồ sơ Nhân viên (HrEmployees) | `HR` | Fullstack / Dev | `5 SP` | **08/01** | Todo |
+| `TSK-SYS-05` | Tham số Cấu hình Hệ thống (System Parameters) | `System` | Backend Dev | `3 SP` | **07/01** | Todo |
+| `TSK-SYS-07` | Quy tắc Đánh mã tự động (Numbering Rules) | `System` | Backend Dev | `3 SP` | **12/01** | Todo |
+| `TSK-SYS-QA` | Playwright E2E Test Suite cho Sprint 01 | `Auto Test` | QA Engineer | `3 SP` | **15/01** | Todo |
 
 > **Tổng**: 6 Tasks = 22 SP (buffer 2 SP cho bugfix/hotfix)
 

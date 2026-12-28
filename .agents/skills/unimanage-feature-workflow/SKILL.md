@@ -21,6 +21,14 @@ description: Step-by-step workflow for building a complete feature/module in Uni
 | Frontend routes | **Drop prefix**               | `app/system/users/page.tsx`            |
 | Frontend types  | Keep prefix for DB mapping    | `export interface SyUserModel { ... }` |
 
+## Antigravity MCP Servers Used in This Workflow
+
+| MCP Server | Purpose | Key Tools |
+| :--- | :--- | :--- |
+| **`figma_figma` / `figcraft`** | Inspect UI mockup and design tokens before coding | `get_design_context`, `get_metadata`, `get_variable_defs`, `get_screenshot` |
+| **`heroui-react`** | Verify HeroUI v3 props, API, and compound patterns | `list_components` → `get_component_docs` → `get_component_source_code` / `get_component_source_styles` |
+| **`chrome-devtools-mcp`** | Live browser verification (UI, Console, Network, A11y) | `new_page`, `navigate_page`, `fill_form`, `click`, `take_snapshot`, `take_screenshot`, `list_console_messages`, `list_network_requests`, `get_network_request`, `lighthouse_audit` |
+
 ## The 5-Step Workflow
 
 ### Step 1: Backend Investigation & CQRS Setup
@@ -30,29 +38,37 @@ description: Step-by-step workflow for building a complete feature/module in Uni
 ```
 1. grep_search for existing Controller (e.g., UsersController.cs)
 2. Check which CRUD endpoints exist (GET, POST, PUT, DELETE)
-3. Read Command/Query files to understand Request/Response structure
-4. Identify missing endpoints that need to be created
+3. VERIFY ACTUAL DB SCHEMA: Read Entity in `UniManage.Shared.Domain.Entities.Generated` or DB metadata to verify all column names and data types (NEVER invent fields like Description or IsActive).
+4. Read Command/Query files to understand Request/Response structure
+5. Identify missing endpoints that need to be created
 ```
 
 **When creating new Commands/Queries:**
 
 - Read `@.agents/skills/unimanage-backend/SKILL.md` for architecture reference
-- Copy patterns from `@.agents/skills/unimanage-backend/examples/`
+- Copy patterns from `@.agents/skills/unimanage-backend/examples/` — Golden Reference: **`SyRole`** (CRUD / hybrid EF Core + Dapper / Concurrency / Permission Matrix) and **`SyUser`** (Account / BCrypt / anti-IDOR)
+- Use file-scoped namespaces, `cancellationToken` parameter name, nested `sealed class Response` (Command) / `sealed record Response` (Query), short REST action names (`GetList`, `GetByCode`/`GetById`, `GetCombobox`, `Create`, `Update`, `Delete`)
 - ALL Commands/Queries MUST implement `ILoggableCommand`
-- NO manual logging code in Handlers
-- Validators in consolidated files: `{Module}QueriesValidators.cs`, `{Module}CommandValidators.cs`
-- List queries MUST extend `BaseListQuery` and return `PagedResponse<T>`
+- NO manual logging code in Handlers and NEVER `throw;` in catch blocks
+- Rely on WebApi Middleware & Pipelines (`CorrelationIdMiddleware`, `SecurityHeadersMiddleware`, `ExceptionHandlingMiddleware`, `CultureMiddleware`, `ApiLoggingMiddleware`, `LoggingBehavior`) — do not duplicate correlation ID, security headers, exception JSON, or log masking
+- SINGLE ENTITY CRUD & COMBOBOX MUST use EF Core (`dbContext.Set<T>()`), NEVER use Dapper for simple queries
+- ALL fields and types MUST match 100% with DB columns (e.g., Status varchar -> string Status; bigint -> long Id)
+- Validators in consolidated files: `{Entity}CommandsValidators.cs`, `{Entity}QueriesValidators.cs`
+- List queries MUST extend `BaseListQuery` and return `PagedResponse<T>` (use `WhereIf` / `WhereKeyword` from `QueryableExtensions`)
+- Verify Backend build: `dotnet build backend\src\03.Apps\UniManage.WebApi\UniManage.WebApi.csproj --no-restore` (0 Error, 0 Warning)
 
 **Checklist before moving to Step 2:**
 
+- [ ] DB Schema verified from `Entities.Generated` (no invented fields or fake convert logic)
+- [ ] EF Core used for single entity CRUD and Combobox
 - [ ] GET list (paginated) endpoint exists
-- [ ] GET by id/uuid endpoint exists
+- [ ] GET by id/uuid/code endpoint exists
 - [ ] POST create endpoint exists
 - [ ] PUT update endpoint exists
 - [ ] DELETE endpoint exists
 - [ ] All implement `ILoggableCommand`
 - [ ] Validators consolidated in separate files
-- [ ] Controller is thin (only routing + `_mediator.Send()`)
+- [ ] Controller is thin (only routing + assign HeaderInfo + `_mediator.Send()`)
 
 ### Step 2: Frontend Types & API Service
 
@@ -91,7 +107,7 @@ class UserService {
 
 ### Step 3: Frontend UI (HeroUI v3)
 
-**Read `@.agents/skills/heroui-v3/SKILL.md`** before building UI.
+**Read `@.agents/skills/heroui-v3/SKILL.md`** and call **`heroui-react` MCP** (`list_components` → `get_component_docs`) before building UI. Never guess HeroUI v3 props or use v2 APIs.
 
 **UI Component Wrapper Pattern (MANDATORY)**:
 
@@ -137,6 +153,16 @@ class UserService {
 - **MANDATORY API Handling**: ALWAYS use `useApiHandler()` when calling API services. Prefer `executeApiCall()` for simple call-and-return patterns (reduces boilerplate). Use `handleResponse` / `handleError` only when you need fine-grained control. Do NOT parse API errors manually.
 - **JWT Token Parsing**: Use `getTokenUsername(token)` from `@/lib/utils` to decode JWT and extract username. Do NOT manually call `atob()` + `JSON.parse()` in individual hooks.
 
+**Live Web Verification Checklist (`chrome-devtools-mcp`, MANDATORY before Step 4):**
+
+- [ ] Khởi chạy Backend WebApi và Frontend Next.js ở `localhost`.
+- [ ] Dùng `new_page` / `navigate_page` truy cập trực tiếp URL tính năng vừa xây dựng.
+- [ ] Dùng `take_snapshot` / `take_screenshot` xác minh render giao diện HeroUI v3 (Table, Modal, Toolbar, Input, Empty State).
+- [ ] Dùng `fill_form`, `click` thử nghiệm tìm kiếm (debounce), tạo mới, chỉnh sửa, xóa và đổi ngôn ngữ.
+- [ ] Dùng `list_console_messages`: xác nhận **0 unhandled runtime/hydration error**.
+- [ ] Dùng `list_network_requests` / `get_network_request`: xác nhận header `Accept-Language`, `X-Correlation-Id` và response `returnCode === 0`.
+- [ ] (Tùy chọn) Chạy `lighthouse_audit` để kiểm tra nhanh Accessibility & Performance.
+
 ### Step 4: E2E Testing (Playwright)
 
 **Create test file** in `e2e-tests/` (e.g., `system.users.spec.ts`).
@@ -145,6 +171,7 @@ class UserService {
 
 - Use **Page Object Model (POM)** — separate UI interaction logic from test specs
 - Login credentials from `process.env` (never hardcode)
+- NO conditional `if (count > 0) ... else { screenshot }` branches that let tests pass when buttons/modals are missing
 - Test data cleanup after each test run
 
 **Required test coverage:**

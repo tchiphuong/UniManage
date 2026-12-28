@@ -90,3 +90,19 @@ export function clearAuthCookies(): void {
 export function isAuthenticated(): boolean {
     return !!getAccessToken();
 }
+
+const LOCALE_KEY = "locale";
+
+/**
+ * Get active locale from cookie
+ */
+export function getLocaleCookie(): string | undefined {
+    return Cookies.get(LOCALE_KEY);
+}
+
+/**
+ * Save active locale to cookie
+ */
+export function setLocaleCookie(locale: string): void {
+    Cookies.set(LOCALE_KEY, locale, { expires: 365, sameSite: "lax" });
+}

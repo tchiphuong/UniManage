@@ -1,19 +1,28 @@
 // =============================================================================
-// STANDARD QUERY TEMPLATE — UniManage CQRS Pattern
+// STANDARD QUERY TEMPLATE — UniManage CQRS Pattern (SyRole & SyUser Golden Standard)
 // =============================================================================
-// Usage: Copy this pattern when creating new Query handlers.
 // Rules:
-//   - Implement ILoggableCommand (logging is automated by pipeline)
-//   - Nest Response record inside Query class
-//   - using(dbContext) wraps OUTSIDE try-catch
-//   - NO manual ApiLogModel or UniLogManager calls
+//   - Follow SyRole architecture strictly as Golden Reference.
+//   - Implement ILoggableCommand (pipeline handles logging automatically).
+//   - Nested sealed record Response inside Query class. NEVER use 'Dto' suffix or mix 'Result'/'Response'.
+//   - Read operations: using (var dbContext = new DbContext()) WITHOUT openTransaction.
+//   - Single-entity queries (List, ByCode, Combobox): MUST use EF Core dbContext.Set<T>().AsNoTracking().
+//   - Pagination: Extend BaseListQuery. Use request.Offset and request.PageSize. CountAsync() before paging.
+//   - Dynamic Localization: Use entity.GetLocalizedName(request.HeaderInfo?.Language).
+//   - Combobox: Take(100), filter Status == CoreCommon.Value.Commonstatus.Active.
 // =============================================================================
 
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
+using UniManage.Shared.Domain.Entities;
 using UniManage.Shared.Domain.Models;
-using UniManage.Shared.Application.Interfaces;
+using UniManage.Shared.Infrastructure.Constant;
+using UniManage.Shared.Infrastructure.Database;
+using UniManage.Shared.Infrastructure.Logging;
+using UniManage.Shared.Infrastructure.Utilities;
+using UniManage.Shared.Resource;
 
 namespace UniManage.Shared.Application.Modules.{Module}.Queries;
 
@@ -24,23 +33,22 @@ namespace UniManage.Shared.Application.Modules.{Module}.Queries;
 #region Query
 
 /// <summary>
-/// Query to get paginated item list with filters
+/// Query to get paginated entity list with keyword and status filters
 /// </summary>
-public sealed class GetItemListQuery : BaseListQuery, IRequest<PagedResponse<GetItemListQuery.Response>>, ILoggableCommand
+public sealed class Get{Entity}ListQuery : BaseListQuery, IRequest<PagedResponse<Get{Entity}ListQuery.Response>>, ILoggableCommand
 {
-    /// <summary>
-    /// Filter by status
-    /// </summary>
-    public string? Status { get; init; }
+    public string? Status { get; set; }
 
     /// <summary>
-    /// Response DTO for each item row
+    /// Response model for each item in the paginated list
     /// </summary>
     public sealed record Response
     {
         public long Id { get; init; }
-        public Guid Uuid { get; init; }
-        public string Name { get; init; } = default!;
+        public string Code { get; init; } = default!;
+        public string NameVi { get; init; } = default!;
+        public string? NameEn { get; init; }
+        public string DisplayName { get; init; } = default!;
         public string Status { get; init; } = default!;
         public DateTime CreatedAt { get; init; }
     }
@@ -51,60 +59,63 @@ public sealed class GetItemListQuery : BaseListQuery, IRequest<PagedResponse<Get
 #region Handler
 
 /// <summary>
-/// Handler for getting paginated item list
+/// Handler for getting paginated entity list using EF Core
 /// </summary>
-public sealed class GetItemListQueryHandler : IRequestHandler<GetItemListQuery, PagedResponse<GetItemListQuery.Response>>
+public sealed class Get{Entity}ListQueryHandler : IRequestHandler<Get{Entity}ListQuery, PagedResponse<Get{Entity}ListQuery.Response>>
 {
-    /// <summary>
-    /// Handle getting paginated data from Database
-    /// </summary>
-    public async Task<PagedResponse<GetItemListQuery.Response>> Handle(GetItemListQuery request, CancellationToken cancellationToken)
+    public async Task<PagedResponse<Get{Entity}ListQuery.Response>> Handle(Get{Entity}ListQuery request, CancellationToken cancellationToken)
     {
-        // DO NOT manually instantiate ApiLogModel — handled by ILoggableCommand pipeline
         using (var dbContext = new DbContext())
         {
-            try
+            var query = dbContext.Set<{Entity}>()
+                .AsNoTracking()
+                .WhereIf(!string.IsNullOrEmpty(request.Status), x => x.Status == request.Status)
+                .WhereKeyword(request.Keyword, x => x.Code, x => x.NameVi, x => x.NameEn);
+
+            // Total count before pagination
+            var totalItems = await query.CountAsync(cancellationToken);
+
+            // Sorting
+            var isDesc = request.SortDirection == SortDirection.Desc;
+            query = (request.SortBy?.ToLowerInvariant()) switch
             {
-                // Initialize query
-                var query = dbContext.Set<ItemEntity>().AsQueryable();
+                "code" => isDesc ? query.OrderByDescending(x => x.Code) : query.OrderBy(x => x.Code),
+                "name" => isDesc ? query.OrderByDescending(x => x.NameVi) : query.OrderBy(x => x.NameVi),
+                "status" => isDesc ? query.OrderByDescending(x => x.Status) : query.OrderBy(x => x.Status),
+                "createdat" => isDesc ? query.OrderByDescending(x => x.CreatedAt) : query.OrderBy(x => x.CreatedAt),
+                _ => query.OrderBy(x => x.Code)
+            };
 
-                // Apply keyword filter
-                if (!string.IsNullOrEmpty(request.Keyword))
-                {
-                    var kw = request.Keyword.Trim();
-                    query = query.Where(x => x.Name.Contains(kw));
-                }
+            // Paging using request.Offset and request.PageSize
+            var items = await query
+                .Skip(request.Offset)
+                .Take(request.PageSize)
+                .ToListAsync(cancellationToken);
 
-                // Apply status filter
-                if (!string.IsNullOrEmpty(request.Status))
-                {
-                    query = query.Where(x => x.Status == request.Status);
-                }
-
-                // Get total count for pagination
-                var totalCount = await query.CountAsync(cancellationToken);
-
-                // Apply sorting and pagination with projection
-                var items = await query
-                    .OrderByDescending(x => x.CreatedAt)
-                    .Skip((request.PageIndex - 1) * request.PageSize)
-                    .Take(request.PageSize)
-                    .Select(x => new GetItemListQuery.Response
-                    {
-                        Id = x.Id,
-                        Uuid = x.Uuid,
-                        Name = x.Name,
-                        Status = x.Status,
-                        CreatedAt = x.CreatedAt
-                    })
-                    .ToListAsync(cancellationToken);
-
-                return ResponseHelper.PagedSuccess(items, totalCount, request.PageIndex, request.PageSize);
-            }
-            catch (Exception)
+            // Map and localize name
+            var mappedItems = items.Select(x => new Get{Entity}ListQuery.Response
             {
-                return ResponseHelper.PagedError<GetItemListQuery.Response>(CoreResource.common_error);
-            }
+                Id = x.Id,
+                Code = x.Code,
+                NameVi = x.NameVi,
+                NameEn = x.NameEn,
+                DisplayName = x.GetLocalizedName(request.HeaderInfo?.Language),
+                Status = x.Status,
+                CreatedAt = x.CreatedAt.GetValueOrDefault()
+            }).ToList();
+
+            var result = new PagedResult<Get{Entity}ListQuery.Response>
+            {
+                Items = mappedItems,
+                Paging = new PagingInfo
+                {
+                    PageIndex = request.PageIndex,
+                    PageSize = request.PageSize,
+                    TotalItems = totalItems
+                }
+            };
+
+            return ResponseHelper.PagedSuccess(result, string.Format(CoreResource.common_listSuccess, CoreResource.entity_{entity}));
         }
     }
 }
@@ -113,31 +124,34 @@ public sealed class GetItemListQueryHandler : IRequestHandler<GetItemListQuery, 
 
 
 // =============================================================================
-// EXAMPLE 2: Get By Id Query
+// EXAMPLE 2: Get By Code Query
 // =============================================================================
 
 #region Query
 
 /// <summary>
-/// Query to get item details by UUID
+/// Query to get entity detail by Code
 /// </summary>
-public sealed class GetItemByIdQuery : BaseQuery, IRequest<ApiResponse<GetItemByIdQuery.Response>>, ILoggableCommand
+public sealed class Get{Entity}ByCodeQuery : BaseQuery, IRequest<ApiResponse<Get{Entity}ByCodeQuery.Response>>, ILoggableCommand
 {
-    /// <summary>
-    /// UUID of the item to retrieve
-    /// </summary>
-    public Guid Uuid { get; init; }
+    public string Code { get; set; } = default!;
 
     /// <summary>
-    /// Detailed response DTO
+    /// Detailed entity response model
     /// </summary>
     public sealed record Response
     {
-        public string Name { get; init; } = default!;
+        public long Id { get; init; }
+        public string Code { get; init; } = default!;
+        public string NameVi { get; init; } = default!;
+        public string? NameEn { get; init; }
+        public string DisplayName { get; init; } = default!;
         public string Status { get; init; } = default!;
+        public string CreatedBy { get; init; } = default!;
         public DateTime CreatedAt { get; init; }
+        public string? UpdatedBy { get; init; }
         public DateTime? UpdatedAt { get; init; }
-        public byte[] RowVersion { get; init; } = default!;
+        public byte[] DataRowVersion { get; init; } = default!;
     }
 }
 
@@ -146,39 +160,98 @@ public sealed class GetItemByIdQuery : BaseQuery, IRequest<ApiResponse<GetItemBy
 #region Handler
 
 /// <summary>
-/// Handler for getting item by UUID
+/// Handler for getting entity detail by Code
 /// </summary>
-public sealed class GetItemByIdQueryHandler : IRequestHandler<GetItemByIdQuery, ApiResponse<GetItemByIdQuery.Response>>
+public sealed class Get{Entity}ByCodeQueryHandler : IRequestHandler<Get{Entity}ByCodeQuery, ApiResponse<Get{Entity}ByCodeQuery.Response>>
 {
-    public async Task<ApiResponse<GetItemByIdQuery.Response>> Handle(GetItemByIdQuery request, CancellationToken cancellationToken)
+    public async Task<ApiResponse<Get{Entity}ByCodeQuery.Response>> Handle(Get{Entity}ByCodeQuery request, CancellationToken cancellationToken)
     {
         using (var dbContext = new DbContext())
         {
-            try
-            {
-                var item = await dbContext.Set<ItemEntity>()
-                    .Where(x => x.Uuid == request.Uuid)
-                    .Select(x => new GetItemByIdQuery.Response
-                    {
-                        Name = x.Name,
-                        Status = x.Status,
-                        CreatedAt = x.CreatedAt,
-                        UpdatedAt = x.UpdatedAt,
-                        RowVersion = x.RowVersion
-                    })
-                    .FirstOrDefaultAsync(cancellationToken);
+            var entity = await dbContext.Set<{Entity}>()
+                .AsNoTracking()
+                .Where(x => x.Code == request.Code)
+                .FirstOrDefaultAsync(cancellationToken);
 
-                if (item == null)
-                {
-                    return ResponseHelper.NotFound<GetItemByIdQuery.Response>("Item not found");
-                }
-
-                return ResponseHelper.Success(item, string.Format(CoreResource.common_getSuccess, "Item"));
-            }
-            catch (Exception)
+            if (entity == null)
             {
-                return ResponseHelper.Error<GetItemByIdQuery.Response>(CoreResource.common_error);
+                return ResponseHelper.NotFound<Get{Entity}ByCodeQuery.Response>(
+                    string.Format(CoreResource.common_notFound, CoreResource.entity_{entity}));
             }
+
+            var result = new Get{Entity}ByCodeQuery.Response
+            {
+                Id = entity.Id,
+                Code = entity.Code,
+                NameVi = entity.NameVi,
+                NameEn = entity.NameEn,
+                DisplayName = entity.GetLocalizedName(request.HeaderInfo?.Language),
+                Status = entity.Status,
+                CreatedBy = entity.CreatedBy ?? string.Empty,
+                CreatedAt = entity.CreatedAt.GetValueOrDefault(),
+                UpdatedBy = entity.UpdatedBy,
+                UpdatedAt = entity.UpdatedAt,
+                DataRowVersion = entity.DataRowVersion ?? Array.Empty<byte>()
+            };
+
+            return ResponseHelper.Success(result, string.Format(CoreResource.common_getSuccess, CoreResource.entity_{entity}));
+        }
+    }
+}
+
+#endregion
+
+
+// =============================================================================
+// EXAMPLE 3: Combobox Query
+// =============================================================================
+
+#region Query
+
+/// <summary>
+/// Query to get entity list for dropdown/combobox
+/// </summary>
+public sealed class Get{Entity}ComboboxQuery : BaseQuery, IRequest<ApiResponse<List<ComboboxItem>>>, ILoggableCommand
+{
+    public string? Status { get; set; }
+    public string? Keyword { get; set; }
+}
+
+#endregion
+
+#region Handler
+
+/// <summary>
+/// Handler for getting combobox items using EF Core
+/// </summary>
+public sealed class Get{Entity}ComboboxQueryHandler : IRequestHandler<Get{Entity}ComboboxQuery, ApiResponse<List<ComboboxItem>>>
+{
+    public async Task<ApiResponse<List<ComboboxItem>>> Handle(Get{Entity}ComboboxQuery request, CancellationToken cancellationToken)
+    {
+        using (var dbContext = new DbContext())
+        {
+            var statusFilter = string.IsNullOrWhiteSpace(request.Status)
+                ? CoreCommon.Value.Commonstatus.Active
+                : request.Status;
+
+            var query = dbContext.Set<{Entity}>()
+                .AsNoTracking()
+                .Where(x => x.Status == statusFilter)
+                .WhereKeyword(request.Keyword, x => x.Code, x => x.NameVi, x => x.NameEn);
+
+            var items = await query
+                .OrderBy(x => x.Code)
+                .Take(100) // Performance guardrail
+                .ToListAsync(cancellationToken);
+
+            var result = items.Select(x => new ComboboxItem
+            {
+                Code = x.Code,
+                Name = x.GetLocalizedName(request.HeaderInfo?.Language),
+                ExtData = x.Code
+            }).ToList();
+
+            return ResponseHelper.Success(result, string.Format(CoreResource.common_getSuccess, CoreResource.entity_{entity}));
         }
     }
 }

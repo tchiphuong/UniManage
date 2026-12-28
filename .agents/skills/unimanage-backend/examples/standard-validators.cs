@@ -1,140 +1,193 @@
 // =============================================================================
-// STANDARD VALIDATORS TEMPLATE — UniManage Consolidated Pattern
+// STANDARD VALIDATORS TEMPLATE — UniManage (SyRole & SyUser Golden Standard)
 // =============================================================================
-// Rules:
-//   - Group all validators for a module into ONE file per type:
-//     * {Module}QueriesValidators.cs  (for all Query validators)
-//     * {Module}CommandValidators.cs  (for all Command validators)
-//   - Use CoreResource for ALL labels and error messages
-//   - Use DependentRules() for complex validation chains
-//   - Existence checks: EF Core AnyAsync() (NOT raw SQL)
+// MANDATORY RULES (Golden Reference - SyRole & SyUser):
+//   - Group all validators into EXACTLY TWO separate files per module:
+//       1. Commands/{Module}CommandsValidators.cs  (ALL Command validators + ValidatorHelper)
+//       2. Queries/{Module}QueriesValidators.cs    (ALL Query validators)
+//   - NEVER put inline validators inside Command or Query files.
+//   - Use file-scoped namespaces in both files.
+//   - Error messages: 100% sourced from CoreResource.* constants. NEVER hardcode text strings.
+//   - Validation chains: Use .DependentRules() to ensure existence check only runs after format check.
 // =============================================================================
 
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using UniManage.Shared.Domain;
+using UniManage.Shared.Domain.Entities;
+using UniManage.Shared.Infrastructure.Constant;
+using UniManage.Shared.Infrastructure.Database;
 using UniManage.Shared.Resource;
 
-namespace UniManage.Shared.Application.Modules.{Module}.Queries;
-
 // =============================================================================
-// FILE: ItemQueriesValidators.cs
+// PART 1: FILE Commands/{Module}CommandsValidators.cs
 // =============================================================================
 
-/// <summary>
-/// Validator for GetItemListQuery
-/// </summary>
-public sealed class GetItemListQueryValidator : AbstractValidator<GetItemListQuery>
-{
-    public GetItemListQueryValidator()
-    {
-        RuleFor(x => x.PageIndex)
-            .GreaterThan(0)
-            .WithMessage(string.Format(CoreResource.validation_invalidFormat, "PageIndex"));
-
-        RuleFor(x => x.PageSize)
-            .InclusiveBetween(1, 100)
-            .WithMessage(string.Format(CoreResource.validation_maxLength, "PageSize", 100));
-    }
-}
-
-/// <summary>
-/// Validator for GetItemByIdQuery
-/// </summary>
-public sealed class GetItemByIdQueryValidator : AbstractValidator<GetItemByIdQuery>
-{
-    public GetItemByIdQueryValidator()
-    {
-        RuleFor(x => x.Uuid)
-            .NotEmpty()
-            .WithMessage(string.Format(CoreResource.validation_required, "Uuid"));
-    }
-}
-
-
-// =============================================================================
-// FILE: ItemCommandValidators.cs
-// =============================================================================
-
+// File: Commands/{Module}CommandsValidators.cs (use file-scoped namespace)
 namespace UniManage.Shared.Application.Modules.{Module}.Commands;
+    #region Validator Helper
 
-/// <summary>
-/// Validator for CreateItemCommand
-/// </summary>
-public sealed class CreateItemCommandValidator : AbstractValidator<CreateItemCommand>
-{
-    public CreateItemCommandValidator()
+    /// <summary>
+    /// Helper class for {Entity} command validators to share database check logic via EF Core
+    /// </summary>
+    public static class {Entity}ValidatorHelper
     {
-        // Name: required + length + uniqueness check
-        RuleFor(x => x.Name)
-            .NotEmpty()
-            .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_name))
-            .DependentRules(() =>
+        /// <summary>
+        /// Check if {Entity} code exists in database using EF Core AnyAsync
+        /// </summary>
+        public static async Task<bool> IsCodeExistsAsync(string code)
+        {
+            using (var dbContext = new DbContext())
             {
-                RuleFor(x => x.Name)
-                    .Length(3, 100)
-                    .WithMessage(string.Format(CoreResource.validation_length, CoreResource.lbl_name, 3, 100))
-                    .MustAsync(async (name, cancel) => !await IsNameExistsAsync(name))
-                    .WithMessage(string.Format(CoreResource.validation_alreadyExists, CoreResource.lbl_name));
-            });
+                return await dbContext.Set<{Entity}>()
+                    .AnyAsync(x => x.Code == code);
+            }
+        }
 
-        // Status: required + must be valid value from CoreCommon
-        RuleFor(x => x.Status)
-            .NotEmpty()
-            .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_status))
-            .DependentRules(() =>
-            {
-                RuleFor(x => x.Status)
-                    .Must(status => CoreCommon.Value.Commonstatus.All.Contains(status))
-                    .WithMessage(CoreResource.validation_invalidStatus);
-            });
+        /// <summary>
+        /// Check if status is a valid CommonStatus value
+        /// </summary>
+        public static bool IsValidStatus(string status)
+        {
+            return CoreCommon.Value.Commonstatus.All.Contains(status);
+        }
+    }
+
+    #endregion
+
+    #region Create Command Validator
+
+    /// <summary>
+    /// Validator for Create{Entity}Command
+    /// </summary>
+    public sealed class Create{Entity}CommandValidator : AbstractValidator<Create{Entity}Command>
+    {
+        public Create{Entity}CommandValidator()
+        {
+            RuleFor(x => x.Code)
+                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_{entity}Code))
+                .DependentRules(() =>
+                {
+                    RuleFor(x => x.Code)
+                        .MaximumLength(50).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_{entity}Code, 50))
+                        .MustAsync(async (code, _) => !await {Entity}ValidatorHelper.IsCodeExistsAsync(code))
+                        .WithMessage(string.Format(CoreResource.validation_alreadyExists, CoreResource.lbl_{entity}Code));
+                });
+
+            RuleFor(x => x.NameVi)
+                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_{entity}Name))
+                .MaximumLength(255).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_{entity}Name, 255));
+
+            RuleFor(x => x.NameEn)
+                .MaximumLength(255).When(x => !string.IsNullOrEmpty(x.NameEn))
+                .WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_{entity}NameEn, 255));
+
+            RuleFor(x => x.Status)
+                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_status))
+                .Must({Entity}ValidatorHelper.IsValidStatus).WithMessage(CoreResource.validation_invalidStatus);
+        }
+    }
+
+    #endregion
+
+    #region Update Command Validator
+
+    /// <summary>
+    /// Validator for Update{Entity}Command
+    /// </summary>
+    public sealed class Update{Entity}CommandValidator : AbstractValidator<Update{Entity}Command>
+    {
+        public Update{Entity}CommandValidator()
+        {
+            RuleFor(x => x.Code)
+                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_{entity}Code))
+                .DependentRules(() =>
+                {
+                    RuleFor(x => x.Code)
+                        .MustAsync(async (code, _) => await {Entity}ValidatorHelper.IsCodeExistsAsync(code))
+                        .WithMessage(string.Format(CoreResource.common_notFound, CoreResource.lbl_{entity}Code));
+                });
+
+            RuleFor(x => x.NameVi)
+                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_{entity}Name))
+                .MaximumLength(255).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_{entity}Name, 255));
+
+            RuleFor(x => x.NameEn)
+                .MaximumLength(255).When(x => !string.IsNullOrEmpty(x.NameEn))
+                .WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_{entity}NameEn, 255));
+
+            RuleFor(x => x.Status)
+                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_status))
+                .Must({Entity}ValidatorHelper.IsValidStatus).WithMessage(CoreResource.validation_invalidStatus);
+
+            RuleFor(x => x.DataRowVersion)
+                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, "DataRowVersion"));
+        }
+    }
+
+    #endregion
+
+    #region Delete Command Validator
+
+    /// <summary>
+    /// Validator for Delete{Entity}Command
+    /// </summary>
+    public sealed class Delete{Entity}CommandValidator : AbstractValidator<Delete{Entity}Command>
+    {
+        public Delete{Entity}CommandValidator()
+        {
+            RuleFor(x => x.Code)
+                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_{entity}Code))
+                .DependentRules(() =>
+                {
+                    RuleFor(x => x.Code)
+                        .MustAsync(async (code, _) => await {Entity}ValidatorHelper.IsCodeExistsAsync(code))
+                        .WithMessage(string.Format(CoreResource.common_notFound, CoreResource.lbl_{entity}Code));
+                });
+        }
+    }
+
+    #endregion
+
+// =============================================================================
+// PART 2: FILE Queries/{Module}QueriesValidators.cs
+// =============================================================================
+
+// File: Queries/{Module}QueriesValidators.cs (use file-scoped namespace)
+namespace UniManage.Shared.Application.Modules.{Module}.Queries;
+    /// <summary>
+    /// Validator for Get{Entity}ListQuery
+    /// </summary>
+    public sealed class Get{Entity}ListQueryValidator : AbstractValidator<Get{Entity}ListQuery>
+    {
+        public Get{Entity}ListQueryValidator()
+        {
+            RuleFor(x => x.PageIndex)
+                .GreaterThan(0).WithMessage(string.Format(CoreResource.validation_invalidFormat, CoreResource.lbl_pageIndex));
+
+            RuleFor(x => x.PageSize)
+                .InclusiveBetween(1, 100).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_pageSize, 100));
+        }
     }
 
     /// <summary>
-    /// Check if item name already exists in database
+    /// Validator for Get{Entity}ByCodeQuery
     /// </summary>
-    private static async Task<bool> IsNameExistsAsync(string name)
+    public sealed class Get{Entity}ByCodeQueryValidator : AbstractValidator<Get{Entity}ByCodeQuery>
     {
-        // Use EF Core AnyAsync for existence checks (NOT raw SQL)
-        using (var dbContext = new DbContext())
+        public Get{Entity}ByCodeQueryValidator()
         {
-            return await dbContext.Set<ItemEntity>()
-                .AnyAsync(x => x.Name == name);
+            RuleFor(x => x.Code)
+                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_{entity}Code));
         }
     }
-}
 
-/// <summary>
-/// Validator for UpdateItemCommand
-/// </summary>
-public sealed class UpdateItemCommandValidator : AbstractValidator<UpdateItemCommand>
-{
-    public UpdateItemCommandValidator()
+    /// <summary>
+    /// Validator for Get{Entity}ComboboxQuery
+    /// </summary>
+    public sealed class Get{Entity}ComboboxQueryValidator : AbstractValidator<Get{Entity}ComboboxQuery>
     {
-        RuleFor(x => x.Uuid)
-            .NotEmpty()
-            .WithMessage(string.Format(CoreResource.validation_required, "Uuid"));
-
-        RuleFor(x => x.Name)
-            .NotEmpty()
-            .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_name))
-            .Length(3, 100)
-            .WithMessage(string.Format(CoreResource.validation_length, CoreResource.lbl_name, 3, 100));
-
-        RuleFor(x => x.RowVersion)
-            .NotEmpty()
-            .WithMessage(string.Format(CoreResource.validation_required, "RowVersion"));
+        public Get{Entity}ComboboxQueryValidator()
+        {
+        }
     }
-}
-
-/// <summary>
-/// Validator for DeleteItemCommand
-/// </summary>
-public sealed class DeleteItemCommandValidator : AbstractValidator<DeleteItemCommand>
-{
-    public DeleteItemCommandValidator()
-    {
-        RuleFor(x => x.Uuids)
-            .NotEmpty()
-            .WithMessage("At least one UUID is required for deletion.");
-    }
-}

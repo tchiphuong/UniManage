@@ -4,8 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
 using UniManage.Shared.Resource;
 
-namespace UniManage.Shared.Application.Modules.SyUser.Commands
-{
+namespace UniManage.Shared.Application.Modules.SyUser.Commands;
+
     #region Command
 
     /// <summary>
@@ -88,23 +88,14 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands
 
                     return response;
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
                     await dbContext.RollbackAsync();
-                    throw;
+                    UniLogger.Error($"Error removing user role: {ex.Message}", ex);
+                    return ResponseHelper.Error<RemoveUserRoleCommand.Response>(CoreResource.common_error);
                 }
             }
         }
     }
 
     #endregion
-}
-
-
-
-
-
-
-
-
-

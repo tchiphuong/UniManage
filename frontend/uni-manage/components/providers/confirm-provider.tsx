@@ -1,7 +1,5 @@
 "use client";
 
-import { AlertDialog } from "@heroui/react";
-// import { Icon } from "@iconify/react"; // Not needed if using AlertDialog.Icon
 import { useTranslations } from "next-intl";
 import React, {
     createContext,
@@ -12,7 +10,7 @@ import React, {
     useState,
 } from "react";
 
-import { Button } from "@/components/common";
+import { AlertDialog, Button } from "@/components/common";
 
 // 1. Definition of Confirm Options
 export interface ConfirmOptions {

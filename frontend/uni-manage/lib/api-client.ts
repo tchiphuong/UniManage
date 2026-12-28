@@ -3,8 +3,15 @@ import axios, { AxiosError, AxiosInstance, AxiosRequestConfig } from "axios";
 
 import type { ApiResponse } from "@/types";
 
-import { getAccessToken, getRefreshToken, removeAccessToken, setAccessToken, setRefreshToken } from "./cookies";
 import { AUTH_ENDPOINTS } from "./api-endpoints";
+import {
+    getAccessToken,
+    getRefreshToken,
+    removeAccessToken,
+    setAccessToken,
+    setRefreshToken,
+} from "./cookies";
+import { getAcceptLanguageHeader } from "./utils";
 
 let isRefreshing = false;
 let failedQueue: any[] = [];
@@ -37,7 +44,7 @@ class ApiClient {
             timeout: 30000,
             headers: {
                 "Content-Type": "application/json",
-                Accept: "text/plain",
+                Accept: "application/json",
             },
         });
 
@@ -58,18 +65,9 @@ class ApiClient {
                 config.headers["X-Correlation-Id"] =
                     this.generateCorrelationId();
 
-                // Add Accept-Language from current locale
-                // Backend CultureMiddleware requires this header
-                if (typeof window !== "undefined") {
-                    const locale =
-                        window.location.pathname.split("/")[1] || "vi";
-                    const langMap: Record<string, string> = {
-                        vi: "vi-VN",
-                        en: "en-US",
-                    };
-                    config.headers["Accept-Language"] =
-                        langMap[locale] || "vi-VN";
-                }
+                // Add Accept-Language from current active locale
+                // Dynamically resolved via Intl.Locale (BCP-47) and active locale cookies
+                config.headers["Accept-Language"] = getAcceptLanguageHeader();
 
                 return config;
             },

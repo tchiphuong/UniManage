@@ -1,5 +1,5 @@
-namespace UniManage.Shared.Application.Modules.SyUser.Queries
-{
+namespace UniManage.Shared.Application.Modules.SyUser.Queries;
+
     #region Query
 
     /// <summary>
@@ -101,12 +101,3 @@ namespace UniManage.Shared.Application.Modules.SyUser.Queries
     }
 
     #endregion
-}
-
-
-
-
-
-
-
-

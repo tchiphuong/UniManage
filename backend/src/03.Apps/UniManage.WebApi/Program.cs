@@ -79,7 +79,7 @@ builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<Pr
 builder.Services.AddSingleton<IAuthorizationHandler, UniManage.WebApi.Authorization.PermissionAuthorizationHandler>();
 
 // ===========================================
-// [SECURITY] H1 ï¿½ Register IHttpClientFactory
+// [SECURITY] H1 - Register IHttpClientFactory
 // Named client "IdentityServer" used by auth handlers.
 // Prevents socket exhaustion from new HttpClient() per request.
 // ===========================================
@@ -116,7 +116,7 @@ builder.Services.AddApiVersioning(options =>
 // Serilog configuration via UniLogManager
 UniManage.Shared.Infrastructure.Logging.UniLogManager.Initialize(builder.Configuration["AppSettings:LogPath"] ?? "logs");
 
-// Kh?i t?o Redis Cache
+// Initialize Redis Cache
 UniManage.Shared.Infrastructure.Utilities.CacheHelper.Initialize(builder.Configuration);
 
 // Test log to verify configuration
@@ -206,7 +206,7 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 // ===========================================
-// [SECURITY] CORS ï¿½ Strict whitelist (C1)
+// [SECURITY] CORS - Strict whitelist (C1)
 // Only explicitly allowed origins can call API.
 // NEVER use AllowAnyOrigin() in production.
 // ===========================================
@@ -262,23 +262,19 @@ builder.Services.AddAuthentication("Bearer")
             OnAuthenticationFailed = context =>
             {
                 var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
-                logger.LogError(context.Exception, "Authentication Failed: {Message}", context.Exception.Message);
-                Console.WriteLine($"[AUTH_FAIL] {context.Exception.Message}"); // Force console output
+                logger.LogWarning("Authentication failed: {ErrorType}", context.Exception.GetType().Name);
                 return Task.CompletedTask;
             },
             OnTokenValidated = context =>
             {
                 var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
-                var claims = string.Join(", ", context.Principal?.Claims.Select(c => $"{c.Type}={c.Value}") ?? Array.Empty<string>());
-                logger.LogInformation("Token Validated. Claims: {Claims}", claims);
-                Console.WriteLine($"[AUTH_OK] User: {context.Principal?.Identity?.Name}"); // Force console output
+                logger.LogDebug("Token validated for authenticated user.");
                 return Task.CompletedTask;
             },
             OnChallenge = context =>
             {
                 var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
-                logger.LogError("OnChallenge: {Error}, {ErrorDescription}", context.Error, context.ErrorDescription);
-                Console.WriteLine($"[AUTH_CHALLENGE] {context.Error} - {context.ErrorDescription}");
+                logger.LogWarning("Authentication challenge: {Error}", context.Error);
                 return Task.CompletedTask;
             }
         }; 
@@ -344,16 +340,22 @@ var app = builder.Build();
 // 1. Forwarded Headers (must be first for proxy scenarios)
 app.UseForwardedHeaders();
 
-// 2. Response Compression
+// 2. Correlation ID (shared across logs, responses, and error payloads)
+app.UseMiddleware<CorrelationIdMiddleware>();
+
+// 3. Response Compression
 app.UseResponseCompression();
 
-// 3. Rate Limiting
+// 4. Rate Limiting
 app.UseRateLimiter();
 
-// 4. Global Exception Handling
+// 5. Global Exception Handling
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
-// 5. Culture/Localization
+// 6. Security Headers
+app.UseMiddleware<SecurityHeadersMiddleware>();
+
+// 7. Culture/Localization
 app.UseMiddleware<CultureMiddleware>();
 
 // ===========================================
@@ -390,37 +392,13 @@ if (!app.Environment.IsDevelopment())
 // 10. Static Files (if needed)
 app.UseStaticFiles();
 
-// ===========================================
-// [SECURITY] HTTP Security Headers (C7)
-// Protects against clickjacking, MIME sniffing,
-// XSS, and information leakage
-// ===========================================
-app.Use(async (context, next) =>
-{
-    var headers = context.Response.Headers;
-    headers["X-Content-Type-Options"] = "nosniff";
-    headers["X-Frame-Options"] = "DENY";
-    headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
-    headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
-    headers["X-XSS-Protection"] = "1; mode=block";
-    headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'";
-
-    // HSTS: 1 year, include subdomains
-    if (!context.Request.Host.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase))
-    {
-        headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains; preload";
-    }
-
-    await next();
-});
-
 // 11. Routing
 app.UseRouting();
 
 // 11.1 API Logging (request/response) - Must be after Routing to access RouteData
 app.UseMiddleware<ApiLoggingMiddleware>();
 
-// 12. CORS ï¿½ using strict policy (C1)
+// 12. CORS - using strict policy (C1)
 app.UseCors("StrictCors");
 
 // 13. Authentication & Authorization
@@ -433,12 +411,12 @@ app.MapControllers();
 // 15. Health Check Endpoints
 app.MapHealthChecks("/health/live", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
 {
-    Predicate = _ => false // Liveness: Ch? c?n API r?t vï¿½o endpoint nï¿½y lï¿½ tï¿½nh s?ng
+    Predicate = _ => false // Liveness: API responds as alive
 });
 
 app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
 {
-    Predicate = check => check.Tags.Contains("ready") // Readiness: Ph?i connect du?c DB vï¿½ Idp
+    Predicate = check => check.Tags.Contains("ready") // Readiness: must connect to DB and IdP
 });
 
 await app.RunAsync();

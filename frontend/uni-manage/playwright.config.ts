@@ -28,10 +28,10 @@ export default defineConfig({
         //   use: { ...devices['Desktop Safari'] },
         // },
     ],
-    // Automatically start frontend server when running tests if needed
-    // webServer: {
-    //   command: 'npm run dev',
-    //   url: 'http://localhost:3000',
-    //   reuseExistingServer: !process.env.CI,
-    // },
+    webServer: {
+        command: "npm run dev",
+        url: "http://localhost:3000",
+        reuseExistingServer: !process.env.CI,
+        timeout: 120000,
+    },
 });

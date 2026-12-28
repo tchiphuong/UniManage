@@ -1,7 +1,9 @@
-using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
+using UniManage.Shared.Infrastructure.Database;
+using UniManage.Shared.Infrastructure.Logging;
+using UniManage.Shared.Infrastructure.Utilities;
 using UniManage.Shared.Resource;
 
 namespace UniManage.Shared.Application.Modules.SyUser.Commands;
@@ -11,12 +13,27 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands;
 /// <summary>
 /// Command to change user password
 /// </summary>
-public sealed class ChangePasswordCommand : BaseCommand, IRequest<ApiResponse<bool>>
+public sealed class ChangePasswordCommand : BaseCommand, IRequest<ApiResponse<bool>>, ILoggableCommand
 {
+    /// <summary>
+    /// Username extracted from JWT token (never trusted from request body)
+    /// </summary>
     [Newtonsoft.Json.JsonIgnore]
     public string Username { get; set; } = default!;
+
+    /// <summary>
+    /// Current user password for verification
+    /// </summary>
     public string OldPassword { get; init; } = default!;
+
+    /// <summary>
+    /// New password to set
+    /// </summary>
     public string NewPassword { get; init; } = default!;
+
+    /// <summary>
+    /// Confirmation of new password
+    /// </summary>
     public string ConfirmPassword { get; init; } = default!;
 }
 
@@ -31,77 +48,42 @@ public sealed class ChangePasswordCommandHandler : IRequestHandler<ChangePasswor
 {
     public async Task<ApiResponse<bool>> Handle(ChangePasswordCommand request, CancellationToken cancellationToken)
     {
-        var log = new ApiLogModel(request.HeaderInfo)
+        using (var dbContext = new DbContext(openTransaction: true))
         {
-            Parameter = new List<LogParamModel>
+            try
             {
-                new(nameof(request.Username), request.Username)
-            }
-        };
+                var user = await dbContext.Set<SyUsers>()
+                    .FirstOrDefaultAsync(u => u.Username == request.Username, cancellationToken);
 
-        try
-        {
-            using (var dbContext = new DbContext(openTransaction: true))
+                if (user == null)
+                {
+                    return ResponseHelper.NotFound<bool>(string.Format(CoreResource.common_notFound, CoreResource.entity_user));
+                }
+
+                // Verify old password
+                if (!PasswordHelper.VerifyPassword(request.OldPassword, user.Password))
+                {
+                    return ResponseHelper.Error<bool>(CoreResource.auth_oldPasswordIncorrect);
+                }
+
+                // Update new password
+                user.Password = PasswordHelper.HashPassword(request.NewPassword);
+                user.UpdatedBy = request.Username;
+                user.UpdatedAt = DateTimeHelper.Now;
+
+                await dbContext.SaveChangesAsync(cancellationToken);
+                await dbContext.CommitAsync();
+
+                return ResponseHelper.Success(true, CoreResource.auth_passwordChanged);
+            }
+            catch (Exception ex)
             {
-                try
-                {
-                    var user = await dbContext.Set<SyUsers>()
-                        .FirstOrDefaultAsync(u => u.Username == request.Username, cancellationToken);
-
-                    if (user == null)
-                    {
-                        var notFoundResponse = ResponseHelper.NotFound<bool>(string.Format(CoreResource.common_notFound, CoreResource.entity_user));
-                        log.Message = notFoundResponse.Message;
-                        log.ReturnCode = notFoundResponse.ReturnCode;
-                        return notFoundResponse;
-                    }
-
-                    // Verify old password
-                    if (!PasswordHelper.VerifyPassword(request.OldPassword, user.Password))
-                    {
-                        var errorResponse = ResponseHelper.Error<bool>(CoreResource.auth_oldPasswordIncorrect);
-                        log.Message = errorResponse.Message;
-                        log.ReturnCode = errorResponse.ReturnCode;
-                        return errorResponse;
-                    }
-
-                    // Update new password
-                    user.Password = PasswordHelper.HashPassword(request.NewPassword);
-                    user.UpdatedBy = request.Username;
-                    user.UpdatedAt = DateTimeHelper.Now;
-
-                    await dbContext.SaveChangesAsync(cancellationToken);
-                    await dbContext.CommitAsync();
-
-                    var response = ResponseHelper.Success(true, CoreResource.auth_passwordChanged);
-                    
-                    log.Result = true;
-                    log.Message = response.Message;
-                    log.ReturnCode = response.ReturnCode;
-
-                    return response;
-                }
-                catch (Exception ex)
-                {
-                    await dbContext.RollbackAsync();
-                    log.IsException = true;
-                    log.Message = ex.Message;
-                    log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
-                    return ResponseHelper.Error<bool>(CoreResource.common_error);
-                }
+                await dbContext.RollbackAsync();
+                UniLogger.Error($"Error changing password for user {request.Username}: {ex.Message}", ex);
+                return ResponseHelper.Error<bool>(CoreResource.common_error);
             }
-        }
-        finally
-        {
-            UniLogManager.WriteApiLog(log);
         }
     }
 }
 
 #endregion
-
-
-
-
-
-

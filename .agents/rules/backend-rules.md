@@ -1,6 +1,6 @@
 ---
+trigger: always_on
 description: Mandatory coding constraints for UniManage backend (.NET 9, CQRS, EF Core + Dapper). Applied to ALL C# files.
-alwaysOn: true
 ---
 
 # UniManage Backend Rules
@@ -11,13 +11,19 @@ alwaysOn: true
 - Only i18n resource files (`.resx`, `locales/*.json`) may contain Vietnamese.
 - Every `public class`, `interface`, `method`, `property`, and `field` MUST have `<summary>` XML comment.
 
-## 2. Naming Conventions
+## 2. Naming Conventions & Golden Reference
 
+- **MÔ HÌNH CHUẨN MỰC (GOLDEN REFERENCE)**:
+  - `SyRole` (`Modules/System/SyRole` & `SyRolesController`): chuẩn mực cho **CRUD danh mục / hybrid EF Core + Dapper / Concurrency / Permission Matrix**.
+  - `SyUser` (`Modules/System/SyUser` & `SyUsersController`): chuẩn mực cho **Account / BCrypt / chống IDOR (`ChangePasswordCommand`)**.
+  - Cả 2 module đều đạt: 0 `throw;`, 0 log thủ công, file-scoped namespace, tách 2 file Validators, `[PermissionAuthorize]`, `[ProducesResponseType]`, `HeaderInfo` nhất quán.
 - Models: `{Name}Model` suffix. **NEVER** use `Dto` suffix.
 - Command: `VerbNounCommand` (e.g., `CreateUserCommand`).
 - Query: `GetNounQuery` / `GetNounListQuery` (e.g., `GetUserListQuery`).
-- Response DTO: Nested `public sealed record Response` inside Query/Command class.
-- Validator files: Consolidated as `{Module}QueriesValidators.cs` or `{Module}CommandValidators.cs`.
+- **Controller Action Names**: Short REST verbs without repeating entity name (`GetList`, `GetByCode` / `GetById`, `GetCombobox`, `Create`, `Update`, `Delete`).
+- **CancellationToken**: Always name the parameter `cancellationToken` consistently across Controllers and Handlers.
+- **Response DTO**: Nested `public sealed class Response` (Command) or `public sealed record Response` (Query) inside Command/Query class. Avoid mixing `Result` and `Response` in new modules.
+- Validator files: Bắt buộc tách riêng thành đúng 2 file `{Module}CommandsValidators.cs` (nằm trong thư mục `Commands/`) và `{Module}QueriesValidators.cs` (nằm trong thư mục `Queries/`). File Command và Query tuyệt đối KHÔNG chứa class validator inline.
 
 ## 3. Base Class Inheritance (MANDATORY)
 
@@ -32,12 +38,17 @@ alwaysOn: true
 - **DO NOT** manually instantiate `ApiLogModel` or call `UniLogManager.WriteApiLog()` in Handlers.
 - Logging is handled automatically by `LoggingBehavior` MediatR pipeline.
 
-## 5. Database Context Scope
+## 5. Database Context Scope & Exception Handling
 
 - **MUST**: `using (var dbContext = new DbContext())` wrapping OUTSIDE `try-catch`.
 - **FORBIDDEN**: `using var dbContext = ...` inside `try-catch` (loses scope for rollback).
 - Write operations: `new DbContext(openTransaction: true)` with `CommitAsync()`/`RollbackAsync()`.
 - Read operations: `new DbContext()` without transaction.
+- **KHÔNG TRẢ EXCEPTION CHO FRONTEND (MANDATORY)**:
+  - Tuyệt đối **CẤM `throw;` trong khối `catch (Exception)` của Handler**.
+  - Khi bắt ngoại lệ, sau khi `await dbContext.RollbackAsync()`, Handler **bắt buộc phải trả về `ResponseHelper.Error<TResponse>(CoreResource.common_error)`** (hoặc thông điệp lỗi nghiệp vụ cụ thể).
+  - Frontend luôn nhận cấu trúc phản hồi nhất quán `ApiResponse<T>` với `ReturnCode != 0` và thông điệp người dùng thân thiện, an toàn.
+
 
 ## 6. RESTful API Standards
 
@@ -52,6 +63,23 @@ alwaysOn: true
 - **Dapper**: Complex joins, aggregations, performance-critical queries.
 - **Status values**: Use `CoreCommon.Value.{Type}.{Value}` constants. NEVER hardcode strings.
 - **Validators**: Use EF Core `AnyAsync()` for existence checks, NOT raw SQL.
+- **Khớp 100% Schema CSDL thực tế (MANDATORY)**:
+  - Mọi Command, Query, Model, Validator, Filter và Frontend Type **bắt buộc phải khớp 100% tên cột và kiểu dữ liệu với Database schema** (tra cứu trực tiếp trong `UniManage.Shared.Domain.Entities.Generated` hoặc file cấu hình `Configurations.Generated`).
+  - Tuyệt đối **CẤM tự chế thuộc tính** không có trong CSDL (ví dụ: tự chế thêm `Description` khi bảng CSDL không có cột này).
+  - Tuyệt đối **CẤM convert kiểu dữ liệu gượng ép / nhị phân**:
+    - Cột CSDL là `varchar`/`nvarchar` (ví dụ `Status`) → bắt buộc dùng `string Status` với hằng số `CoreCommon.Value.Commonstatus.*`. Cấm tạo trường `IsActive` (kiểu `byte`, `int`, `bool`) rồi convert `IsActive == 1 ? "active" : "inactive"`.
+    - Cột CSDL là `bigint` → bắt buộc dùng `long Id`. Tuyệt đối không ép kiểu `(int)` hoặc dùng `int Id`.
+    - Cột CSDL lưu đa ngôn ngữ dạng `NameVi`, `NameEn` → map trực tiếp thuộc tính tương ứng, cấm tự tiện gán nhồi nhét kiểu `NameVi = Name; NameEn = Name;`.
+- **Combobox & Query đơn giản trên 1 Entity (MANDATORY EF Core)**:
+  - Truy vấn Combobox hoặc danh sách lọc cơ bản trên một Entity **bắt buộc phải dùng EF Core (`dbContext.Set<T>()`)**, cấm dùng Dapper viết raw SQL.
+  - Sử dụng extension method `entity.GetLocalizedName(language)` để tự động phân giải tên hiển thị theo ngôn ngữ hiện tại.
+- **Tái sử dụng Common Extensions (MANDATORY)**:
+  - Mọi thao tác sắp xếp, lọc và phân trang trong MediatR Query Handlers **bắt buộc phải sử dụng các extension methods dùng chung** trong `UniManage.Shared.Infrastructure.Utilities` (ví dụ: `ApplySort`, `ToPagedResultAsync`, `ApplyFilter` từ `QueryableExtensions.cs`).
+  - Tuyệt đối không tự viết lại logic phân trang hoặc thủ công nối chuỗi SQL/LINQ khi extension đã hỗ trợ.
+- **So sánh đúng kiểu dữ liệu trong LINQ**:
+  - Thuộc tính kiểu `bool` (ví dụ `IsActive`) **bắt buộc so sánh với `true`/`false`** (hoặc `!entity.IsActive`). Tuyệt đối **cấm so sánh với số nguyên** (`== 1` hoặc `== 0`).
+- **Sử dụng `nameof()` chuẩn xác**:
+  - Luôn dùng `nameof(Entity.PropertyName)` trực tiếp trên thuộc tính của Entity để đảm bảo type-safety khi refactor. Không dùng chuỗi tĩnh (magic strings) hoặc đặt `nameof` sai vị trí trên alias.
 
 ## 8. Code Formatting
 
@@ -63,10 +91,19 @@ alwaysOn: true
 
 ## 9. Anti-Patterns (FORBIDDEN)
 
+- Bịa đặt hoặc tự chế thuộc tính không tồn tại trong CSDL (như `Description`, `IsActive` giả).
+- Tự chế convert nhị phân giữa `Status` (string) và `IsActive` (int/bool).
+- Ép kiểu `bigint` (long) sang `int` trong DTO và Entity mapping.
+- Dapper cho simple CRUD hoặc Combobox đơn giản khi EF Core ngắn gọn và an toàn hơn.
 - Manual response objects (use `ResponseHelper`).
 - MD5/SHA password hashing (use `PasswordHelper` with BCrypt).
 - SQL injection via string concatenation.
 - `DbSet<T>` properties in DbContext (use auto-discovery `Set<T>()`).
-- Dapper for simple CRUD when EF Core is simpler.
 - Manual logging in Handlers (use `ILoggableCommand` pipeline).
 - Hardcoded cache keys (declare in `CacheKeyConstant.cs`).
+- Hardcode ngôn ngữ nhị phân `isVi = language != "en"` (phải dùng dynamic localization).
+- Comparing `bool` properties with numeric literals (e.g., `x.IsActive == 1`).
+- Reinventing paging/sorting/filtering logic instead of using `QueryableExtensions`.
+- Guessing or fabricating API responses in evidence files without live execution.
+- `throw;` trong Handlers làm bung Unhandled Exception 500 ra ngoài Controller/Frontend.
+- Để lộ stack trace, chi tiết lỗi SQL hoặc raw exception message của hệ điều hành/database ra API response.

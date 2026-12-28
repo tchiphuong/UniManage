@@ -4,7 +4,7 @@
 - **Mô-đun**: `System`
 - **Người thực hiện**: Fullstack Dev / QA
 - **Estimate**: `4 Story Points`
-- **Trạng thái**: 🟡 In Progress
+- **Trạng thái**: ✅ Done
 
 ---
 
@@ -17,16 +17,17 @@ Tối ưu hóa mã nguồn Backend (CQRS + Dapper Query) và Frontend (`app/(adm
 ## 📋 Danh Sách Sub-Tasks (Checklist)
 
 ### 1. Backend (.NET 9 CQRS)
-- [ ] Kiểm tra `SyUsersController.cs` đã khai báo Route `/api/v1/users` và attribute `[Authorize]`.
-- [ ] Đảm bảo `CreateSyUserCommand` và `UpdateSyUserCommand` triển khai `ILoggableCommand`.
-- [ ] Kiểm tra truy vấn danh sách `GetSyUsersListQuery` dùng Dapper phân trang mượt mà.
-- [ ] Verify FluentValidation rules trong `SystemCommandValidators.cs`.
+- [x] Kiểm tra `SyUsersController.cs` đã khai báo Route `/api/v1/users` và attribute `[Authorize]` / `[PermissionAuthorize]`.
+- [x] Đảm bảo `CreateUserCommand` và `UpdateUserCommand` triển khai `ILoggableCommand`.
+- [x] Kiểm tra truy vấn danh sách `GetUserListQuery` dùng Dapper phân trang mượt mà.
+- [x] Verify FluentValidation rules trong `UserCommandsValidators.cs`.
 
 ### 2. Frontend (Next.js 15 & HeroUI v3)
-- [ ] Kiểm tra `app/(admin)/system/users/page.tsx` sử dụng đúng `useApiHandler()`.
-- [ ] Đảm bảo UI components bọc từ `@/components/common` (không import thô từ heroui).
-- [ ] Kiểm tra ô tìm kiếm Username/Email dùng `useDebounce` (500ms).
-- [ ] Verify đủ keys dịch trong `messages/vi.json` & `messages/en.json`.
+- [x] Kiểm tra `app/(admin)/system/users/page.tsx` sử dụng đúng `useApiHandler()`.
+- [x] Đảm bảo UI components bọc từ `@/components/common` (không import thô từ heroui).
+- [x] Kiểm tra ô tìm kiếm Username/Email dùng `useDebounce` (500ms).
+- [x] Verify đủ keys dịch trong `messages/vi.json` & `messages/en.json`.
+- [x] Dọn dẹp component cũ `user-form-modal.tsx`, chuẩn hóa 1 screen 1 file interface (`types/system/user.types.ts`).
 
 ---
 

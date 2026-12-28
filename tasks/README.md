@@ -37,26 +37,26 @@ Tài liệu quản lý toàn bộ danh mục công việc (Task Backlog) của h
 
 ## ⏰ Master Sprint Roadmap & Timeline (10 Sprints)
 
-> **Thời gian hiện tại**: Tháng 07/2026  
+> **Cập nhật kế hoạch (Re-baseline)**: 29/12/2026  
 > **Chu kỳ Sprint**: 2 Tuần / Sprint  
-> **Mốc Go-Live Production**: 18/12/2026
+> **Mốc Go-Live Production**: 28/05/2027
 
 | Sprint | Chủ Đề Sprint (Sprint Focus) | Ngày Bắt Đầu | Ngày Kết Thúc | DEADLINE | Milestone |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| **Sprint 01** | Core System & Security (Users, Roles, Audit) | 27/07/2026 | 07/08/2026 | **07/08/2026** | 🚀 Alpha Release |
-| **Sprint 02** | Master Data Foundations (Org, Partners, Items) | 10/08/2026 | 21/08/2026 | **21/08/2026** | |
-| **Sprint 03** | Sales & Quotations (Quotation, SO, Delivery) | 24/08/2026 | 04/09/2026 | **04/09/2026** | |
-| **Sprint 04** | Purchasing & Procurement (PR, RFQ, PO, GRN) | 07/09/2026 | 18/09/2026 | **18/09/2026** | 🚀 Beta v0.5 |
-| **Sprint 05** | Inventory & Stock Count (Transfers, Counts) | 21/09/2026 | 02/10/2026 | **02/10/2026** | |
-| **Sprint 06** | Production Planning & Shopfloor (BOM, MRP, WO) | 05/10/2026 | 16/10/2026 | **16/10/2026** | |
-| **Sprint 07** | Quality Management & Workflows (QM, Approval) | 19/10/2026 | 30/10/2026 | **30/10/2026** | 🚀 Beta v0.8 |
-| **Sprint 08** | Finance & Accounting (GL, AR, AP, Cash) | 02/11/2026 | 13/11/2026 | **13/11/2026** | |
-| **Sprint 09** | Human Resources & Payroll (HR, Attendance, Pay) | 16/11/2026 | 27/11/2026 | **27/11/2026** | 🚀 Release Candidate |
-| **Sprint 10** | CRM, Assets, Projects & Analytics | 30/11/2026 | 11/12/2026 | **11/12/2026** | 🏁 Code Freeze |
-| **FINAL** | **Nghiệm Thu Toàn Trình & Release Production** | 14/12/2026 | 18/12/2026 | **18/12/2026** | 🎉 **GO-LIVE v1.0** |
+| **Sprint 01** | Core System & Security (Users, Roles, Audit) | 04/01/2027 | 15/01/2027 | **15/01/2027** | Alpha Release |
+| **Sprint 02** | Master Data Foundations (Org, Partners, Items) | 18/01/2027 | 29/01/2027 | **29/01/2027** | |
+| **Sprint 03** | Sales & Quotations (Quotation, SO, Delivery) | 01/02/2027 | 12/02/2027 | **12/02/2027** | |
+| **Sprint 04** | Purchasing & Procurement (PR, RFQ, PO, GRN) | 15/02/2027 | 26/02/2027 | **26/02/2027** | Beta v0.5 |
+| **Sprint 05** | Inventory & Stock Count (Transfers, Counts) | 01/03/2027 | 12/03/2027 | **12/03/2027** | |
+| **Sprint 06** | Production Planning & Shopfloor (BOM, MRP, WO) | 15/03/2027 | 26/03/2027 | **26/03/2027** | |
+| **Sprint 07** | Quality Management & Workflows (QM, Approval) | 29/03/2027 | 09/04/2027 | **09/04/2027** | Beta v0.8 |
+| **Sprint 08** | Finance & Accounting (GL, AR, AP, Cash) | 12/04/2027 | 23/04/2027 | **23/04/2027** | |
+| **Sprint 09** | Human Resources & Payroll (HR, Attendance, Pay) | 26/04/2027 | 07/05/2027 | **07/05/2027** | Release Candidate |
+| **Sprint 10** | CRM, Assets, Projects & Analytics | 10/05/2027 | 21/05/2027 | **21/05/2027** | Code Freeze |
+| **FINAL** | **Nghiệm Thu Toàn Trình & Release Production** | 24/05/2027 | 28/05/2027 | **28/05/2027** | **GO-LIVE v1.0** |
 
 ### 📌 Chi Tiết Task Board Cho Từng Sprint
 
-- 📌 **Sprint 01**: [sprint-01/](sprint-01/) (Deadline: `07/08/2026`)
+- **Sprint 01**: [sprint-01/](sprint-01/) (Deadline: `15/01/2027`)
 
 > **Lưu ý**: Sprint 02~10 sẽ được tạo folder chi tiết (`sprint-02/`, `sprint-03/`...) khi sprint bắt đầu.

@@ -90,9 +90,9 @@ namespace UniManage.WebApi.Authorization
                 {
                     var sql = @"
                         SELECT DISTINCT CONCAT(rp.[FunctionCode], '.', rp.[ActionCode]) AS PermissionCode
-                        FROM [dbo].[SyUsers] u
-                        INNER JOIN [dbo].[SyUserRoles] ur ON u.[Username] = ur.[Username]
-                        INNER JOIN [dbo].[SyRolePermissions] rp ON ur.[RoleCode] = rp.[RoleCode]
+                        FROM [dbo].[sy_users] u
+                        INNER JOIN [dbo].[sy_user_roles] ur ON u.[Username] = ur.[Username]
+                        INNER JOIN [dbo].[sy_role_permissions] rp ON ur.[RoleCode] = rp.[RoleCode]
                         WHERE u.[Username] = @Username
                             AND rp.[FunctionCode] IS NOT NULL
                             AND rp.[ActionCode] IS NOT NULL";

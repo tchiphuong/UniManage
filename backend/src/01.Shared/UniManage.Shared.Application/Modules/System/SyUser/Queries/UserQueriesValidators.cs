@@ -1,8 +1,8 @@
 using FluentValidation;
 using UniManage.Shared.Resource;
 
-namespace UniManage.Shared.Application.Modules.SyUser.Queries
-{
+namespace UniManage.Shared.Application.Modules.SyUser.Queries;
+
     /// <summary>
     /// Data validator for user list query
     /// </summary>
@@ -41,4 +41,3 @@ namespace UniManage.Shared.Application.Modules.SyUser.Queries
                 .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, "Uuid"));
         }
     }
-}

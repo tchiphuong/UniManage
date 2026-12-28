@@ -38,6 +38,7 @@ public class SyUsersController : BaseController
     public async Task<ActionResult<ApiResponse<PagedResult<GetUserListQuery.Response>>>> GetUserList([FromQuery] GetUserListQuery query, CancellationToken cancellationToken)
     {
         query ??= new GetUserListQuery();
+        query.HeaderInfo = HeaderInfo;
         var result = await _mediator.Send(query, cancellationToken);
         return Ok(result);
     }
@@ -54,6 +55,7 @@ public class SyUsersController : BaseController
     public async Task<ActionResult<ApiResponse<List<ComboboxItem<long>>>>> GetCombobox([FromQuery] GetUserComboboxQuery query, CancellationToken cancellationToken)
     {
         query ??= new GetUserComboboxQuery();
+        query.HeaderInfo = HeaderInfo;
         var result = await _mediator.Send(query, cancellationToken);
         return Ok(result);
     }
@@ -101,6 +103,7 @@ public class SyUsersController : BaseController
     [PermissionAuthorize(CoreFunction.SyUser, CoreAction.Create)]
     public async Task<ActionResult<ApiResponse<CreateUserCommand.Response>>> CreateUser([FromBody] CreateUserCommand command, CancellationToken cancellationToken)
     {
+        command.HeaderInfo = HeaderInfo;
         var result = await _mediator.Send(command, cancellationToken);
         return Ok(result);
     }
@@ -123,6 +126,7 @@ public class SyUsersController : BaseController
         }
 
         command.Username = username; // [SECURITY] REQUIRED: Lấy username từ Token để tránh IDOR
+        command.HeaderInfo = HeaderInfo;
         var result = await _mediator.Send(command, cancellationToken);
         return Ok(result);
     }
@@ -140,6 +144,7 @@ public class SyUsersController : BaseController
     {
         command ??= new UpdateUserCommand();
         command.Uuid = uuid;
+        command.HeaderInfo = HeaderInfo;
         var result = await _mediator.Send(command, cancellationToken);
         return Ok(result);
     }
@@ -172,6 +177,7 @@ public class SyUsersController : BaseController
     public async Task<ActionResult<ApiResponse<AssignUserRoleCommand.Response>>> AssignRole([FromRoute] Guid uuid, [FromBody] AssignUserRoleCommand command, CancellationToken cancellationToken)
     {
         command.UserUuid = uuid;
+        command.HeaderInfo = HeaderInfo;
         var result = await _mediator.Send(command, cancellationToken);
         return Ok(result);
     }

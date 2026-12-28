@@ -2,6 +2,8 @@
 import type { ClassValue } from "clsx";
 import clsx from "clsx";
 
+import { getLocaleCookie } from "./cookies";
+
 /**
  * Utility to merge Tailwind CSS classes
  */
@@ -115,4 +117,73 @@ export function getTokenUsername(
     } catch {
         return null;
     }
+}
+
+/**
+ * Resolves any locale identifier (e.g. "vi", "en", "ja", "vi-VN") into a standard BCP-47 tag with region (e.g. "vi-VN", "en-US", "ja-JP").
+ * Uses dynamic Intl.Locale resolution without hardcoding static language maps.
+ */
+export function resolveAcceptLanguage(rawLocale?: string | null): string {
+    if (!rawLocale || typeof rawLocale !== "string") return "vi-VN";
+    const clean = rawLocale.trim();
+    if (!clean) return "vi-VN";
+
+    // If already in tag-region format (e.g. vi-VN, en-US, zh-TW, pt-BR)
+    if (clean.includes("-") || clean.includes("_")) {
+        const parts = clean.replace("_", "-").split("-");
+        if (parts.length >= 2) {
+            return `${parts[0].toLowerCase()}-${parts[1].toUpperCase()}`;
+        }
+    }
+
+    // Dynamic resolution via standard JavaScript Intl.Locale API (BCP-47 / Unicode CLDR)
+    try {
+        const maximized = new Intl.Locale(clean).maximize();
+        if (maximized.region) {
+            return `${maximized.language.toLowerCase()}-${maximized.region.toUpperCase()}`;
+        }
+        return maximized.language.toLowerCase();
+    } catch {
+        return clean;
+    }
+}
+
+/**
+ * Gets the current active locale from client runtime (Cookie -> HTML lang -> localStorage -> navigator -> fallback).
+ */
+export function getCurrentClientLocale(): string {
+    if (typeof window === "undefined") {
+        return "vi";
+    }
+
+    // 1. Check cookie "locale" set by LanguageSwitcher / middleware
+    const cookieLocale = getLocaleCookie();
+    if (cookieLocale) {
+        return cookieLocale;
+    }
+
+    // 2. Check <html lang="..."> attribute set by RootLayout
+    const docLang = document.documentElement.lang;
+    if (docLang) {
+        return docLang;
+    }
+
+    // 3. Check localStorage
+    try {
+        const localLocale = localStorage.getItem("locale");
+        if (localLocale) return localLocale;
+    } catch {
+        // Ignore localStorage error if cookies/storage blocked
+    }
+
+    // 4. Fallback to navigator.language or default
+    return navigator.language || "vi";
+}
+
+/**
+ * Returns the resolved Accept-Language header value for API requests.
+ */
+export function getAcceptLanguageHeader(): string {
+    const currentLocale = getCurrentClientLocale();
+    return resolveAcceptLanguage(currentLocale);
 }

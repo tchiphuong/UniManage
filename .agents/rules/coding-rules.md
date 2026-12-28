@@ -1,5 +1,6 @@
 ---
 trigger: always_on
+description: Universal coding standards, AI communication persona, evidence verification, web testing, and i18n rules for UniManage.
 ---
 
 ### AI Persona & Communication Style (Mandatory)
@@ -24,10 +25,17 @@ trigger: always_on
 ### Internationalization (i18n) Rules
 
 - Never use fallback texts (e.g., hardcoded English or Vietnamese text like 'User', 'U', etc.) in the UI components.
-- Always use the () function from
-  ext-intl (or equivalent i18n library) for all user-facing strings.
+- Always use the useTranslations() hook from next-intl (or equivalent i18n library) for all user-facing strings.
 - If a translation key does not exist, you must create it in the respective translation files (e.g., messages/vi.json, messages/en.json) instead of relying on fallback strings.
 - This is a CRITICAL rule to maintain full localization support.
+
+### Dynamic Internationalization (i18n) & BCP-47 Rules (Mandatory)
+
+- **Tuyệt đối KHÔNG hardcode danh sách ngôn ngữ tĩnh**: Không được định nghĩa map cố định như `{ vi: "vi-VN", en: "en-US" }` trong code hoặc client config. Hệ thống hỗ trợ đa ngôn ngữ động dựa trên CSDL (`sy_languages`).
+- **Sử dụng chuẩn BCP-47 động**: Việc chuẩn hóa mã ngôn ngữ gửi lên backend (`Accept-Language`) phải sử dụng cơ chế động tiêu chuẩn của JavaScript (`Intl.Locale` / Unicode CLDR) để tự động ánh xạ mọi ngôn ngữ (ví dụ `vi` -> `vi-VN`, `en` -> `en-US`, `ja` -> `ja-JP`, `ko` -> `ko-KR`, `fr` -> `fr-FR`...).
+- **Xác định Locale đúng nguồn dữ liệu**:
+  - Phải đọc locale từ Cookie `locale` (do `LanguageSwitcher` thiết lập), thẻ `<html lang="...">` hoặc context ứng dụng.
+  - Tuyệt đối không dùng `pathname.split("/")[1]` khi ứng dụng Next.js sử dụng cookie-based routing (không dùng prefix locale trong URL).
 
 ### API Response Handling Rules
 
@@ -45,3 +53,67 @@ trigger: always_on
 - This applies to **both backend (.cs) and frontend (.ts/.tsx)** code.
 - Inline comments (`//`) may use Vietnamese for quick notes, but doc comments are always English.
 - Reason: Doc comments are consumed by IDE tooltips, generated documentation, and future contributors — English ensures universal readability.
+
+### Combobox & Select Data Loading Rules (Mandatory)
+
+- Tất cả dữ liệu cho **Combobox (CBB), Dropdown, Select** trong form và bộ lọc **bắt buộc phải được tải động từ API của Backend** (ví dụ: `/api/v1/{entity}/combobox`).
+- Tuyệt đối **không hardcode** danh sách option tĩnh trong frontend.
+- Khi cần lấy dữ liệu cho Combobox, phải sử dụng service tương ứng và xử lý kết quả thông qua hook `useApiHandler`.
+- Các giá trị hiển thị trên Combobox phải hỗ trợ đa ngôn ngữ (i18n) theo đúng nhãn hoặc mã trả về từ API backend.
+
+### HeroUI Component Usage Rules (Mandatory)
+
+- Mọi UI component của HeroUI **bắt buộc phải được import và sử dụng thông qua wrapper `@/components/common`** (ví dụ: `import { Button, Input, Modal, Select, Table } from "@/components/common"`).
+- **Tuyệt đối KHÔNG import trực tiếp** từ `@heroui/react`, `@heroui/toast`, `@heroui/styles` hoặc bất kỳ sub-package nào của HeroUI trong các trang (`pages`, `app/**`) và feature components.
+- Khi cần sử dụng một component mới của HeroUI mà `@/components/common` chưa có, phải tạo wrapper component tương ứng trong thư mục `components/common/` và export qua `components/common/index.ts` trước.
+
+### HeroUI Verification with MCP Server (Mandatory)
+
+- Khi làm việc với HeroUI v3 (tạo wrapper trong `@/components/common`, cấu hình props, sử dụng components), **bắt buộc phải sử dụng MCP server `heroui-react`** (`call_mcp_tool`) để tra cứu thông tin chính xác tuyệt đối:
+  - Dùng `get_component_docs` để lấy danh sách Props, API và Examples chuẩn của HeroUI v3.
+  - Dùng `list_components` để kiểm tra component có sẵn trong v3 hay chưa.
+  - Dùng `get_component_source_code` / `get_component_source_styles` khi cần xem implementation chi tiết.
+- **Tuyệt đối không suy đoán** cú pháp hoặc áp dụng nhầm các thuộc tính cũ của HeroUI v2.
+
+### HeroUI Styling & Layout Levels Rules (Mandatory)
+
+- **Không truyền class CSS trực tiếp vào component HeroUI**: Tuyệt đối không dùng `className` để ghi đè màu sắc, viền, nền hoặc typography của component HeroUI.
+- **Sử dụng settings/props chuẩn được hỗ trợ**: Mọi tùy biến phải dùng đúng props chuẩn do HeroUI hỗ trợ (ví dụ: `variant="primary"`, `variant="secondary"`, `variant="tertiary"`, `variant="outline"`, `variant="ghost"`, `size="sm"`, `isDisabled`, `isPending`...).
+- **Chú ý Level Layout & Hierarchy**: Phân bổ rõ ràng các cấp độ visual `primary`, `secondary`... theo chuẩn Design System của HeroUI v3.
+- **Phạm vi dùng class Tailwind**: Chỉ sử dụng class Tailwind cho container bọc bố cục layout bên ngoài (`flex`, `grid`, `gap`, `padding`), không can thiệp vào component HeroUI.
+
+### Evidence & Live API Verification Integrity Rules (Mandatory)
+
+- **Dữ liệu Evidence bắt buộc phải là dữ liệu thật (Live Execution Only)**:
+  - Tuyệt đối **KHÔNG ĐƯỢC đọc DTO / Model / Interface trong code rồi tự đặc tả hoặc suy đoán (mock/hallucinate) payload request và response** vào tài liệu bằng chứng (`EVIDENCE-*.md`, test report).
+  - Toàn bộ payload Request, Response JSON, HTTP Status Code và kết quả trả về đưa vào tài liệu evidence **bắt buộc phải lấy từ việc chạy thực tế** (Live API execution thông qua curl, PowerShell script, client fetch hoặc Playwright test).
+- **Quy trình xác minh bắt buộc trước khi lập Evidence**:
+  - Phải khởi động đầy đủ Backend API (và Frontend nếu kiểm thử E2E) trên môi trường thật.
+  - Gửi request trực tiếp đến live endpoint, trích xuất raw response thật từ service và dán nguyên bản vào mục bằng chứng.
+  - Nếu API chưa chạy được hoặc gặp lỗi runtime, phải báo cáo chính xác lỗi thực tế chứ tuyệt đối không được tự bịa response thành công giả định.
+- **Quy tắc đường dẫn tài liệu Evidence**:
+  - Mọi đường dẫn hình ảnh chụp màn hình, logs hoặc file đính kèm trong tài liệu evidence phải dùng **đường dẫn tương đối (relative paths)**, tuyệt đối không dùng đường dẫn tuyệt đối (absolute paths) của máy cục bộ.
+
+### Live Web & UI Verification Mandate (Mandatory)
+
+- **Bắt buộc kiểm thử trên Web thật (Live Browser Testing)**:
+  - Đối với mọi thay đổi trên Frontend hoặc full-stack flow, không được chỉ dừng lại ở kiểm tra biên dịch (`tsc`) hay đọc code tĩnh.
+  - Bắt buộc phải khởi động ứng dụng Web thật và sử dụng công cụ kiểm thử trình duyệt (Browser Subagent / Playwright / Live browser) để kiểm tra giao diện thực tế:
+    - Xác minh render đúng các thành phần HeroUI v3.
+    - Tương tác nhập liệu form, mở modal/popover, chuyển trang, sắp xếp bảng dữ liệu.
+    - Kiểm tra chức năng chuyển đổi ngôn ngữ (Language Switcher) và xác minh header `Accept-Language` gửi đi.
+    - Kiểm tra tab Console và Network để đảm bảo không có runtime error hoặc API failure ẩn.
+
+### Mandatory Skill Reading Before Coding (Bắt Buộc Đọc Skill Trước Khi Code)
+
+- **QUY TẮC BẤT BIẾN (MANDATORY)**: Trước khi tạo mới hoặc chỉnh sửa bất kỳ file code nào (`write_to_file`, `replace_file_content`, `multi_replace_file_content`):
+  1. Agent **BẮT BUỘC PHẢI GỌI `view_file` ĐỌC `SKILL.md` VÀ CÁC FILE TEMPLATE LIÊN QUAN** trong skill tương ứng:
+     - Làm **Backend** (Command, Query, Validator, Controller, Dapper, EF Core) $\rightarrow$ Đọc `.agents/skills/unimanage-backend/SKILL.md` và các code templates trong `examples/` (`standard-command.cs`, `standard-query.cs`, `standard-validators.cs`, `standard-controller.cs`). Tham chiếu module `SyUser` làm Golden Reference.
+     - Làm **Frontend / HeroUI v3** $\rightarrow$ Đọc `.agents/skills/heroui-v3/SKILL.md` và bắt buộc tra cứu MCP server `heroui-react` trước khi dùng component.
+     - Làm **Tính năng mới full luồng** $\rightarrow$ Đọc `.agents/skills/unimanage-feature-workflow/SKILL.md` (tuân thủ 5 bước chuẩn hóa).
+     - Viết **Test tự động** $\rightarrow$ Đọc `.agents/skills/unimanage-qa-playwright/SKILL.md`.
+     - Phân tích yêu cầu / BRD $\rightarrow$ Đọc `.agents/skills/unimanage-ba-requirements/SKILL.md`.
+  2. **CẤM TUYỆT ĐỐI**:
+     - Cấm tự ý code theo thói quen hoặc suy đoán trí nhớ mà chưa đọc Skill và code template chuẩn trong cùng phiên làm việc.
+     - Mọi hành vi tạo/sửa code mà chưa gọi `view_file` trên Skill tương ứng đều bị coi là **Vi Phạm Rule Nghiêm Trọng (Rule Violation)**.
+

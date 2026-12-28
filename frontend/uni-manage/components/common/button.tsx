@@ -4,51 +4,91 @@ import {
 } from "@heroui/react";
 import React from "react";
 
-export interface ButtonProps extends Omit<HeroButtonProps, "children"> {
+export type LegacyButtonVariant = "light" | "flat" | "bordered" | "solid";
+
+export interface ButtonProps
+    extends Omit<HeroButtonProps, "children" | "variant"> {
     isIconOnlyMobile?: boolean;
     startContent?: React.ReactNode;
     children?: React.ReactNode;
+    color?:
+    | "primary"
+    | "secondary"
+    | "danger"
+    | "default"
+    | "success"
+    | "warning"
+    | string;
+    variant?: HeroButtonProps["variant"] | LegacyButtonVariant;
+    isLoading?: boolean;
 }
 
+function resolveButtonVariant(
+    variant?: ButtonProps["variant"],
+    color?: string,
+): HeroButtonProps["variant"] {
+    if (color === "danger") return "danger";
+    if (variant === "light") return "ghost";
+    if (variant === "flat") return "tertiary";
+    if (variant === "bordered") return "outline";
+    if (variant === "solid")
+        return color === "secondary" ? "secondary" : "primary";
+    if (variant) return variant as HeroButtonProps["variant"];
+    if (color === "secondary") return "secondary";
+    if (color === "primary") return "primary";
+    return undefined;
+}
+
+/**
+ * Button Component chuẩn hóa HeroUI v3 từ dashboard-tailwind
+ * Type-safe tuyệt đối, tự động resolve variant và map isLoading -> isPending
+ */
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     (
-        { children, className = "", isIconOnlyMobile, startContent, ...props },
+        {
+            children,
+            className,
+            isIconOnlyMobile,
+            startContent,
+            color,
+            variant,
+            isLoading,
+            ...props
+        },
         ref,
     ) => {
+        const resolvedVariant = resolveButtonVariant(variant, color);
+        const isPending = isLoading ?? props.isPending;
+
         if (isIconOnlyMobile) {
             return (
                 <HeroButton
                     ref={ref}
-                    className={`sm:px-4 ${className}`}
+                    variant={resolvedVariant}
+                    isPending={isPending}
+                    className={className}
                     {...props}
                 >
-                    <div className="flex items-center gap-2">
-                        {/* Show icon always, but size might need adjustment if passed manually */}
-                        {startContent ? (
-                            <span className="flex items-center justify-center">
-                                {startContent}
-                            </span>
-                        ) : null}
-                        {/* Hide text on mobile */}
-                        <span className="hidden sm:inline">{children}</span>
-                    </div>
+                    {startContent && <span>{startContent}</span>}
+                    <span className="hidden sm:inline">{children}</span>
                 </HeroButton>
             );
         }
 
         return (
-            <HeroButton ref={ref} className={className} {...props}>
-                {startContent ? (
-                    <span className="flex items-center gap-2">
-                        {startContent}
-                        {children}
-                    </span>
-                ) : (
-                    children
-                )}
+            <HeroButton
+                ref={ref}
+                variant={resolvedVariant}
+                isPending={isPending}
+                className={className}
+                {...props}
+            >
+                {startContent}
+                {children}
             </HeroButton>
         );
     },
 );
 
 Button.displayName = "Button";
+export type { HeroButtonProps };

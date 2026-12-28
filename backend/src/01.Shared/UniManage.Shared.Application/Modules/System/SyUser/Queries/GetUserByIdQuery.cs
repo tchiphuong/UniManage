@@ -9,8 +9,8 @@ using UniManage.Shared.Infrastructure.Utilities;
 using UniManage.Shared.Resource;
 
 
-namespace UniManage.Shared.Application.Modules.SyUser.Queries
-{
+namespace UniManage.Shared.Application.Modules.SyUser.Queries;
+
     #region Query
 
     /// <summary>
@@ -77,4 +77,3 @@ namespace UniManage.Shared.Application.Modules.SyUser.Queries
     }
 
     #endregion
-}

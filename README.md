@@ -24,18 +24,18 @@
 
 | Sprint | Chủ Đề | Deadline | Tiến Độ |
 | :---: | :--- | :---: | :--- |
-| **01** | Core System & Security | `07/08/2026` | [![Sprint 01](https://img.shields.io/github/milestones/progress-percent/tchiphuong/UniManage/1?style=flat-square&label=)](https://github.com/tchiphuong/UniManage/milestone/1) |
-| **02** | Master Data Foundations | `21/08/2026` | [![Sprint 02](https://img.shields.io/github/milestones/progress-percent/tchiphuong/UniManage/2?style=flat-square&label=)](https://github.com/tchiphuong/UniManage/milestone/2) |
-| **03** | Sales & Quotations | `04/09/2026` | [![Sprint 03](https://img.shields.io/github/milestones/progress-percent/tchiphuong/UniManage/3?style=flat-square&label=)](https://github.com/tchiphuong/UniManage/milestone/3) |
-| **04** | Purchasing & Procurement | `18/09/2026` | [![Sprint 04](https://img.shields.io/github/milestones/progress-percent/tchiphuong/UniManage/4?style=flat-square&label=)](https://github.com/tchiphuong/UniManage/milestone/4) |
-| **05** | Inventory & Stock Count | `02/10/2026` | [![Sprint 05](https://img.shields.io/github/milestones/progress-percent/tchiphuong/UniManage/5?style=flat-square&label=)](https://github.com/tchiphuong/UniManage/milestone/5) |
-| **06** | Production Planning | `16/10/2026` | [![Sprint 06](https://img.shields.io/github/milestones/progress-percent/tchiphuong/UniManage/6?style=flat-square&label=)](https://github.com/tchiphuong/UniManage/milestone/6) |
-| **07** | Quality & Workflows | `30/10/2026` | [![Sprint 07](https://img.shields.io/github/milestones/progress-percent/tchiphuong/UniManage/7?style=flat-square&label=)](https://github.com/tchiphuong/UniManage/milestone/7) |
-| **08** | Finance & Accounting | `13/11/2026` | [![Sprint 08](https://img.shields.io/github/milestones/progress-percent/tchiphuong/UniManage/8?style=flat-square&label=)](https://github.com/tchiphuong/UniManage/milestone/8) |
-| **09** | Human Resources & Payroll | `27/11/2026` | [![Sprint 09](https://img.shields.io/github/milestones/progress-percent/tchiphuong/UniManage/9?style=flat-square&label=)](https://github.com/tchiphuong/UniManage/milestone/9) |
-| **10** | CRM, Assets & Analytics | `11/12/2026` | [![Sprint 10](https://img.shields.io/github/milestones/progress-percent/tchiphuong/UniManage/10?style=flat-square&label=)](https://github.com/tchiphuong/UniManage/milestone/10) |
+| **01** | Core System & Security | `15/01/2027` | [![Sprint 01](https://img.shields.io/github/milestones/progress-percent/tchiphuong/UniManage/1?style=flat-square&label=)](https://github.com/tchiphuong/UniManage/milestone/1) |
+| **02** | Master Data Foundations | `29/01/2027` | [![Sprint 02](https://img.shields.io/github/milestones/progress-percent/tchiphuong/UniManage/2?style=flat-square&label=)](https://github.com/tchiphuong/UniManage/milestone/2) |
+| **03** | Sales & Quotations | `12/02/2027` | [![Sprint 03](https://img.shields.io/github/milestones/progress-percent/tchiphuong/UniManage/3?style=flat-square&label=)](https://github.com/tchiphuong/UniManage/milestone/3) |
+| **04** | Purchasing & Procurement | `26/02/2027` | [![Sprint 04](https://img.shields.io/github/milestones/progress-percent/tchiphuong/UniManage/4?style=flat-square&label=)](https://github.com/tchiphuong/UniManage/milestone/4) |
+| **05** | Inventory & Stock Count | `12/03/2027` | [![Sprint 05](https://img.shields.io/github/milestones/progress-percent/tchiphuong/UniManage/5?style=flat-square&label=)](https://github.com/tchiphuong/UniManage/milestone/5) |
+| **06** | Production Planning | `26/03/2027` | [![Sprint 06](https://img.shields.io/github/milestones/progress-percent/tchiphuong/UniManage/6?style=flat-square&label=)](https://github.com/tchiphuong/UniManage/milestone/6) |
+| **07** | Quality & Workflows | `09/04/2027` | [![Sprint 07](https://img.shields.io/github/milestones/progress-percent/tchiphuong/UniManage/7?style=flat-square&label=)](https://github.com/tchiphuong/UniManage/milestone/7) |
+| **08** | Finance & Accounting | `23/04/2027` | [![Sprint 08](https://img.shields.io/github/milestones/progress-percent/tchiphuong/UniManage/8?style=flat-square&label=)](https://github.com/tchiphuong/UniManage/milestone/8) |
+| **09** | Human Resources & Payroll | `07/05/2027` | [![Sprint 09](https://img.shields.io/github/milestones/progress-percent/tchiphuong/UniManage/9?style=flat-square&label=)](https://github.com/tchiphuong/UniManage/milestone/9) |
+| **10** | CRM, Assets & Analytics | `21/05/2027` | [![Sprint 10](https://img.shields.io/github/milestones/progress-percent/tchiphuong/UniManage/10?style=flat-square&label=)](https://github.com/tchiphuong/UniManage/milestone/10) |
 
-> 🎉 **Go-Live Production v1.0**: 18/12/2026
+> 🎉 **Go-Live Production v1.0**: 28/05/2027
 
 ---
 
@@ -177,6 +177,21 @@ npm run dev                    # http://localhost:3000
 
 ---
 
+## 👥 Contributors
+
+<a href="https://github.com/tchiphuong/UniManage/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=tchiphuong/UniManage&max=20&columns=10" alt="Contributors" />
+</a>
+
+<br/>
+
+[![Contributors Count](https://img.shields.io/github/contributors/tchiphuong/UniManage?style=for-the-badge&color=blue&label=Contributors)](https://github.com/tchiphuong/UniManage/graphs/contributors)
+[![Last Commit](https://img.shields.io/github/last-commit/tchiphuong/UniManage?style=for-the-badge&color=green&label=Last%20Commit)](https://github.com/tchiphuong/UniManage/commits/master)
+[![Commit Activity](https://img.shields.io/github/commit-activity/m/tchiphuong/UniManage?style=for-the-badge&color=orange&label=Commits/Month)](https://github.com/tchiphuong/UniManage/pulse)
+
+---
+
 ## 📄 License
 
 Private / Proprietary
+

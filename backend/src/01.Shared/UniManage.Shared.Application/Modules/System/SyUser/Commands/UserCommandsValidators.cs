@@ -5,8 +5,8 @@ using UniManage.Shared.Infrastructure.Constant;
 using UniManage.Shared.Infrastructure.Utilities;
 using UniManage.Shared.Resource;
 
-namespace UniManage.Shared.Application.Modules.SyUser.Commands
-{
+namespace UniManage.Shared.Application.Modules.SyUser.Commands;
+
     /// <summary>
     /// Base helper class for user validators to share common database check logic
     /// </summary>
@@ -225,4 +225,3 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands
                 .Equal(x => x.NewPassword).WithMessage(CoreResource.validation_confirmPasswordMismatch);
         }
     }
-}

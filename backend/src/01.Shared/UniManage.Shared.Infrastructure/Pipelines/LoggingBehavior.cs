@@ -84,7 +84,7 @@ namespace UniManage.Shared.Infrastructure.Pipelines
 
                     apiResponseType.GetProperty(nameof(ApiResponse<object>.ReturnCode))!.SetValue(response, CoreApiReturnCode.ExceptionOccurred);
                     apiResponseType.GetProperty(nameof(ApiResponse<object>.Message))!.SetValue(response, CoreResource.common_exceptionOccurred);
-                    apiResponseType.GetProperty(nameof(ApiResponse<object>.Errors))!.SetValue(response, new List<FieldError> { new FieldError("", ex.Message) });
+                    apiResponseType.GetProperty(nameof(ApiResponse<object>.Errors))!.SetValue(response, new List<FieldError>());
                     apiResponseType.GetProperty(nameof(ApiResponse<object>.Data))!.SetValue(response, null);
 
                     return (TResponse)response!;
@@ -97,7 +97,7 @@ namespace UniManage.Shared.Infrastructure.Pipelines
         private static string MaskSensitiveData(string input)
         {
             if (string.IsNullOrEmpty(input)) return input;
-            var pattern = @"(""(?i)(password|token|secret|authorization|pin|otp)""\s*:\s*"")([^""]+)("")";
+            var pattern = @"(""(?i)(password|token|accessToken|refreshToken|secret|authorization|pin|otp)""\s*:\s*"")([^""]+)("")";
             return Regex.Replace(input, pattern, "$1***MASKED***$4");
         }
     }

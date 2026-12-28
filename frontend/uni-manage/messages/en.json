@@ -810,6 +810,38 @@
         }
     },
     "system": {
+        "roles": {
+            "btn": {
+                "add": "Add Role",
+                "cancel": "Cancel",
+                "delete": "Delete",
+                "deselectAll": "Deselect All",
+                "edit": "Edit",
+                "permissions": "Permissions",
+                "save": "Save",
+                "savePermissions": "Save Permissions",
+                "selectAll": "Select All"
+            },
+            "description": "Manage user roles and configure detailed function permissions",
+            "fields": {
+                "actions": "Allowed Actions",
+                "createdAt": "Created At",
+                "description": "Description",
+                "function": "Function",
+                "roleCode": "Role Code",
+                "roleName": "Role Name",
+                "status": "Status"
+            },
+            "msg": {
+                "createSuccess": "Role created successfully",
+                "deleteConfirm": "Are you sure you want to delete this role?",
+                "deleteSuccess": "Role deleted successfully",
+                "noPermissionsFound": "No permission data found",
+                "updatePermissionsSuccess": "Role permissions updated successfully",
+                "updateSuccess": "Role updated successfully"
+            },
+            "title": "Role Management"
+        },
         "users": {
             "btn": {
                 "add": "Add User",

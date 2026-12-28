@@ -12,4 +12,4 @@ This project uses a structured agent configuration system:
 - **`.agents/skills/unimanage-backend/SKILL.md`** — Architecture guide + code templates in `examples/`
 - **`.agents/skills/unimanage-feature-workflow/SKILL.md`** — 5-step feature development workflow
 
-**MANDATORY**: Read the relevant Rules and Skills before generating or modifying any code.
+**MANDATORY**: You MUST call `view_file` to read the relevant Rules, Skills, and code templates in `examples/` BEFORE generating or modifying any code. Writing or editing code without inspecting the relevant Skill in the current session is strictly forbidden.

@@ -164,11 +164,12 @@ public class ApiLoggingMiddleware
 
     private string GetCorrelationId(HttpContext context)
     {
-        if (context.Request.Headers.TryGetValue("X-Correlation-Id", out StringValues correlationId))
+        if (context.Request.Headers.TryGetValue(CorrelationIdMiddleware.HeaderName, out StringValues correlationId)
+            && !StringValues.IsNullOrEmpty(correlationId))
         {
             return correlationId.ToString();
         }
-        return Guid.NewGuid().ToString("N");
+        return context.TraceIdentifier;
     }
 
     private string MaskSensitiveData(string input)

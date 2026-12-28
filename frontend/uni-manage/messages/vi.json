@@ -836,6 +836,38 @@
                 "updateSuccess": "Cập nhật người dùng thành công"
             },
             "title": "Quản lý người dùng"
+        },
+        "roles": {
+            "title": "Quản lý vai trò",
+            "description": "Quản lý vai trò người dùng và phân quyền chi tiết các chức năng",
+            "btn": {
+                "add": "Thêm vai trò",
+                "cancel": "Hủy",
+                "delete": "Xóa",
+                "deselectAll": "Bỏ chọn tất cả",
+                "edit": "Chỉnh sửa",
+                "permissions": "Phân quyền",
+                "save": "Lưu",
+                "savePermissions": "Lưu phân quyền",
+                "selectAll": "Chọn tất cả"
+            },
+            "fields": {
+                "actions": "Hành động được phép",
+                "createdAt": "Ngày tạo",
+                "description": "Mô tả",
+                "function": "Chức năng",
+                "roleCode": "Mã vai trò",
+                "roleName": "Tên vai trò",
+                "status": "Trạng thái"
+            },
+            "msg": {
+                "createSuccess": "Tạo vai trò thành công",
+                "deleteConfirm": "Bạn có chắc chắn muốn xóa vai trò này không?",
+                "deleteSuccess": "Xóa vai trò thành công",
+                "noPermissionsFound": "Không tìm thấy dữ liệu phân quyền",
+                "updatePermissionsSuccess": "Cập nhật phân quyền vai trò thành công",
+                "updateSuccess": "Cập nhật vai trò thành công"
+            }
         }
     }
 }

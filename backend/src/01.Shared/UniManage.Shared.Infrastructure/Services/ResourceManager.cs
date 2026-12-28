@@ -1,4 +1,4 @@
-using UniManage.Shared.Infrastructure.Database;
+ï»¿using UniManage.Shared.Infrastructure.Database;
 using Dapper;
 using System.Collections;
 using System.Globalization;
@@ -10,15 +10,15 @@ using UniManage.Shared.Infrastructure.Utilities;
 namespace UniManage.Shared.Infrastructure.Services
 {
     /// <summary>
-    /// Qu?n lý tài nguyên da ngôn ng? (Localization) t? Database SQL Server.
-    /// H? tr? n?p d? li?u vào b? nh? d?m (Hashtable) và t? d?ng d?ch n?u thi?u tài nguyên.
+    /// Qu?n lï¿½ tï¿½i nguyï¿½n da ngï¿½n ng? (Localization) t? Database SQL Server.
+    /// H? tr? n?p d? li?u vï¿½o b? nh? d?m (Hashtable) vï¿½ t? d?ng d?ch n?u thi?u tï¿½i nguyï¿½n.
     /// </summary>
     public class ResourceManager
     {
         private Hashtable? _Table;
 
         /// <summary>
-        /// L?y giá tr? van b?n c?a m?t tài nguyên d?a trên mã khóa và ngôn ng?.
+        /// L?y giï¿½ tr? van b?n c?a m?t tï¿½i nguyï¿½n d?a trï¿½n mï¿½ khï¿½a vï¿½ ngï¿½n ng?.
         /// </summary>
         public string GetString(string resourceName, CultureInfo? culture = null)
         {
@@ -41,14 +41,14 @@ namespace UniManage.Shared.Infrastructure.Services
                 return langData;
             }
 
-            // N?u không tìm th?y, th?c hi?n d?ch t? ngôn ng? m?c d?nh
+            // N?u khï¿½ng tï¿½m th?y, th?c hi?n d?ch t? ngï¿½n ng? m?c d?nh
             langData = TranslateResource(resourceName, langCode);
 
             return langData ?? string.Empty;
         }
 
         /// <summary>
-        /// L?y toàn b? danh sách tài nguyên cho m?t ngôn ng? c? th?.
+        /// L?y toï¿½n b? danh sï¿½ch tï¿½i nguyï¿½n cho m?t ngï¿½n ng? c? th?.
         /// </summary>
         public Dictionary<string, string?> GetResources(CultureInfo? culture = null)
         {
@@ -91,7 +91,7 @@ namespace UniManage.Shared.Infrastructure.Services
         }
 
         /// <summary>
-        /// N?p d? li?u tài nguyên t? b?ng SyResources vào b? nh? d?m.
+        /// N?p d? li?u tï¿½i nguyï¿½n t? b?ng SyResources vï¿½o b? nh? d?m.
         /// </summary>
         public void SetResourceStore()
         {
@@ -137,7 +137,7 @@ namespace UniManage.Shared.Infrastructure.Services
         }
 
         /// <summary>
-        /// L?y mã ngôn ng? m?c d?nh c?a h? th?ng (IsDefault = 1).
+        /// L?y mï¿½ ngï¿½n ng? m?c d?nh c?a h? th?ng (IsDefault = 1).
         /// </summary>
         public static string GetDefaultLanguage()
         {
@@ -148,7 +148,7 @@ namespace UniManage.Shared.Infrastructure.Services
         }
 
         /// <summary>
-        /// Th?c hi?n d?ch tài nguyên b?ng TranslateHelper và luu k?t qu? vào Database.
+        /// Th?c hi?n d?ch tï¿½i nguyï¿½n b?ng TranslateHelper vï¿½ luu k?t qu? vï¿½o Database.
         /// </summary>
         private string TranslateResource(string resourceName, string langShortName)
         {
@@ -157,7 +157,7 @@ namespace UniManage.Shared.Infrastructure.Services
             
             if (!string.IsNullOrEmpty(defaultLang) && _Table != null && _Table.ContainsKey(defaultLang))
             {
-                string defaultData = GetString(resourceName, new CultureInfo(defaultLang));
+                var defaultTable = _Table[defaultLang] as Hashtable; string defaultData = defaultTable?[resourceName]?.ToString() ?? string.Empty; if (string.IsNullOrEmpty(defaultData)) return string.Empty;
                 translatedData = TranslateHelper.TranslateTextAsync(defaultData, langShortName).Result ?? string.Empty;
                 
                 if (!string.IsNullOrEmpty(translatedData))

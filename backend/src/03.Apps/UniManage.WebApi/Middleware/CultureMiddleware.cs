@@ -33,13 +33,8 @@ namespace UniManage.WebApi.Middleware
 
         public async Task InvokeAsync(HttpContext context)
         {
-            var cultureCode = context.Request.Headers["Accept-Language"].ToString();
-
-            // Nếu header rỗng hoặc culture không được hỗ trợ → dùng default từ DB
-            if (string.IsNullOrWhiteSpace(cultureCode) || !SupportedCultures.Contains(cultureCode))
-            {
-                cultureCode = DefaultCulture;
-            }
+            var headerValue = context.Request.Headers["Accept-Language"].ToString();
+            var cultureCode = ResolveCulture(headerValue);
 
             try
             {
@@ -55,6 +50,48 @@ namespace UniManage.WebApi.Middleware
             }
 
             await _next(context);
+        }
+
+        /// <summary>
+        /// Resolves the most appropriate supported culture from the Accept-Language header.
+        /// Supports standard RFC quality values, exact BCP-47 tag matching, and language prefix matching.
+        /// </summary>
+        private static string ResolveCulture(string? headerValue)
+        {
+            if (string.IsNullOrWhiteSpace(headerValue))
+            {
+                return DefaultCulture;
+            }
+
+            // Split language preferences by comma (e.g. "vi-VN,vi;q=0.9,en-US;q=0.8")
+            var candidates = headerValue.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            foreach (var candidate in candidates)
+            {
+                var tag = candidate.Split(';')[0].Trim();
+                if (string.IsNullOrEmpty(tag))
+                {
+                    continue;
+                }
+
+                // 1. Exact match against active supported cultures
+                var exactMatch = SupportedCultures.FirstOrDefault(c => string.Equals(c, tag, StringComparison.OrdinalIgnoreCase));
+                if (exactMatch != null)
+                {
+                    return exactMatch;
+                }
+
+                // 2. Language prefix matching (e.g. "vi" matches "vi-VN", "en" matches "en-US")
+                var prefixMatch = SupportedCultures.FirstOrDefault(c =>
+                    c.StartsWith(tag + "-", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(c, tag, StringComparison.OrdinalIgnoreCase));
+
+                if (prefixMatch != null)
+                {
+                    return prefixMatch;
+                }
+            }
+
+            return DefaultCulture;
         }
     }
 }

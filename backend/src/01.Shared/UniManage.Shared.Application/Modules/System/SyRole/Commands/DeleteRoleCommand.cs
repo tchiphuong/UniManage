@@ -1,53 +1,24 @@
-﻿using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
+using UniManage.Shared.Infrastructure.Database;
+using UniManage.Shared.Infrastructure.Logging;
+using UniManage.Shared.Infrastructure.Utilities;
 using UniManage.Shared.Resource;
 
-namespace UniManage.Shared.Application.Modules.SyRole.Commands
-{
+namespace UniManage.Shared.Application.Modules.SyRole.Commands;
     #region Command
 
     /// <summary>
     /// Command to delete roles
     /// </summary>
-    public sealed class DeleteRoleCommand : BaseCommand, IRequest<ApiResponse<DeleteRoleCommand.Response>>
+    public sealed class DeleteRoleCommand : BaseCommand, IRequest<ApiResponse<DeleteRoleCommand.Response>>, ILoggableCommand
     {
         public List<string> RoleCodes { get; init; } = new();
 
         public sealed class Response
         {
             public int DeletedCount { get; init; }
-        }
-    }
-
-    #endregion
-
-    #region Validator
-
-    /// <summary>
-    /// Validator for DeleteRoleCommand
-    /// </summary>
-    public sealed class DeleteRoleCommandValidator : AbstractValidator<DeleteRoleCommand>
-    {
-        public DeleteRoleCommandValidator()
-        {
-            RuleFor(x => x.RoleCodes)
-                .NotEmpty().WithMessage("Role codes are required")
-                .Must(codes => codes.All(code => !string.IsNullOrEmpty(code)))
-                .WithMessage("All role codes must be valid");
-
-            RuleFor(x => x.RoleCodes)
-                .MustAsync(async (codes, cancel) => !await IsAnyRoleInUseAsync(codes))
-                .WithMessage("One or more roles are assigned to users and cannot be deleted");
-        }
-
-        private static async Task<bool> IsAnyRoleInUseAsync(List<string> roleCodes)
-        {
-            using (var dbContext = new DbContext())
-            {
-                return await dbContext.Set<SyUsers>().AnyAsync(x => roleCodes.Contains(x.RoleCode));
-            }
         }
     }
 
@@ -62,57 +33,45 @@ namespace UniManage.Shared.Application.Modules.SyRole.Commands
     {
         public async Task<ApiResponse<DeleteRoleCommand.Response>> Handle(DeleteRoleCommand request, CancellationToken cancellationToken)
         {
-            var log = new ApiLogModel(request.HeaderInfo)
+            using (var dbContext = new DbContext(openTransaction: true))
             {
-                Parameters = new List<LogParamModel>
+                try
                 {
-                    new(nameof(request.RoleCodes), string.Join(",", request.RoleCodes))
-                }
-            };
+                    var rolesToDelete = await dbContext.Set<SyRoles>()
+                        .Where(r => request.RoleCodes.Contains(r.Code))
+                        .ToListAsync(cancellationToken);
 
-            try
-            {
-                using var dbContext = new DbContext(openTransaction: true);
+                    if (rolesToDelete.Count == 0)
+                    {
+                        return ResponseHelper.NotFound<DeleteRoleCommand.Response>(
+                            string.Format(CoreResource.common_notFound, CoreResource.entity_role));
+                    }
 
-                var rolesToDelete = await dbContext.Set<SyRoles>()
-                    .Where(x => request.RoleCodes.Contains(x.Code))
-                    .ToListAsync(cancellationToken);
+                    // Remove assigned permissions first
+                    var permissionsToDelete = await dbContext.Set<SyRolePermissions>()
+                        .Where(p => request.RoleCodes.Contains(p.RoleCode))
+                        .ToListAsync(cancellationToken);
 
-                var deletedCount = rolesToDelete.Count;
-                if (deletedCount > 0)
-                {
+                    if (permissionsToDelete.Count > 0)
+                    {
+                        dbContext.Set<SyRolePermissions>().RemoveRange(permissionsToDelete);
+                    }
+
                     dbContext.Set<SyRoles>().RemoveRange(rolesToDelete);
                     await dbContext.SaveChangesAsync(cancellationToken);
+                    await dbContext.CommitAsync();
+
+                    var responseData = new DeleteRoleCommand.Response { DeletedCount = rolesToDelete.Count };
+                    return ResponseHelper.Success(responseData, string.Format(CoreResource.common_deleteSuccess, CoreResource.entity_role));
                 }
-
-                await dbContext.CommitAsync();
-
-                var responseData = new DeleteRoleCommand.Response { DeletedCount = deletedCount };
-                var response = ResponseHelper.Success(responseData, CoreResource.common_deleteSuccess);
-
-                log.Result = responseData;
-                log.Message = response.Message;
-                log.ReturnCode = response.ReturnCode;
-
-                return response;
-            }
-            catch (Exception ex)
-            {
-                log.IsException = true;
-                log.Message = ex.Message;
-                log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
-                throw;
-            }
-            finally
-            {
-                UniLogManager.WriteApiLog(log);
+                catch (Exception ex)
+                {
+                    await dbContext.RollbackAsync();
+                    UniLogger.Error($"Error deleting roles: {ex.Message}", ex);
+                    return ResponseHelper.Error<DeleteRoleCommand.Response>(CoreResource.common_error);
+                }
             }
         }
     }
 
     #endregion
-}
-
-
-
-

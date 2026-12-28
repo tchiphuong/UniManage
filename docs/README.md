@@ -18,6 +18,7 @@ Chào mừng bạn đến với trung tâm tài liệu kỹ thuật, quy trình 
 - **[Quy Trình Sản Xuất](business/05.production-flow.md)**: Luồng BOM ➔ MRP ➔ Lệnh sản xuất ➔ Nhập kho thành phẩm.
 
 ### 3. 💻 Hướng Dẫn & Quy Trình Phát Triển (`/development`)
+- **[Hướng Dẫn Tạo Màn Hình Mới Từ A–Z](development/create-screen-guide.md)**: Quy trình 6 bước thực chiến tích hợp MCP (Figma, HeroUI v3, Chrome DevTools), Backend CQRS và Playwright.
 - **[Quy Trình Phát Triển Dự Án & Test Cases](development/project-workflow.md)**: Chuẩn 7 giai đoạn SDLC (kèm yêu cầu Tài liệu & Test Cases cho từng bước) và Quy trình 5 bước phát triển tính năng (Feature Workflow).
 - **[Hướng Dẫn Cài Đặt](development/setup-guide.md)**: Các bước setup Backend, Frontend, CSDL SQL Server & IdentityServer.
 - **[Quy Chuẩn Lập Trình](development/coding-standards.md)**: Quy tắc đặt tên (Naming Conventions), chuẩn CQRS, HeroUI Wrapper Pattern và i18n.

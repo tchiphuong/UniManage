@@ -5,8 +5,8 @@ using UniManage.Shared.Domain;
 using UniManage.Shared.Infrastructure.Database.Repositories;
 using UniManage.Shared.Resource;
 
-namespace UniManage.Shared.Application.Modules.SyUser.Commands
-{
+namespace UniManage.Shared.Application.Modules.SyUser.Commands;
+
     #region Command
 
     /// <summary>
@@ -89,16 +89,14 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands
                     var responseData = new CreateUserCommand.Response { Id = newUser.Id };
                     return ResponseHelper.Success(responseData, string.Format(CoreResource.common_createSuccess, CoreResource.entity_user));
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
                     await dbContext.RollbackAsync();
-                    throw;
+                    UniLogger.Error($"Error creating user: {ex.Message}", ex);
+                    return ResponseHelper.Error<CreateUserCommand.Response>(CoreResource.common_error);
                 }
             }
         }
     }
 
     #endregion
-}
-
-

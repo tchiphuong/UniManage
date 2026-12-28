@@ -34,3 +34,10 @@ export interface PagingParams {
     pageSize: number;
     [key: string]: unknown;
 }
+
+export interface ComboboxItem<T = string> {
+    code: T;
+    name: string;
+    isSelected?: boolean;
+    extData?: unknown;
+}

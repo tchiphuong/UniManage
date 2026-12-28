@@ -7,8 +7,8 @@ using UniManage.Shared.Infrastructure.Utilities;
 using UniManage.Shared.Resource;
 
 
-namespace UniManage.Shared.Application.Modules.SyUser.Commands
-{
+namespace UniManage.Shared.Application.Modules.SyUser.Commands;
+
     #region Command
 
     /// <summary>
@@ -72,24 +72,14 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands
                     var responseData = new UpdateUserCommand.Response { Uuid = user.Uuid };
                     return ResponseHelper.Success(responseData, string.Format(CoreResource.common_updateSuccess, CoreResource.entity_user));
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
                     await dbContext.RollbackAsync();
-                    throw;
+                    UniLogger.Error($"Error updating user: {ex.Message}", ex);
+                    return ResponseHelper.Error<UpdateUserCommand.Response>(CoreResource.common_error);
                 }
             }
         }
     }
 
     #endregion
-}
-
-
-
-
-
-
-
-
-
-

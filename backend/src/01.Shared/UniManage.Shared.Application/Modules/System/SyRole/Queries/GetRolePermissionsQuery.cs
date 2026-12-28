@@ -1,262 +1,202 @@
-﻿using FluentValidation;
 using MediatR;
 using System.Globalization;
-using UniManage.Shared.Application.Interfaces;
-using UniManage.Shared.Application.Modules.System.SyAuth.Services;
-using UniManage.Shared.Resource;
+using UniManage.Shared.Infrastructure.Database;
+using UniManage.Shared.Infrastructure.Logging;
 using UniManage.Shared.Infrastructure.Services;
+using UniManage.Shared.Infrastructure.Utilities;
+using UniManage.Shared.Resource;
 
-namespace UniManage.Shared.Application.Modules.SyRole.Queries
+namespace UniManage.Shared.Application.Modules.SyRole.Queries;
+
+#region Query
+
+/// <summary>
+/// Query to retrieve the role-permission matrix for a specific role
+/// </summary>
+public sealed class GetRolePermissionsQuery : BaseQuery, IRequest<ApiResponse<List<GetRolePermissionsQuery.Result>>>, ILoggableCommand
 {
-    #region Query
+    /// <summary>
+    /// Role code to retrieve permissions for
+    /// </summary>
+    public string RoleCode { get; set; } = default!;
 
     /// <summary>
-    /// Truy vấn lấy ma trận quyền hạn (Role-Permission Matrix) của một vai trò
+    /// Matrix row representing a function and its supported actions
     /// </summary>
-    public sealed class GetRolePermissionsQuery : BaseQuery, IRequest<ApiResponse<List<GetRolePermissionsQuery.Result>>>
+    public sealed class Result
     {
         /// <summary>
-        /// Mã vai trò cần lấy phân quyền
+        /// Function code (e.g., SY_USER)
         /// </summary>
-        public string RoleCode { get; set; } = default!;
+        public string FunctionCode { get; set; } = default!;
 
         /// <summary>
-        /// Kết quả ma trận phân quyền trả về cho client
+        /// Localized display name of the function
         /// </summary>
-        public sealed class Result
-        {
-            /// <summary>
-            /// Mã chức năng (ví dụ: SY_USER)
-            /// </summary>
-            public string FunctionCode { get; set; } = default!;
-
-            /// <summary>
-            /// Tên hiển thị chức năng (đã dịch đa ngôn ngữ)
-            /// </summary>
-            public string FunctionName { get; set; } = default!;
-
-            /// <summary>
-            /// Nhóm chức năng (ví dụ: SYSTEM)
-            /// </summary>
-            public string GroupCode { get; set; } = default!;
-
-            /// <summary>
-            /// Danh sách các hành động có thể thực hiện trên chức năng này và trạng thái gán quyền
-            /// </summary>
-            public List<ActionPermissionModel> Actions { get; set; } = new();
-        }
+        public string FunctionName { get; set; } = default!;
 
         /// <summary>
-        /// Chi tiết hành động và trạng thái gán quyền
+        /// Group code for UI grouping (e.g., SYSTEM)
         /// </summary>
-        public sealed class ActionPermissionModel
-        {
-            /// <summary>
-            /// Mã hành động (ví dụ: VIEW, CREATE, UPDATE, DELETE)
-            /// </summary>
-            public string ActionCode { get; set; } = default!;
+        public string GroupCode { get; set; } = default!;
 
-            /// <summary>
-            /// Tên hành động hiển thị (đã dịch đa ngôn ngữ)
-            /// </summary>
-            public string ActionName { get; set; } = default!;
-
-            /// <summary>
-            /// Trạng thái đã được gán cho vai trò này hay chưa
-            /// </summary>
-            public bool IsAssigned { get; set; }
-        }
+        /// <summary>
+        /// Supported actions for this function and their assignment status
+        /// </summary>
+        public List<ActionPermissionModel> Actions { get; set; } = new();
     }
 
-    #endregion
-
-    #region Validator
-
     /// <summary>
-    /// Bộ kiểm tra dữ liệu cho truy vấn lấy ma trận quyền hạn
+    /// Detail of a single action and whether it is assigned to the role
     /// </summary>
-    public sealed class GetRolePermissionsQueryValidator : AbstractValidator<GetRolePermissionsQuery>
+    public sealed class ActionPermissionModel
     {
         /// <summary>
-        /// Khởi tạo validator kiểm tra RoleCode không được rỗng
+        /// Action code (e.g., VIEW, CREATE, UPDATE, DELETE)
         /// </summary>
-        public GetRolePermissionsQueryValidator()
-        {
-            RuleFor(x => x.RoleCode)
-                .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_roleCode));
-        }
+        public string ActionCode { get; set; } = default!;
+
+        /// <summary>
+        /// Localized display name of the action
+        /// </summary>
+        public string ActionName { get; set; } = default!;
+
+        /// <summary>
+        /// Whether this action permission is assigned to the role
+        /// </summary>
+        public bool IsAssigned { get; set; }
     }
+}
 
-    #endregion
+#endregion
 
-    #region Handler
+#region Handler
 
+/// <summary>
+/// Handler for GetRolePermissionsQuery using Dapper for multi-table read
+/// </summary>
+public sealed class GetRolePermissionsQueryHandler : IRequestHandler<GetRolePermissionsQuery, ApiResponse<List<GetRolePermissionsQuery.Result>>>
+{
     /// <summary>
-    /// Bộ xử lý truy vấn lấy ma trận quyền hạn vai trò
+    /// Builds the permission matrix for the specified role code
     /// </summary>
-    public sealed class GetRolePermissionsQueryHandler : IRequestHandler<GetRolePermissionsQuery, ApiResponse<List<GetRolePermissionsQuery.Result>>>
+    public async Task<ApiResponse<List<GetRolePermissionsQuery.Result>>> Handle(GetRolePermissionsQuery request, CancellationToken cancellationToken)
     {
-        /// <summary>
-        /// Xử lý lấy ma trận quyền hạn từ database
-        /// </summary>
-        public async Task<ApiResponse<List<GetRolePermissionsQuery.Result>>> Handle(GetRolePermissionsQuery request, CancellationToken cancellationToken)
+        using (var dbContext = new DbContext())
         {
-            var log = new ApiLogModel(request.HeaderInfo)
+            try
             {
-                Parameter = new List<LogParamModel>
+                // 1. Verify role exists
+                var roleExists = await dbContext.ExecuteScalarAsync<int>(
+                    "SELECT COUNT(1) FROM sy_roles WHERE Code = @RoleCode",
+                    new { request.RoleCode },
+                    cancellationToken);
+
+                if (roleExists == 0)
                 {
-                    new(nameof(request.RoleCode), request.RoleCode)
+                    return ResponseHelper.NotFound<List<GetRolePermissionsQuery.Result>>(
+                        string.Format(CoreResource.common_notFound, CoreResource.entity_role));
                 }
-            };
 
-            using (var dbContext = new DbContext())
-            {
-                try
+                // 2. Load active functions, actions, mappings and assigned permissions
+                const string sqlFunctions = "SELECT Code, ResourceKey, GroupCode FROM sy_functions WHERE IsActive = 1";
+                var functions = (await dbContext.QueryAsync<FunctionRawModel>(sqlFunctions, null, cancellationToken)).ToList();
+
+                const string sqlActions = "SELECT Code, ResourceKey FROM sy_actions WHERE IsActive = 1 ORDER BY Sort";
+                var actions = (await dbContext.QueryAsync<ActionRawModel>(sqlActions, null, cancellationToken)).ToList();
+
+                const string sqlMappings = "SELECT FunctionCode, ActionCode FROM sy_function_mapping";
+                var mappings = (await dbContext.QueryAsync<MappingRawModel>(sqlMappings, null, cancellationToken)).ToList();
+
+                const string sqlRolePermissions = "SELECT FunctionCode, ActionCode FROM sy_role_permissions WHERE RoleCode = @RoleCode";
+                var assignedPermissions = (await dbContext.QueryAsync<PermissionRawModel>(sqlRolePermissions, new { request.RoleCode }, cancellationToken)).ToList();
+
+                // 3. Resolve localized labels using request culture
+                var resourceManager = new ResourceManager();
+                var culture = !string.IsNullOrWhiteSpace(request.HeaderInfo?.Language)
+                    ? new CultureInfo(request.HeaderInfo.Language)
+                    : new CultureInfo(LocalizationHelper.DefaultLanguage);
+
+                var mappingLookup = mappings
+                    .GroupBy(m => m.FunctionCode)
+                    .ToDictionary(g => g.Key, g => g.Select(x => x.ActionCode).ToHashSet());
+
+                var assignedSet = assignedPermissions
+                    .Select(ap => (ap.FunctionCode, ap.ActionCode))
+                    .ToHashSet();
+
+                var matrix = new List<GetRolePermissionsQuery.Result>();
+
+                foreach (var func in functions)
                 {
-                    // 1. Kiểm tra RoleCode có tồn tại trong hệ thống hay không
-                    var roleExists = await dbContext.ExecuteScalarAsync<int>(
-                        "SELECT COUNT(1) FROM sy_roles WHERE Code = @RoleCode",
-                        new { request.RoleCode },
-                        cancellationToken);
-
-                    if (roleExists == 0)
+                    var funcName = resourceManager.GetString(func.ResourceKey, culture);
+                    var row = new GetRolePermissionsQuery.Result
                     {
-                        var notFoundRes = ResponseHelper.NotFound<List<GetRolePermissionsQuery.Result>>(string.Format(CoreResource.common_notFound, CoreResource.entity_role));
-                        log.ReturnCode = notFoundRes.ReturnCode;
-                        log.Message = notFoundRes.Message;
-                        UniLogManager.WriteApiLog(log);
-                        return notFoundRes;
-                    }
+                        FunctionCode = func.Code,
+                        FunctionName = string.IsNullOrEmpty(funcName) ? func.Code : funcName,
+                        GroupCode = func.GroupCode
+                    };
 
-                    // 2. Lấy danh sách functions đang hoạt động
-                    var sqlFunctions = "SELECT Code, ResourceKey, GroupCode FROM sy_functions WHERE IsActive = 1";
-                    var functions = (await dbContext.QueryAsync<FunctionRawModel>(sqlFunctions, null, cancellationToken)).ToList();
-
-                    // 3. Lấy danh sách actions đang hoạt động, sắp xếp theo thứ tự hiển thị
-                    var sqlActions = "SELECT Code, ResourceKey FROM sy_actions WHERE IsActive = 1 ORDER BY Sort";
-                    var actions = (await dbContext.QueryAsync<ActionRawModel>(sqlActions, null, cancellationToken)).ToList();
-
-                    // 4. Lấy cấu hình mapping Function x Action trong hệ thống
-                    var sqlMappings = "SELECT FunctionCode, ActionCode FROM sy_function_mapping";
-                    var mappings = (await dbContext.QueryAsync<MappingRawModel>(sqlMappings, null, cancellationToken)).ToList();
-
-                    // 5. Lấy danh sách quyền hạn đã được gán thực tế cho vai trò này
-                    var sqlRolePermissions = "SELECT FunctionCode, ActionCode FROM sy_role_permissions WHERE RoleCode = @RoleCode";
-                    var assignedPermissions = (await dbContext.QueryAsync<PermissionRawModel>(sqlRolePermissions, new { request.RoleCode }, cancellationToken)).ToList();
-
-                    // Tạo đối tượng dịch thuật đa ngôn ngữ dựa trên Language của request Header
-                    var resourceManager = new ResourceManager();
-                    var culture = !string.IsNullOrEmpty(request.HeaderInfo?.Language)
-                        ? new CultureInfo(request.HeaderInfo.Language)
-                        : new CultureInfo("en-US");
-
-                    var matrix = new List<GetRolePermissionsQuery.Result>();
-
-                    // 6. Tổ hợp ma trận quyền hạn
-                    foreach (var func in functions)
+                    if (mappingLookup.TryGetValue(func.Code, out var supportedActions))
                     {
-                        // Dịch tên Function
-                        var funcName = resourceManager.GetString(func.ResourceKey, culture);
-                        if (string.IsNullOrEmpty(funcName))
-                        {
-                            funcName = func.Code;
-                        }
-
-                        var row = new GetRolePermissionsQuery.Result
-                        {
-                            FunctionCode = func.Code,
-                            FunctionName = funcName,
-                            GroupCode = func.GroupCode
-                        };
-
-                        // Lọc ra danh sách Action được hỗ trợ bởi Function này theo mapping
-                        var supportedActions = mappings
-                            .Where(m => m.FunctionCode == func.Code)
-                            .Select(m => m.ActionCode)
-                            .ToList();
-
                         foreach (var act in actions)
                         {
-                            // Chỉ hiển thị action nếu function này có mapping hỗ trợ hành động đó
-                            if (supportedActions.Contains(act.Code))
+                            if (!supportedActions.Contains(act.Code))
                             {
-                                // Dịch tên Action
-                                var actName = resourceManager.GetString(act.ResourceKey, culture);
-                                if (string.IsNullOrEmpty(actName))
-                                {
-                                    actName = act.Code;
-                                }
-
-                                // Kiểm tra xem quyền (Function, Action) này đã được gán cho Role chưa
-                                var isAssigned = assignedPermissions.Any(ap => ap.FunctionCode == func.Code && ap.ActionCode == act.Code);
-
-                                row.Actions.Add(new GetRolePermissionsQuery.ActionPermissionModel
-                                {
-                                    ActionCode = act.Code,
-                                    ActionName = actName,
-                                    IsAssigned = isAssigned
-                                });
+                                continue;
                             }
-                        }
 
-                        matrix.Add(row);
+                            var actName = resourceManager.GetString(act.ResourceKey, culture);
+                            row.Actions.Add(new GetRolePermissionsQuery.ActionPermissionModel
+                            {
+                                ActionCode = act.Code,
+                                ActionName = string.IsNullOrEmpty(actName) ? act.Code : actName,
+                                IsAssigned = assignedSet.Contains((func.Code, act.Code))
+                            });
+                        }
                     }
 
-                    var response = ResponseHelper.Success(matrix, CoreResource.common_getSuccess);
-
-                    log.Result = matrix;
-                    log.ReturnCode = response.ReturnCode;
-                    log.Message = response.Message;
-                    UniLogManager.WriteApiLog(log);
-
-                    return response;
+                    matrix.Add(row);
                 }
-                catch (Exception ex)
-                {
-                    UniLogger.Error($"Lỗi khi lấy ma trận phân quyền cho role {request.RoleCode}: {ex.Message}", ex);
 
-                    var response = ResponseHelper.Error<List<GetRolePermissionsQuery.Result>>(CoreResource.common_error);
-
-                    log.IsException = true;
-                    log.Message = ex.Message;
-                    log.ReturnCode = response.ReturnCode;
-                    UniLogManager.WriteApiLog(log);
-
-                    return response;
-                }
+                return ResponseHelper.Success(matrix, CoreResource.common_getSuccess);
+            }
+            catch (Exception ex)
+            {
+                UniLogger.Error($"Error retrieving permission matrix for role {request.RoleCode}: {ex.Message}", ex);
+                return ResponseHelper.Error<List<GetRolePermissionsQuery.Result>>(CoreResource.common_error);
             }
         }
+    }
 
-        #region Raw DTOs
+    #region Raw Models
 
-        private sealed class FunctionRawModel
-        {
-            public string Code { get; set; } = default!;
-            public string ResourceKey { get; set; } = default!;
-            public string GroupCode { get; set; } = default!;
-        }
+    private sealed class FunctionRawModel
+    {
+        public string Code { get; set; } = default!;
+        public string ResourceKey { get; set; } = default!;
+        public string GroupCode { get; set; } = default!;
+    }
 
-        private sealed class ActionRawModel
-        {
-            public string Code { get; set; } = default!;
-            public string ResourceKey { get; set; } = default!;
-        }
+    private sealed class ActionRawModel
+    {
+        public string Code { get; set; } = default!;
+        public string ResourceKey { get; set; } = default!;
+    }
 
-        private sealed class MappingRawModel
-        {
-            public string FunctionCode { get; set; } = default!;
-            public string ActionCode { get; set; } = default!;
-        }
+    private sealed class MappingRawModel
+    {
+        public string FunctionCode { get; set; } = default!;
+        public string ActionCode { get; set; } = default!;
+    }
 
-        private sealed class PermissionRawModel
-        {
-            public string FunctionCode { get; set; } = default!;
-            public string ActionCode { get; set; } = default!;
-        }
-
-        #endregion
+    private sealed class PermissionRawModel
+    {
+        public string FunctionCode { get; set; } = default!;
+        public string ActionCode { get; set; } = default!;
     }
 
     #endregion
 }
+
+#endregion
