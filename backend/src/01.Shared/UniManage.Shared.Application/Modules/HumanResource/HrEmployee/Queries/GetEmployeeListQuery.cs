@@ -170,12 +170,12 @@ public sealed class GetEmployeeListQueryHandler : IRequestHandler<GetEmployeeLis
                     }
                 };
 
-                return ResponseHelper.PagedSuccess(result, string.Format(CoreResource.common_listSuccess, CoreResource.entity_employee));
+                return ResponseHelper.PagedSuccess(result, string.Format(CoreI18n.common_listSuccess, CoreI18n.entity_employee));
             }
             catch (Exception ex)
             {
                 UniLogger.Error($"Error retrieving employee list: {ex.Message}", ex);
-                return ResponseHelper.PagedError<GetEmployeeListQuery.Response>(CoreResource.common_error);
+                return ResponseHelper.PagedError<GetEmployeeListQuery.Response>(CoreI18n.common_error);
             }
         }
     }

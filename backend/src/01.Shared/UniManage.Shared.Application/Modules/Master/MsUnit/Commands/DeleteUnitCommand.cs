@@ -27,7 +27,7 @@ public sealed class DeleteUnitCommandValidator : AbstractValidator<DeleteUnitCom
 {
     public DeleteUnitCommandValidator()
     {
-        RuleFor(x => x.Codes).NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_code));
+        RuleFor(x => x.Codes).NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_code));
     }
 }
 
@@ -55,7 +55,7 @@ public sealed class DeleteUnitCommandHandler : IRequestHandler<DeleteUnitCommand
         await dbContext.CommitAsync();
 
         var responseData = new DeleteUnitCommand.Response { Success = true, DeletedCount = deletedCount };
-        var response = ResponseHelper.Success(responseData, CoreResource.common_deleteSuccess);
+        var response = ResponseHelper.Success(responseData, CoreI18n.common_deleteSuccess);
         return response;
     }
 }

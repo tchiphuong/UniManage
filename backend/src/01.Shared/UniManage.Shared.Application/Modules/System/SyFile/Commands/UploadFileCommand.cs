@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -35,17 +35,17 @@ namespace UniManage.Shared.Application.Modules.SyFile.Commands
         {
             // Ki?m tra t?p tin kh�ng du?c d? tr?ng
             RuleFor(x => x.File)
-                .NotNull().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_file))
+                .NotNull().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_file))
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.File)
                         // Ki?m tra d?nh d?ng t?p tin c� n?m trong danh s�ch cho ph�p hay kh�ng
-                        .Must(f => IsAllowed(f.FileName)).WithMessage(CoreResource.validation_invalidFormat)
+                        .Must(f => IsAllowed(f.FileName)).WithMessage(CoreI18n.validation_invalidFormat)
                         // Ki?m tra dung lu?ng t?p tin t?i da cho ph�p
                         .Must((cmd, f) => f.Length <= FileHelper.GetMaxFileSize(f.FileName))
-                        .WithMessage((cmd, f) => string.Format(CoreResource.validation_maxLength, CoreResource.lbl_file, FileHelper.FormatFileSize(FileHelper.GetMaxFileSize(f.FileName))))
+                        .WithMessage((cmd, f) => string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_file, FileHelper.FormatFileSize(FileHelper.GetMaxFileSize(f.FileName))))
                         // Ki?m tra ch? k� t?p tin (Magic Numbers) d? ngan ch?n m� d?c gi? m?o du�i m? r?ng
-                        .Must(f => FileHelper.IsValidFileSignature(f.OpenReadStream(), f.FileName)).WithMessage(CoreResource.validation_invalidFormat);
+                        .Must(f => FileHelper.IsValidFileSignature(f.OpenReadStream(), f.FileName)).WithMessage(CoreI18n.validation_invalidFormat);
                 });
         }
 
@@ -128,7 +128,7 @@ namespace UniManage.Shared.Application.Modules.SyFile.Commands
                 }
 
                 // BU?C 5: Tr? v? k?t qu? th�nh c�ng k�m FileCode d? Frontend s? d?ng
-                var response = ResponseHelper.Success(fileCode, CoreResource.common_uploadSuccess);
+                var response = ResponseHelper.Success(fileCode, CoreI18n.common_uploadSuccess);
                 
                 log.Result = fileCode;
                 log.ReturnCode = response.ReturnCode;
@@ -141,7 +141,7 @@ namespace UniManage.Shared.Application.Modules.SyFile.Commands
                 log.IsException = true;
                 log.Message = ex.Message;
                 log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
-                return ResponseHelper.Error<string>(CoreResource.common_error);
+                return ResponseHelper.Error<string>(CoreI18n.common_error);
             }
             finally
             {

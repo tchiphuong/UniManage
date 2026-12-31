@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 
 namespace UniManage.Shared.Application.Modules.WfRequest.Queries
 {
@@ -186,7 +186,7 @@ namespace UniManage.Shared.Application.Modules.WfRequest.Queries
                         }
                     };
 
-                    var response = ResponseHelper.Success(result, CoreResource.common_getSuccess);
+                    var response = ResponseHelper.Success(result, CoreI18n.common_getSuccess);
 
                     log.Result = result;
                     log.ReturnCode = response.ReturnCode;

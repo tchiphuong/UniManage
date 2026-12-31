@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using UniManage.Shared.Application.Interfaces;
 using UniManage.Shared.Resource;
@@ -28,12 +28,12 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
         {
             RuleFor(x => x.EmailOrUsername)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_emailOrUsername))
+                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_emailOrUsername))
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.EmailOrUsername)
                         .MaximumLength(255)
-                        .WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_emailOrUsername, 255));
+                        .WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_emailOrUsername, 255));
                 });
         }
     }
@@ -70,14 +70,14 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
                     if (user == null)
                     {
                         
-                        var successResponse = ResponseHelper.Success(true, CoreResource.auth_resetLinkSent);
+                        var successResponse = ResponseHelper.Success(true, CoreI18n.auth_resetLinkSent);
                         return successResponse;
                     }
 
                     if (string.IsNullOrEmpty(user.Email))
                     {
                         
-                        var noEmailResponse = ResponseHelper.Success(true, CoreResource.auth_resetLinkSent);
+                        var noEmailResponse = ResponseHelper.Success(true, CoreI18n.auth_resetLinkSent);
                         return noEmailResponse;
                     }
 
@@ -108,7 +108,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
                     // var resetLink = $"{baseUrl}/reset-password?token={resetToken}";
                     // await emailService.SendPasswordResetEmail(user.Email, resetLink);
 
-                    var response = ResponseHelper.Success(true, CoreResource.auth_resetLinkSent);
+                    var response = ResponseHelper.Success(true, CoreI18n.auth_resetLinkSent);
                     return response;
         }
 

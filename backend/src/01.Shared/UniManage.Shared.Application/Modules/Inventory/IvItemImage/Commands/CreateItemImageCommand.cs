@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using UniManage.Shared.Application.Interfaces;
 using UniManage.Shared.Resource;
@@ -69,7 +69,7 @@ namespace UniManage.Shared.Application.Modules.IvItemImage.Commands
                     
 
                     var responseData = new CreateItemImageCommand.Response { Id = id };
-                    var response = ResponseHelper.Success(responseData, CoreResource.common_createSuccess);
+                    var response = ResponseHelper.Success(responseData, CoreI18n.common_createSuccess);
 return response;
         }
     }

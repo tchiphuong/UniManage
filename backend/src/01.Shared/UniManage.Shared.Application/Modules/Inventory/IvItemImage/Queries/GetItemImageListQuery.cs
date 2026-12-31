@@ -1,4 +1,4 @@
-﻿using Dapper;
+using Dapper;
 using FluentValidation;
 using MediatR;
 using System.Text;
@@ -143,7 +143,7 @@ namespace UniManage.Shared.Application.Modules.IvItemImage.Queries
                         }
                     };
 
-                    var response = ResponseHelper.Success(result, CoreResource.common_getSuccess);
+                    var response = ResponseHelper.Success(result, CoreI18n.common_getSuccess);
 
                     log.Result = result;
                     log.ReturnCode = response.ReturnCode;

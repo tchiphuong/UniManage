@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 
 namespace UniManage.Shared.Application.Modules.HrSalary.Queries
 {
@@ -82,7 +82,7 @@ namespace UniManage.Shared.Application.Modules.HrSalary.Queries
 
                     var result = await dbContext.QueryPagingAsync<GetSalaryListQuery.Response>(query, request);
 
-                    var response = ResponseHelper.Success(result, CoreResource.common_getSuccess);
+                    var response = ResponseHelper.Success(result, CoreI18n.common_getSuccess);
 
                     log.Result = result;
                     log.ReturnCode = response.ReturnCode;
@@ -93,7 +93,7 @@ namespace UniManage.Shared.Application.Modules.HrSalary.Queries
                 catch (Exception ex)
                 {
                     UniLogger.Error($"Error retrieving salaries: {ex.Message}", ex);
-                    var response = ResponseHelper.Error<PagedResult<GetSalaryListQuery.Response>>(CoreResource.common_exceptionOccurred);
+                    var response = ResponseHelper.Error<PagedResult<GetSalaryListQuery.Response>>(CoreI18n.common_exceptionOccurred);
 
                     log.Message = ex.ToString();
                     log.IsException = true;

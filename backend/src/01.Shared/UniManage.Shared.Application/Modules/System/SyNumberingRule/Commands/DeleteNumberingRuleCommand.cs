@@ -55,7 +55,7 @@ public sealed class DeleteNumberingRuleCommandHandler : IRequestHandler<DeleteNu
                 if (rulesToDelete.Count == 0)
                 {
                     return ResponseHelper.NotFound<DeleteNumberingRuleCommand.Response>(
-                        string.Format(CoreResource.common_notFound, "quy tắc đánh số"));
+                        string.Format(CoreI18n.common_notFound, "quy tắc đánh số"));
                 }
 
                 dbContext.Set<SyNumberingRules>().RemoveRange(rulesToDelete);
@@ -63,13 +63,13 @@ public sealed class DeleteNumberingRuleCommandHandler : IRequestHandler<DeleteNu
                 await dbContext.CommitAsync();
 
                 var responseData = new DeleteNumberingRuleCommand.Response { DeletedCount = rulesToDelete.Count };
-                return ResponseHelper.Success(responseData, string.Format(CoreResource.common_deleteSuccess, CoreResource.lbl_config));
+                return ResponseHelper.Success(responseData, string.Format(CoreI18n.common_deleteSuccess, CoreI18n.lbl_config));
             }
             catch (Exception ex)
             {
                 await dbContext.RollbackAsync();
                 UniLogger.Error($"Error deleting numbering rules: {ex.Message}", ex);
-                return ResponseHelper.Error<DeleteNumberingRuleCommand.Response>(CoreResource.common_error);
+                return ResponseHelper.Error<DeleteNumberingRuleCommand.Response>(CoreI18n.common_error);
             }
         }
     }

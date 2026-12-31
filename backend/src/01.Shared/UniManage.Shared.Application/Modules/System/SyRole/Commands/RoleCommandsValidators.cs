@@ -44,43 +44,43 @@ namespace UniManage.Shared.Application.Modules.SyRole.Commands;
         {
             RuleFor(x => x.Code)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_roleCode))
+                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_roleCode))
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.Code)
                         .Length(2, 50)
-                        .WithMessage(string.Format(CoreResource.validation_length, CoreResource.lbl_roleCode, 2, 50))
+                        .WithMessage(string.Format(CoreI18n.validation_length, CoreI18n.lbl_roleCode, 2, 50))
                         .Must(ValidationHelper.IsValidUserCode)
-                        .WithMessage(CoreResource.validation_alphanumericOnly)
+                        .WithMessage(CoreI18n.validation_alphanumericOnly)
                         .MustAsync(async (code, cancel) => !await RoleValidatorHelper.IsRoleCodeExistsAsync(code))
-                        .WithMessage(CoreResource.validation_alreadyExists);
+                        .WithMessage(CoreI18n.validation_alreadyExists);
                 });
 
             RuleFor(x => x.NameVi)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_roleName))
+                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_roleName))
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.NameVi)
                         .Length(2, 250)
-                        .WithMessage(string.Format(CoreResource.validation_length, CoreResource.lbl_roleName, 2, 250));
+                        .WithMessage(string.Format(CoreI18n.validation_length, CoreI18n.lbl_roleName, 2, 250));
                 });
 
             When(x => !string.IsNullOrEmpty(x.NameEn), () =>
             {
                 RuleFor(x => x.NameEn)
                     .MaximumLength(250)
-                    .WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_roleName, 250));
+                    .WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_roleName, 250));
             });
 
             RuleFor(x => x.Status)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_status))
+                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_status))
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.Status)
                         .Must(status => CoreCommon.Value.Commonstatus.All.Contains(status))
-                        .WithMessage(CoreResource.validation_invalidStatus);
+                        .WithMessage(CoreI18n.validation_invalidStatus);
                 });
         }
     }
@@ -94,38 +94,38 @@ namespace UniManage.Shared.Application.Modules.SyRole.Commands;
         {
             RuleFor(x => x.Code)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_roleCode));
+                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_roleCode));
 
             RuleFor(x => x.NameVi)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_roleName))
+                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_roleName))
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.NameVi)
                         .Length(2, 250)
-                        .WithMessage(string.Format(CoreResource.validation_length, CoreResource.lbl_roleName, 2, 250));
+                        .WithMessage(string.Format(CoreI18n.validation_length, CoreI18n.lbl_roleName, 2, 250));
                 });
 
             When(x => !string.IsNullOrEmpty(x.NameEn), () =>
             {
                 RuleFor(x => x.NameEn)
                     .MaximumLength(250)
-                    .WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_roleName, 250));
+                    .WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_roleName, 250));
             });
 
             RuleFor(x => x.Status)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_status))
+                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_status))
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.Status)
                         .Must(status => CoreCommon.Value.Commonstatus.All.Contains(status))
-                        .WithMessage(CoreResource.validation_invalidStatus);
+                        .WithMessage(CoreI18n.validation_invalidStatus);
                 });
 
             RuleFor(x => x.DataRowVersion)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, "DataRowVersion"));
+                .WithMessage(string.Format(CoreI18n.validation_required, "DataRowVersion"));
         }
     }
 
@@ -137,13 +137,13 @@ namespace UniManage.Shared.Application.Modules.SyRole.Commands;
         public DeleteRoleCommandValidator()
         {
             RuleFor(x => x.RoleCodes)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_roleCode))
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_roleCode))
                 .Must(codes => codes.All(code => !string.IsNullOrEmpty(code)))
-                .WithMessage(CoreResource.validation_alphanumericOnly);
+                .WithMessage(CoreI18n.validation_alphanumericOnly);
 
             RuleFor(x => x.RoleCodes)
                 .MustAsync(async (codes, cancel) => !await RoleValidatorHelper.IsAnyRoleInUseAsync(codes))
-                .WithMessage(CoreResource.validation_invalidRole);
+                .WithMessage(CoreI18n.validation_invalidRole);
         }
     }
 
@@ -156,21 +156,21 @@ namespace UniManage.Shared.Application.Modules.SyRole.Commands;
         {
             RuleFor(x => x.RoleCode)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_roleCode));
+                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_roleCode));
 
             RuleFor(x => x.Permissions)
                 .NotNull()
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.entity_permission));
+                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.entity_permission));
 
             RuleForEach(x => x.Permissions).ChildRules(p =>
             {
                 p.RuleFor(x => x.FunctionCode)
                     .NotEmpty()
-                    .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_code));
+                    .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_code));
 
                 p.RuleFor(x => x.ActionCode)
                     .NotEmpty()
-                    .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_code));
+                    .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_code));
             });
         }
     }

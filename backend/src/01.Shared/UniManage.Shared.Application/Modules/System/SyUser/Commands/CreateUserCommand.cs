@@ -87,13 +87,13 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands;
                     await CacheHelper.RemoveByPatternAsync(CacheKeyConstant.System.ComboboxUsersPattern);
 
                     var responseData = new CreateUserCommand.Response { Id = newUser.Id };
-                    return ResponseHelper.Success(responseData, string.Format(CoreResource.common_createSuccess, CoreResource.entity_user));
+                    return ResponseHelper.Success(responseData, string.Format(CoreI18n.common_createSuccess, CoreI18n.entity_user));
                 }
                 catch (Exception ex)
                 {
                     await dbContext.RollbackAsync();
                     UniLogger.Error($"Error creating user: {ex.Message}", ex);
-                    return ResponseHelper.Error<CreateUserCommand.Response>(CoreResource.common_error);
+                    return ResponseHelper.Error<CreateUserCommand.Response>(CoreI18n.common_error);
                 }
             }
         }

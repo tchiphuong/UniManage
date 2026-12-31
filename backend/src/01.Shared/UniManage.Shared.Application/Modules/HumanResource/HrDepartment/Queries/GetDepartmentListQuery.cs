@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 
 namespace UniManage.Shared.Application.Modules.HrDepartment.Queries
 {
@@ -71,7 +71,7 @@ namespace UniManage.Shared.Application.Modules.HrDepartment.Queries
 
                     var result = await dbContext.QueryPagingAsync<GetDepartmentListQuery.Response>(query, request);
 
-                    var response = ResponseHelper.Success(result, CoreResource.common_success);
+                    var response = ResponseHelper.Success(result, CoreI18n.common_success);
 
                     logData.Result = result;
                     logData.ReturnCode = response.ReturnCode;
@@ -82,7 +82,7 @@ namespace UniManage.Shared.Application.Modules.HrDepartment.Queries
                 catch (Exception ex)
                 {
                     UniLogger.Error($"Error retrieving departments: {ex.Message}", ex);
-                    var response = ResponseHelper.Error<PagedResult<GetDepartmentListQuery.Response>>(CoreResource.common_exceptionOccurred);
+                    var response = ResponseHelper.Error<PagedResult<GetDepartmentListQuery.Response>>(CoreI18n.common_exceptionOccurred);
                     logData.Message = ex.ToString();
                     logData.IsException = true;
                     logData.ReturnCode = response.ReturnCode;

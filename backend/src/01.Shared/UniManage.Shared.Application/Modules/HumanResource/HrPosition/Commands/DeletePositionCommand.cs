@@ -1,4 +1,4 @@
-﻿namespace UniManage.Shared.Application.Modules.HrPosition.Commands;
+namespace UniManage.Shared.Application.Modules.HrPosition.Commands;
 
 #region Command
 
@@ -21,9 +21,9 @@ public sealed class DeletePositionValidator : AbstractValidator<DeletePositionCo
     public DeletePositionValidator()
     {
         RuleFor(x => x.Ids)
-            .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, "Ids"))
+            .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, "Ids"))
             .MustAsync(async (ids, cancel) => await ArePositionsExistByIdsAsync(ids))
-            .WithMessage(string.Format(CoreResource.validation_notFound, CoreResource.entity_position));
+            .WithMessage(string.Format(CoreI18n.validation_notFound, CoreI18n.entity_position));
     }
 
     private static async Task<bool> ArePositionsExistByIdsAsync(List<int> ids)
@@ -71,7 +71,7 @@ public sealed class DeletePositionCommandHandler : IRequestHandler<DeletePositio
             await dbContext.CommitAsync();
 
             var responseData = new DeletePositionCommand.Response { DeletedCount = deletedCount };
-            var response = ResponseHelper.Success(responseData, string.Format(CoreResource.common_deleteSuccess, CoreResource.entity_position, deletedCount));
+            var response = ResponseHelper.Success(responseData, string.Format(CoreI18n.common_deleteSuccess, CoreI18n.entity_position, deletedCount));
             
             log.Result = responseData;
             log.Message = response.Message;

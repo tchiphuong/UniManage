@@ -16,7 +16,7 @@ description: Architecture reference and code templates for UniManage backend dev
 ## Tech Stack
 
 - **Runtime**: ASP.NET Core .NET 9
-- **Auth**: Duende IdentityServer (custom Dapper stores)
+- **Auth**: Custom IdentityServer (self-built JWT/OAuth2 + custom Dapper stores, no Duende package)
 - **Database**: SQL Server
 - **Data Access**: EF Core 9.0 (CRUD) + Dapper (complex queries)
 - **Pattern**: CQRS + MediatR + FluentValidation
@@ -34,7 +34,7 @@ UniManage.sln
 │     └─ Queries/             // GetXxxListQuery.cs, GetXxxByIdQuery.cs, ...
 ├─ UniManage.Shared.Domain    // Entities, Base classes, Models, Interfaces
 ├─ UniManage.Shared.Infrastructure // DbContext, Pipelines, Utilities
-└─ UniManage.IdentityServer   // Duende + Dapper stores
+└─ UniManage.IdentityServer   // Custom IdentityServer (self-built + Dapper stores)
 ```
 
 ## Base Class Hierarchy
@@ -127,7 +127,7 @@ For complete, ready-to-copy code templates, read the files in the `examples/` di
    - 🚫 **FORBIDDEN**: Do NOT wrap Handler logic in a `try-catch-finally` just to write logs. Pipeline handles logging automatically.
 2. **Nested Response**: `public sealed record Response` hoặc `public sealed class Result` nested inside the Command/Query class.
 3. **DbContext scope**: `using (var dbContext = new DbContext(openTransaction: true))` wraps OUTSIDE a single `try-catch`.
-   - When an exception occurs, call `await dbContext.RollbackAsync()` and return `ResponseHelper.Error<TResponse>(CoreResource.common_error)`. 🚫 **FORBIDDEN**: NEVER `throw;` to prevent leaking unhandled 500 errors to frontend.
+   - When an exception occurs, call `await dbContext.RollbackAsync()` and return `ResponseHelper.Error<TResponse>(CoreI18n.common_error)`. 🚫 **FORBIDDEN**: NEVER `throw;` to prevent leaking unhandled 500 errors to frontend.
 4. **Validators grouped (GOLDEN REFERENCE - SyRole & SyUser)**: Bắt buộc tách thành đúng 2 file riêng biệt: `{Module}CommandsValidators.cs` (trong `Commands/`) và `{Module}QueriesValidators.cs` (trong `Queries/`). Không được để validator inline trong file Command/Query.
    - `SyRole`: mẫu chuẩn CRUD / hybrid EF + Dapper / Concurrency / Permission Matrix.
    - `SyUser`: mẫu chuẩn Account / BCrypt / chống IDOR (`ChangePasswordCommand`).
@@ -193,4 +193,4 @@ Every API serves both **Web (Next.js)** and **Mobile (iOS PWA & Android Native/H
 - [ ] Uses pagination (`PagedResponse<T>`), lean payload, and no HTML/Web-only styling?
 - [ ] Returns `camelCase` `ApiResponse<T>` and `FieldError[]` keyed by field name for form highlighting?
 - [ ] Reads multi-device context from `HeaderInfoFilter` (`Device-Id`, `Device-Type`, `App-Version`, `Accept-Language`, `X-Timezone-Offset`)?
-- [ ] **Zero hardcoded messages**: Run regex audit for `.WithMessage("...")` and `ResponseHelper.*("...")` — MUST return **0 hits** (use `CoreResource.*` only).
+- [ ] **Zero hardcoded messages**: Run regex audit for `.WithMessage("...")` and `ResponseHelper.*("...")` — MUST return **0 hits** (use `CoreI18n.*` only).

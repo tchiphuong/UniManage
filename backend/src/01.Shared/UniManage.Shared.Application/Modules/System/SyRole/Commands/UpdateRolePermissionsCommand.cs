@@ -61,7 +61,7 @@ namespace UniManage.Shared.Application.Modules.SyRole.Commands;
                     var roleExists = await dbContext.Set<SyRoles>().AnyAsync(x => x.Code == request.RoleCode, cancellationToken);
                     if (!roleExists)
                     {
-                        return ResponseHelper.NotFound<bool>(string.Format(CoreResource.common_notFound, CoreResource.entity_role));
+                        return ResponseHelper.NotFound<bool>(string.Format(CoreI18n.common_notFound, CoreI18n.entity_role));
                     }
 
                     // 2. Remove existing permissions for this role
@@ -97,13 +97,13 @@ namespace UniManage.Shared.Application.Modules.SyRole.Commands;
                     await dbContext.SaveChangesAsync(cancellationToken);
                     await dbContext.CommitAsync();
 
-                    return ResponseHelper.Success(true, string.Format(CoreResource.common_updateSuccess, CoreResource.entity_permission));
+                    return ResponseHelper.Success(true, string.Format(CoreI18n.common_updateSuccess, CoreI18n.entity_permission));
                 }
                 catch (Exception ex)
                 {
                     await dbContext.RollbackAsync();
                     UniLogger.Error($"Error updating permissions for role {request.RoleCode}: {ex.Message}", ex);
-                    return ResponseHelper.Error<bool>(CoreResource.common_error);
+                    return ResponseHelper.Error<bool>(CoreI18n.common_error);
                 }
             }
         }

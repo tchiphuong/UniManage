@@ -15,7 +15,7 @@ public sealed class UpdateSystemConfigCommandValidator : AbstractValidator<Updat
     {
         RuleFor(x => x.Uuid)
             .NotEmpty()
-            .WithMessage(string.Format(CoreResource.validation_required, "Uuid"));
+            .WithMessage(string.Format(CoreI18n.validation_required, "Uuid"));
     }
 }
 
@@ -32,6 +32,6 @@ public sealed class UpdateCompanyProfileCommandValidator : AbstractValidator<Upd
         RuleFor(x => x.CompanyEmail)
             .EmailAddress()
             .When(x => !string.IsNullOrEmpty(x.CompanyEmail))
-            .WithMessage(CoreResource.validation_invalidFormat);
+            .WithMessage(CoreI18n.validation_invalidFormat);
     }
 }

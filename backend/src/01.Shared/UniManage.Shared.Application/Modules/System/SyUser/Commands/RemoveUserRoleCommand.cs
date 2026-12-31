@@ -51,7 +51,7 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands;
 
                     if (user == null)
                     {
-                        return ResponseHelper.NotFound<RemoveUserRoleCommand.Response>(string.Format(CoreResource.common_notFound, CoreResource.entity_user));
+                        return ResponseHelper.NotFound<RemoveUserRoleCommand.Response>(string.Format(CoreI18n.common_notFound, CoreI18n.entity_user));
                     }
 
                     // 2. Kiểm tra vai trò có tồn tại không
@@ -60,7 +60,7 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands;
 
                     if (role == null)
                     {
-                        return ResponseHelper.NotFound<RemoveUserRoleCommand.Response>(string.Format(CoreResource.common_notFound, CoreResource.entity_role));
+                        return ResponseHelper.NotFound<RemoveUserRoleCommand.Response>(string.Format(CoreI18n.common_notFound, CoreI18n.entity_role));
                     }
 
                     // 3. Xóa bản ghi trong SyUserRoles
@@ -84,7 +84,7 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands;
                     await dbContext.CommitAsync();
 
                     var responseData = new RemoveUserRoleCommand.Response { UserUuid = request.UserUuid, RoleCode = request.RoleCode };
-                    var response = ResponseHelper.Success(responseData, string.Format(CoreResource.common_deleteSuccess, CoreResource.entity_role));
+                    var response = ResponseHelper.Success(responseData, string.Format(CoreI18n.common_deleteSuccess, CoreI18n.entity_role));
 
                     return response;
                 }
@@ -92,7 +92,7 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands;
                 {
                     await dbContext.RollbackAsync();
                     UniLogger.Error($"Error removing user role: {ex.Message}", ex);
-                    return ResponseHelper.Error<RemoveUserRoleCommand.Response>(CoreResource.common_error);
+                    return ResponseHelper.Error<RemoveUserRoleCommand.Response>(CoreI18n.common_error);
                 }
             }
         }

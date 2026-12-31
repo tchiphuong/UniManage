@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
@@ -26,7 +26,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
         {
             RuleFor(x => x.Email)
                 .EmailAddress().When(x => !string.IsNullOrEmpty(x.Email))
-                .WithMessage(CoreResource.validation_invalidFormat);
+                .WithMessage(CoreI18n.validation_invalidFormat);
         }
     }
 
@@ -52,7 +52,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
             var username = request.HeaderInfo?.Username;
             if (string.IsNullOrEmpty(username))
             {
-                return ResponseHelper.Error<bool>(CoreResource.common_unauthorized);
+                return ResponseHelper.Error<bool>(CoreI18n.common_unauthorized);
             }
 
             try
@@ -65,7 +65,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
 
                 if (user == null)
                 {
-                    return ResponseHelper.NotFound<bool>(CoreResource.entity_user);
+                    return ResponseHelper.NotFound<bool>(CoreI18n.entity_user);
                 }
 
                 user.Email = request.Email;
@@ -90,7 +90,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
                     await CacheHelper.RemoveByPatternAsync(string.Format(CacheKeyConstant.System.CurrentUserProfile, username));
                 }
 
-                var response = ResponseHelper.Success(true, CoreResource.common_updateSuccess);
+                var response = ResponseHelper.Success(true, CoreI18n.common_updateSuccess);
                 log.ReturnCode = response.ReturnCode;
                 return response;
             }
@@ -99,7 +99,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
                 log.IsException = true;
                 log.Message = ex.Message;
                 log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
-                return ResponseHelper.Error<bool>(CoreResource.common_error);
+                return ResponseHelper.Error<bool>(CoreI18n.common_error);
             }
             finally
             {

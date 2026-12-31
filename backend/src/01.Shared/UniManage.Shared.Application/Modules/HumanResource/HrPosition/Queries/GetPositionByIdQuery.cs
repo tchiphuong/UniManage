@@ -1,4 +1,4 @@
-﻿namespace UniManage.Shared.Application.Modules.HrPosition.Queries;
+namespace UniManage.Shared.Application.Modules.HrPosition.Queries;
 
 #region Query
 
@@ -78,14 +78,14 @@ public sealed class GetPositionByIdQueryHandler : IRequestHandler<GetPositionByI
 
                 if (position == null)
                 {
-                    var notFoundResponse = ResponseHelper.NotFound<GetPositionByIdQuery.Response>(CoreResource.common_notFound);
+                    var notFoundResponse = ResponseHelper.NotFound<GetPositionByIdQuery.Response>(CoreI18n.common_notFound);
                     logData.ReturnCode = notFoundResponse.ReturnCode;
                     logData.Message = notFoundResponse.Message;
                     UniLogManager.WriteApiLog(logData);
                     return notFoundResponse;
                 }
 
-                var response = ResponseHelper.Success(position, CoreResource.common_success);
+                var response = ResponseHelper.Success(position, CoreI18n.common_success);
                 logData.Result = position;
                 logData.ReturnCode = response.ReturnCode;
                 UniLogManager.WriteApiLog(logData);
@@ -95,7 +95,7 @@ public sealed class GetPositionByIdQueryHandler : IRequestHandler<GetPositionByI
             catch (Exception ex)
             {
                 UniLogger.Error($"Error retrieving position: {ex.Message}", ex);
-                var response = ResponseHelper.Error<GetPositionByIdQuery.Response>(CoreResource.common_exceptionOccurred);
+                var response = ResponseHelper.Error<GetPositionByIdQuery.Response>(CoreI18n.common_exceptionOccurred);
                 logData.Message = ex.ToString();
                 logData.IsException = true;
                 logData.ReturnCode = response.ReturnCode;

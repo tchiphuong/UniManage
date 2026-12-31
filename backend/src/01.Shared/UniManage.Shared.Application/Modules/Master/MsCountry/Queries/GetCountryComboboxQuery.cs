@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
 using UniManage.Shared.Resource;
@@ -59,7 +59,7 @@ namespace UniManage.Shared.Application.Modules.MsCountry.Queries
                         }
                     }).ToList();
 
-                    var response = ResponseHelper.Success(items, string.Format(CoreResource.common_listSuccess, CoreResource.entity_country));
+                    var response = ResponseHelper.Success(items, string.Format(CoreI18n.common_listSuccess, CoreI18n.entity_country));
                     
                     log.Result = new { Count = items.Count };
                     log.ReturnCode = response.ReturnCode;
@@ -75,7 +75,7 @@ namespace UniManage.Shared.Application.Modules.MsCountry.Queries
                 log.Message = ex.Message;
                 log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
                 
-                return ResponseHelper.Error<List<ComboboxItem>>(CoreResource.common_error);
+                return ResponseHelper.Error<List<ComboboxItem>>(CoreI18n.common_error);
             }
             finally
             {

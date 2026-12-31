@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using UniManage.Shared.Application.Interfaces;
 using UniManage.Shared.Resource;
@@ -32,7 +32,7 @@ namespace UniManage.Shared.Application.Modules.HrWorkShift.Queries
     {
         public GetWorkShiftByCodeQueryValidator()
         {
-            RuleFor(x => x.Code).NotEmpty().WithMessage(CoreResource.validation_required);
+            RuleFor(x => x.Code).NotEmpty().WithMessage(CoreI18n.validation_required);
         }
     }
 
@@ -65,14 +65,14 @@ namespace UniManage.Shared.Application.Modules.HrWorkShift.Queries
 
                     if (workShift == null)
                     {
-                        var notFoundResponse = ResponseHelper.NotFound<GetWorkShiftByCodeQuery.Response>(CoreResource.common_notFound);
+                        var notFoundResponse = ResponseHelper.NotFound<GetWorkShiftByCodeQuery.Response>(CoreI18n.common_notFound);
                         log.ReturnCode = notFoundResponse.ReturnCode;
                         log.Message = notFoundResponse.Message;
                         UniLogManager.WriteApiLog(log);
                         return notFoundResponse;
                     }
 
-                    var response = ResponseHelper.Success(workShift, CoreResource.common_getSuccess);
+                    var response = ResponseHelper.Success(workShift, CoreI18n.common_getSuccess);
                     log.Result = workShift;
                     log.ReturnCode = response.ReturnCode;
                     UniLogManager.WriteApiLog(log);
@@ -82,7 +82,7 @@ namespace UniManage.Shared.Application.Modules.HrWorkShift.Queries
                 catch (Exception ex)
                 {
                     UniLogger.Error($"Error getting work shift: {ex.Message}", ex);
-                    var response = ResponseHelper.Error<GetWorkShiftByCodeQuery.Response>(CoreResource.common_exceptionOccurred);
+                    var response = ResponseHelper.Error<GetWorkShiftByCodeQuery.Response>(CoreI18n.common_exceptionOccurred);
 
                     log.Message = ex.ToString();
                     log.IsException = true;

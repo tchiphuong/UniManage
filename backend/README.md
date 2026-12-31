@@ -42,7 +42,7 @@ src/
 │
 └── 03.Apps/                                      # Tầng ứng dụng (Host, Entry point)
     ├── UniManage.WebApi/                         # API Server (Controllers, Middleware, Filters, DI)
-    ├── UniManage.IdentityServer/                 # Xác thực (Duende IdentityServer + Dapper Stores)
+    ├── UniManage.IdentityServer/                 # Xác thực (Custom IdentityServer tự build + Dapper Stores)
     └── UniManage.Worker/                         # Background Jobs (Hangfire)
 ```
 
@@ -59,7 +59,7 @@ src/
 - **ORM**: Entity Framework Core 9.0 + Dapper (Giải pháp Hybrid)
   - **EF Core**: Dùng cho các thao tác CRUD (Tạo, Đọc Id, Cập nhật, Xóa) có Transaction.
   - **Dapper**: Dùng cho các truy vấn phức tạp, JOIN nhiều bảng, báo cáo cần hiệu suất cao.
-- **Xác thực (Auth)**: Duende IdentityServer (Tự viết Custom Stores bằng Dapper)
+- **Xác thực (Auth)**: Custom IdentityServer (self-built JWT/OAuth2 + Dapper Stores)
 - **CQRS**: MediatR
 - **Validation**: FluentValidation
 - **Logging**: log4net (Phân chia log theo ngày và API: `yyyy-MM-dd/{api}.log`)
@@ -205,7 +205,7 @@ Phân tách triệt để luồng **Ghi** (Commands) và luồng **Đọc** (Que
 - **Controller mỏng**: Luôn khởi tạo và gán `HeaderInfo` trước khi gọi `_mediator.Send()`. Không xử lý logic tại Controller.
 - **Utilities First**: Bắt buộc tái sử dụng code trong `UniManage.Shared.Infrastructure/Utilities/` (`PasswordHelper`, `ValidationHelper`, `ResponseHelper`...) trước khi viết logic mới.
 - **ResponseHelper**: Trả kết quả thống nhất thông qua `ResponseHelper.Success()`, `ResponseHelper.Error()`, `ResponseHelper.PagedSuccess()`. Tham số luôn viết trên cùng 1 dòng.
-- **Resources**: Sử dụng `CoreResource` cho mọi text, cảnh báo, nhãn dán gửi về người dùng.
+- **I18n**: Sử dụng `CoreI18n` (bảng `sy_i18n`, endpoint `GET /api/v1/system/i18n` có `ETag`) cho mọi text, cảnh báo, nhãn dán gửi về người dùng.
 
 ## 🚀 Hướng Dẫn Cài Đặt (Getting Started)
 

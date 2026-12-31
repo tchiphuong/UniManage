@@ -40,9 +40,9 @@ namespace UniManage.Shared.Application.Modules.HrDepartment.Commands
         public DeleteDepartmentCommandValidator()
         {
             RuleFor(x => x.Ids)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, "Ids"))
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, "Ids"))
                 .MustAsync(async (ids, cancel) => await AreDepartmentsExistByIdsAsync(ids))
-                .WithMessage(string.Format(CoreResource.common_notFound, CoreResource.entity_department));
+                .WithMessage(string.Format(CoreI18n.common_notFound, CoreI18n.entity_department));
         }
 
         private static async Task<bool> AreDepartmentsExistByIdsAsync(List<int> ids)
@@ -96,7 +96,7 @@ namespace UniManage.Shared.Application.Modules.HrDepartment.Commands
                 await dbContext.CommitAsync();
 
                 var responseData = new DeleteDepartmentCommand.Response { Success = true, DeletedCount = deletedCount };
-                var response = ResponseHelper.Success(responseData, string.Format(CoreResource.common_deleteSuccess, CoreResource.entity_department));
+                var response = ResponseHelper.Success(responseData, string.Format(CoreI18n.common_deleteSuccess, CoreI18n.entity_department));
                 
                 log.Result = responseData;
                 log.Message = response.Message;
@@ -110,7 +110,7 @@ namespace UniManage.Shared.Application.Modules.HrDepartment.Commands
                 log.IsException = true;
                 log.Message = ex.Message;
                 log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
-                return ResponseHelper.Error<DeleteDepartmentCommand.Response>(CoreResource.common_error);
+                return ResponseHelper.Error<DeleteDepartmentCommand.Response>(CoreI18n.common_error);
             }
             finally
             {

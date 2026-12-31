@@ -1,4 +1,4 @@
-﻿namespace UniManage.Shared.Application.Modules.HrDepartment.Commands
+namespace UniManage.Shared.Application.Modules.HrDepartment.Commands
 {
     #region Command
 
@@ -33,22 +33,22 @@
         {
             RuleFor(x => x.Code)
                 .Cascade(CascadeMode.Stop)
-                .NotEmpty().WithMessage(CoreResource.validation_required)
-                .MaximumLength(50).WithMessage(string.Format(CoreResource.validation_maxLength, 50))
-                .Matches("^[A-Z0-9]+$").WithMessage(CoreResource.validation_onlyNumbers)
+                .NotEmpty().WithMessage(CoreI18n.validation_required)
+                .MaximumLength(50).WithMessage(string.Format(CoreI18n.validation_maxLength, 50))
+                .Matches("^[A-Z0-9]+$").WithMessage(CoreI18n.validation_onlyNumbers)
                 .MustAsync(async (code, cancel) => !await IsCodeExistsAsync(code))
-                .WithMessage(CoreResource.validation_alreadyExists);
+                .WithMessage(CoreI18n.validation_alreadyExists);
 
             RuleFor(x => x.NameVi)
-                .NotEmpty().WithMessage(CoreResource.validation_required)
-                .MaximumLength(200).WithMessage(string.Format(CoreResource.validation_maxLength, 200));
+                .NotEmpty().WithMessage(CoreI18n.validation_required)
+                .MaximumLength(200).WithMessage(string.Format(CoreI18n.validation_maxLength, 200));
 
             RuleFor(x => x.NameEn)
-                .NotEmpty().WithMessage(CoreResource.validation_required)
-                .MaximumLength(200).WithMessage(string.Format(CoreResource.validation_maxLength, 200));
+                .NotEmpty().WithMessage(CoreI18n.validation_required)
+                .MaximumLength(200).WithMessage(string.Format(CoreI18n.validation_maxLength, 200));
 
             RuleFor(x => x.Description)
-                .MaximumLength(500).WithMessage(string.Format(CoreResource.validation_maxLength, 500));
+                .MaximumLength(500).WithMessage(string.Format(CoreI18n.validation_maxLength, 500));
         }
 
         private static async Task<bool> IsCodeExistsAsync(string code)
@@ -102,7 +102,7 @@
                     await dbContext.CommitAsync(cancellationToken);
 
                     var responseData = new CreateDepartmentCommand.Response { Id = department.Id, Code = department.Code };
-                    var response = ResponseHelper.Success(responseData, string.Format(CoreResource.common_createSuccess, CoreResource.entity_department));
+                    var response = ResponseHelper.Success(responseData, string.Format(CoreI18n.common_createSuccess, CoreI18n.entity_department));
 
                     log.Result = responseData;
                     log.ReturnCode = response.ReturnCode;
@@ -115,7 +115,7 @@
             {
                 log.IsException = true;
                 log.Message = ex.Message;
-                return ResponseHelper.Error<CreateDepartmentCommand.Response>(CoreResource.common_error);
+                return ResponseHelper.Error<CreateDepartmentCommand.Response>(CoreI18n.common_error);
             }
             finally
             {

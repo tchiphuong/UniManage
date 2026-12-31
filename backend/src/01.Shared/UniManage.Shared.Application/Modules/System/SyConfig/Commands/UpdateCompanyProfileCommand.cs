@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
 using UniManage.Shared.Infrastructure.Constant;
@@ -64,7 +64,7 @@ public sealed class UpdateCompanyProfileCommandHandler : IRequestHandler<UpdateC
         var username = request.HeaderInfo?.Username;
         if (string.IsNullOrEmpty(username))
         {
-            return ResponseHelper.Error<bool>(CoreResource.common_unauthorized);
+            return ResponseHelper.Error<bool>(CoreI18n.common_unauthorized);
         }
 
         using (var dbContext = new DbContext(openTransaction: true))
@@ -124,13 +124,13 @@ public sealed class UpdateCompanyProfileCommandHandler : IRequestHandler<UpdateC
                 await dbContext.SaveChangesAsync(cancellationToken);
                 await dbContext.CommitAsync();
 
-                return ResponseHelper.Success(true, string.Format(CoreResource.common_updateSuccess, CoreResource.lbl_config));
+                return ResponseHelper.Success(true, string.Format(CoreI18n.common_updateSuccess, CoreI18n.lbl_config));
             }
             catch (Exception ex)
             {
                 await dbContext.RollbackAsync();
                 UniLogger.Error($"Error updating company profile: {ex.Message}", ex);
-                return ResponseHelper.Error<bool>(CoreResource.common_error);
+                return ResponseHelper.Error<bool>(CoreI18n.common_error);
             }
         }
     }

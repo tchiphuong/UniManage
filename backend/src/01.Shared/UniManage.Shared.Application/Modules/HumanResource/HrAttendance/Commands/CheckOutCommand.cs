@@ -1,4 +1,4 @@
-﻿namespace UniManage.Shared.Application.Modules.HrAttendance.Commands
+namespace UniManage.Shared.Application.Modules.HrAttendance.Commands
 {
     #region Command
 
@@ -25,7 +25,7 @@
         public CheckOutCommandValidator()
         {
             RuleFor(x => x.EmployeeCode)
-                .NotEmpty().WithMessage(CoreResource.validation_required);
+                .NotEmpty().WithMessage(CoreI18n.validation_required);
         }
     }
 

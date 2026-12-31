@@ -1,4 +1,4 @@
-﻿using Dapper;
+using Dapper;
 
 namespace UniManage.Shared.Application.Modules.HrAttendance.Queries
 {
@@ -59,14 +59,14 @@ namespace UniManage.Shared.Application.Modules.HrAttendance.Queries
 
                     if (item == null)
                     {
-                        var notFound = ResponseHelper.NotFound<GetAttendanceByIdQuery.Response>(string.Format(CoreResource.common_notFound, "Attendance"));
+                        var notFound = ResponseHelper.NotFound<GetAttendanceByIdQuery.Response>(string.Format(CoreI18n.common_notFound, "Attendance"));
                         log.ReturnCode = notFound.ReturnCode;
                         log.Message = notFound.Message;
                         UniLogManager.WriteApiLog(log);
                         return notFound;
                     }
 
-                    var response = ResponseHelper.Success(item, string.Format(CoreResource.common_getSuccess, "Attendance"));
+                    var response = ResponseHelper.Success(item, string.Format(CoreI18n.common_getSuccess, "Attendance"));
 
                     log.Result = response;
                     log.ReturnCode = response.ReturnCode;
@@ -81,7 +81,7 @@ namespace UniManage.Shared.Application.Modules.HrAttendance.Queries
                     log.Message = ex.Message;
                     log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
                     UniLogManager.WriteApiLog(log);
-                    return ResponseHelper.Error<GetAttendanceByIdQuery.Response>(CoreResource.common_exceptionOccurred);
+                    return ResponseHelper.Error<GetAttendanceByIdQuery.Response>(CoreI18n.common_exceptionOccurred);
                 }
             }
         }

@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using System.Text;
 using UniManage.Shared.Application.Interfaces;
 using UniManage.Shared.Resource;
@@ -84,7 +84,7 @@ namespace UniManage.Shared.Application.Modules.MsCurrency.Queries
                 UniLogManager.WriteApiLog(log);
 
                 UniLogger.Error($"Error getting currency combobox: {ex.Message}", ex);
-                return ResponseHelper.Error<List<ComboboxItem>>(CoreResource.common_exceptionOccurred);
+                return ResponseHelper.Error<List<ComboboxItem>>(CoreI18n.common_exceptionOccurred);
             }
         }
     }

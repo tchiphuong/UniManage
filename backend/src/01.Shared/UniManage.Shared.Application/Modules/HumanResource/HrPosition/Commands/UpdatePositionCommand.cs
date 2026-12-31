@@ -1,4 +1,4 @@
-﻿namespace UniManage.Shared.Application.Modules.HrPosition.Commands;
+namespace UniManage.Shared.Application.Modules.HrPosition.Commands;
 
 #region Command
 
@@ -27,27 +27,27 @@ public sealed class UpdatePositionCommandValidator : AbstractValidator<UpdatePos
     public UpdatePositionCommandValidator()
     {
         RuleFor(x => x.Id)
-            .GreaterThan(0).WithMessage(string.Format(CoreResource.validation_required, "Id"))
+            .GreaterThan(0).WithMessage(string.Format(CoreI18n.validation_required, "Id"))
             .MustAsync(async (id, cancel) => await IsPositionExistsByIdAsync(id))
-            .WithMessage(string.Format(CoreResource.validation_notFound, CoreResource.entity_position));
+            .WithMessage(string.Format(CoreI18n.validation_notFound, CoreI18n.entity_position));
 
         RuleFor(x => x.PositionCode)
-            .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_positionCode))
-            .MaximumLength(50).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_positionCode, 50));
+            .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_positionCode))
+            .MaximumLength(50).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_positionCode, 50));
 
         RuleFor(x => x.NameVi)
-            .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_name_vi))
-            .MaximumLength(200).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_name_vi, 200));
+            .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_name_vi))
+            .MaximumLength(200).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_name_vi, 200));
 
         RuleFor(x => x.NameEn)
-            .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_name_en))
-            .MaximumLength(200).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_name_en, 200));
+            .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_name_en))
+            .MaximumLength(200).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_name_en, 200));
 
         RuleFor(x => x.Description)
-            .MaximumLength(500).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.common_description, 500));
+            .MaximumLength(500).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.common_description, 500));
 
         RuleFor(x => x.DataRowVersion)
-            .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, "DataRowVersion"));
+            .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, "DataRowVersion"));
     }
 
     private static async Task<bool> IsPositionExistsByIdAsync(int id)
@@ -88,7 +88,7 @@ public sealed class UpdatePositionCommandHandler : IRequestHandler<UpdatePositio
 
             if (position == null)
             {
-                var notFoundResponse = ResponseHelper.NotFound<UpdatePositionCommand.Response>(CoreResource.common_notFound);
+                var notFoundResponse = ResponseHelper.NotFound<UpdatePositionCommand.Response>(CoreI18n.common_notFound);
                 log.Message = notFoundResponse.Message;
                 log.ReturnCode = notFoundResponse.ReturnCode;
                 return notFoundResponse;
@@ -97,7 +97,7 @@ public sealed class UpdatePositionCommandHandler : IRequestHandler<UpdatePositio
             // Concurrency check
             if (request.DataRowVersion != null && !position.DataRowVersion.SequenceEqual(request.DataRowVersion))
             {
-                var concurrencyResponse = ResponseHelper.Error<UpdatePositionCommand.Response>(CoreResource.common_concurrencyError);
+                var concurrencyResponse = ResponseHelper.Error<UpdatePositionCommand.Response>(CoreI18n.common_concurrencyError);
                 log.Message = concurrencyResponse.Message;
                 log.ReturnCode = concurrencyResponse.ReturnCode;
                 return concurrencyResponse;
@@ -114,7 +114,7 @@ public sealed class UpdatePositionCommandHandler : IRequestHandler<UpdatePositio
             await dbContext.CommitAsync();
 
             var responseData = new UpdatePositionCommand.Response { Success = true, Id = request.Id };
-            var response = ResponseHelper.Success(responseData, string.Format(CoreResource.common_updateSuccess, CoreResource.entity_position));
+            var response = ResponseHelper.Success(responseData, string.Format(CoreI18n.common_updateSuccess, CoreI18n.entity_position));
             
             log.Result = responseData;
             log.Message = response.Message;

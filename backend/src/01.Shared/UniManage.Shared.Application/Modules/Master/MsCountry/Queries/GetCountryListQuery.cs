@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using System.Text;
 using UniManage.Shared.Application.Interfaces;
@@ -86,7 +86,7 @@ namespace UniManage.Shared.Application.Modules.MsCountry.Queries
 
                     var result = await dbContext.QueryPagingAsync<GetCountryListQuery.Response>(query, request);
 
-                    var response = ResponseHelper.Success(result, string.Format(CoreResource.common_listSuccess, CoreResource.entity_country));
+                    var response = ResponseHelper.Success(result, string.Format(CoreI18n.common_listSuccess, CoreI18n.entity_country));
 
                     logData.Result = result;
                     logData.ReturnCode = response.ReturnCode;
@@ -97,7 +97,7 @@ namespace UniManage.Shared.Application.Modules.MsCountry.Queries
                 catch (Exception ex)
                 {
                     UniLogger.Error($"Error retrieving countries: {ex.Message}", ex);
-                    var response = ResponseHelper.Error<PagedResult<GetCountryListQuery.Response>>(CoreResource.common_exceptionOccurred);
+                    var response = ResponseHelper.Error<PagedResult<GetCountryListQuery.Response>>(CoreI18n.common_exceptionOccurred);
                     logData.Message = ex.ToString();
                     logData.IsException = true;
                     logData.ReturnCode = response.ReturnCode;

@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
@@ -35,7 +35,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Queries
         public GetUserPermissionsQueryValidator()
         {
             RuleFor(x => x.HeaderInfo.Username)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_username));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_username));
         }
     }
 
@@ -88,7 +88,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Queries
                         Roles = roles
                     };
 
-                    var response = ResponseHelper.Success(result, string.Format(CoreResource.common_listSuccess, CoreResource.entity_permission));
+                    var response = ResponseHelper.Success(result, string.Format(CoreI18n.common_listSuccess, CoreI18n.entity_permission));
                     
                     log.Result = new { PermissionCount = permissions.Count, RoleCount = roles.Count };
                     log.ReturnCode = response.ReturnCode;
@@ -103,7 +103,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Queries
                 log.Message = ex.Message;
                 log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
                 
-                return ResponseHelper.Error<GetUserPermissionsQuery.Result>(CoreResource.common_error);
+                return ResponseHelper.Error<GetUserPermissionsQuery.Result>(CoreI18n.common_error);
             }
             finally
             {

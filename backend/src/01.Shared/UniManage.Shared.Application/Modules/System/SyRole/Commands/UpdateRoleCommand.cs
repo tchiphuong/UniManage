@@ -48,14 +48,14 @@ namespace UniManage.Shared.Application.Modules.SyRole.Commands;
                     if (role == null)
                     {
                         return ResponseHelper.NotFound<UpdateRoleCommand.Response>(
-                            string.Format(CoreResource.common_notFound, CoreResource.entity_role));
+                            string.Format(CoreI18n.common_notFound, CoreI18n.entity_role));
                     }
 
                     // Check concurrency conflict via DataRowVersion
                     if (role.DataRowVersion != null && request.DataRowVersion != null &&
                         !role.DataRowVersion.SequenceEqual(request.DataRowVersion))
                     {
-                        return ResponseHelper.Error<UpdateRoleCommand.Response>(CoreResource.common_concurrencyError);
+                        return ResponseHelper.Error<UpdateRoleCommand.Response>(CoreI18n.common_concurrencyError);
                     }
 
                     role.NameVi = request.NameVi;
@@ -68,13 +68,13 @@ namespace UniManage.Shared.Application.Modules.SyRole.Commands;
                     await dbContext.CommitAsync();
 
                     var responseData = new UpdateRoleCommand.Response { Success = true };
-                    return ResponseHelper.Success(responseData, string.Format(CoreResource.common_updateSuccess, CoreResource.entity_role));
+                    return ResponseHelper.Success(responseData, string.Format(CoreI18n.common_updateSuccess, CoreI18n.entity_role));
                 }
                 catch (Exception ex)
                 {
                     await dbContext.RollbackAsync();
                     UniLogger.Error($"Error updating role {request.Code}: {ex.Message}", ex);
-                    return ResponseHelper.Error<UpdateRoleCommand.Response>(CoreResource.common_error);
+                    return ResponseHelper.Error<UpdateRoleCommand.Response>(CoreI18n.common_error);
                 }
             }
         }

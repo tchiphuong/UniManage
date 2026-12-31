@@ -1,4 +1,4 @@
-﻿namespace UniManage.Shared.Application.Modules.HrEmployeeShift.Commands
+namespace UniManage.Shared.Application.Modules.HrEmployeeShift.Commands
 {
     public sealed class DeleteEmployeeShiftCommand : BaseCommand, IRequest<ApiResponse<DeleteEmployeeShiftCommand.Response>>
     {
@@ -36,7 +36,7 @@
                     
 
                     var responseData = new DeleteEmployeeShiftCommand.Response { DeletedCount = deletedCount };
-                    var response = ResponseHelper.Success(responseData, CoreResource.common_deleteSuccess);
+                    var response = ResponseHelper.Success(responseData, CoreI18n.common_deleteSuccess);
 return response;
         }
     }

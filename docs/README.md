@@ -53,6 +53,6 @@ Chào mừng bạn đến với trung tâm tài liệu kỹ thuật, quy trình 
 
 ## 🛠️ Công Nghệ Nền Tảng
 
-- **Backend**: ASP.NET Core .NET 9, MediatR, FluentValidation, EF Core 9, Dapper, Duende IdentityServer, Hangfire, log4net.
+- **Backend**: ASP.NET Core .NET 9, MediatR, FluentValidation, EF Core 9, Dapper, Custom IdentityServer (self-built), Hangfire, Serilog.
 - **Frontend**: Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4, HeroUI v3, TanStack Query v5, Zustand.
 - **Database**: Microsoft SQL Server.

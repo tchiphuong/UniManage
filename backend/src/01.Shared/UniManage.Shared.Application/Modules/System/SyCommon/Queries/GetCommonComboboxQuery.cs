@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using System.Text;
 using UniManage.Shared.Application.Interfaces;
@@ -23,7 +23,7 @@ namespace UniManage.Shared.Application.Modules.SyCommon.Queries
         public GetCommonComboboxQueryValidator()
         {
             RuleFor(x => x.TypeKey)
-                .NotEmpty().WithMessage(CoreResource.validation_required);
+                .NotEmpty().WithMessage(CoreI18n.validation_required);
         }
     }
 
@@ -105,7 +105,7 @@ namespace UniManage.Shared.Application.Modules.SyCommon.Queries
                 UniLogManager.WriteApiLog(log);
 
                 UniLogger.Error($"Error getting common combobox: {ex.Message}", ex);
-                return ResponseHelper.Error<List<ComboboxItem>>(CoreResource.common_exceptionOccurred);
+                return ResponseHelper.Error<List<ComboboxItem>>(CoreI18n.common_exceptionOccurred);
             }
         }
     }

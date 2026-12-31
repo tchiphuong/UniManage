@@ -1,4 +1,4 @@
-﻿using Dapper;
+using Dapper;
 using FluentValidation;
 using MediatR;
 using System.Text;
@@ -180,7 +180,7 @@ namespace UniManage.Shared.Application.Modules.IvItem.Queries
                         }
                     };
 
-                    var response = ResponseHelper.Success(result, CoreResource.common_getSuccess);
+                    var response = ResponseHelper.Success(result, CoreI18n.common_getSuccess);
 
                     log.Result = result;
                     log.ReturnCode = response.ReturnCode;
@@ -194,7 +194,7 @@ namespace UniManage.Shared.Application.Modules.IvItem.Queries
                     log.Message = ex.Message;
                     log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
 
-                    return ResponseHelper.Error<PagedResult<GetItemListQuery.Result>>(CoreResource.common_error);
+                    return ResponseHelper.Error<PagedResult<GetItemListQuery.Result>>(CoreI18n.common_error);
                 }
                 finally
                 {

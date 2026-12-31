@@ -122,7 +122,7 @@ public class SyUsersController : BaseController
         var username = this.Username;
         if (string.IsNullOrEmpty(username))
         {
-            return Unauthorized(ResponseHelper.Error<bool>(CoreResource.common_unauthorized));
+            return Unauthorized(ResponseHelper.Error<bool>(CoreI18n.common_unauthorized));
         }
 
         command.Username = username; // [SECURITY] REQUIRED: Lấy username từ Token để tránh IDOR

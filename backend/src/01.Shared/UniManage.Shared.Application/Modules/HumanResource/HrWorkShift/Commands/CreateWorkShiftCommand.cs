@@ -1,4 +1,4 @@
-﻿namespace UniManage.Shared.Application.Modules.HrWorkShift.Commands;
+namespace UniManage.Shared.Application.Modules.HrWorkShift.Commands;
 
 #region Command
 
@@ -28,25 +28,25 @@ public sealed class CreateWorkShiftCommandValidator : AbstractValidator<CreateWo
     {
         RuleFor(x => x.Code)
             .Cascade(CascadeMode.Stop)
-            .NotEmpty().WithMessage(CoreResource.validation_required)
-            .MaximumLength(20).WithMessage(string.Format(CoreResource.validation_maxLength, 20))
+            .NotEmpty().WithMessage(CoreI18n.validation_required)
+            .MaximumLength(20).WithMessage(string.Format(CoreI18n.validation_maxLength, 20))
             .MustAsync(async (code, cancel) => !await IsCodeExistsAsync(code))
             .WithMessage("Work shift code already exists");
 
         RuleFor(x => x.Name)
-            .NotEmpty().WithMessage(CoreResource.validation_required)
-            .MaximumLength(100).WithMessage(string.Format(CoreResource.validation_maxLength, 100));
+            .NotEmpty().WithMessage(CoreI18n.validation_required)
+            .MaximumLength(100).WithMessage(string.Format(CoreI18n.validation_maxLength, 100));
 
         RuleFor(x => x.StartTime)
-            .NotEmpty().WithMessage(CoreResource.validation_required);
+            .NotEmpty().WithMessage(CoreI18n.validation_required);
 
         RuleFor(x => x.EndTime)
-            .NotEmpty().WithMessage(CoreResource.validation_required)
+            .NotEmpty().WithMessage(CoreI18n.validation_required)
             .Must((cmd, endTime) => endTime > cmd.StartTime)
             .WithMessage("End time must be after start time");
 
         RuleFor(x => x.Description)
-            .MaximumLength(250).WithMessage(string.Format(CoreResource.validation_maxLength, 250))
+            .MaximumLength(250).WithMessage(string.Format(CoreI18n.validation_maxLength, 250))
             .When(x => !string.IsNullOrEmpty(x.Description));
     }
 
@@ -97,7 +97,7 @@ public sealed class CreateWorkShiftCommandHandler : IRequestHandler<CreateWorkSh
             await dbContext.CommitAsync();
 
             var responseData = new CreateWorkShiftCommand.Response { Id = workShift.Id, Code = workShift.Code };
-            var response = ResponseHelper.Success(responseData, CoreResource.common_createSuccess);
+            var response = ResponseHelper.Success(responseData, CoreI18n.common_createSuccess);
 
             log.Result = responseData;
             log.Message = response.Message;

@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using UniManage.Shared.Application.Interfaces;
 using UniManage.Shared.Resource;
@@ -66,7 +66,7 @@ return errorResponse;
                     
 
                     var responseData = new UpdateItemImageCommand.Response { Success = true };
-                    var response = ResponseHelper.Success(responseData, CoreResource.common_updateSuccess);
+                    var response = ResponseHelper.Success(responseData, CoreI18n.common_updateSuccess);
 return response;
         }
     }

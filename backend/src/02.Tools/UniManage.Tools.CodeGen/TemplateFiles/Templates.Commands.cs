@@ -97,7 +97,7 @@ namespace UniManage.Modules.{module}.Application.Commands.{entity}
                         await unitOfWork._dbContext.CommitAsync();
 
                         var responseData = new Create{entity}Command.Response {{ Id = entity.Id }};
-                        var response = ResponseHelper.Success(responseData, CoreResource.common_createSuccess);
+                        var response = ResponseHelper.Success(responseData, CoreI18n.common_createSuccess);
                         
                         log.Result = responseData;
                         log.Message = response.Message;
@@ -117,7 +117,7 @@ namespace UniManage.Modules.{module}.Application.Commands.{entity}
                 log.IsException = true;
                 log.Message = ex.Message;
                 log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
-                return ResponseHelper.Error<Create{entity}Command.Response>(CoreResource.common_error);
+                return ResponseHelper.Error<Create{entity}Command.Response>(CoreI18n.common_error);
             }}
             finally
             {{
@@ -215,7 +215,7 @@ namespace UniManage.Modules.{module}.Application.Commands.{entity}
                         var entity = await repository.FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken);
                         if (entity == null)
                         {{
-                            var notFoundResponse = ResponseHelper.NotFound<Update{entity}Command.Response>(CoreResource.common_notFound);
+                            var notFoundResponse = ResponseHelper.NotFound<Update{entity}Command.Response>(CoreI18n.common_notFound);
                             log.Message = notFoundResponse.Message;
                             log.ReturnCode = notFoundResponse.ReturnCode;
                             return notFoundResponse;
@@ -230,7 +230,7 @@ namespace UniManage.Modules.{module}.Application.Commands.{entity}
                         await unitOfWork._dbContext.CommitAsync();
 
                         var responseData = new Update{entity}Command.Response {{ Id = entity.Id }};
-                        var response = ResponseHelper.Success(responseData, CoreResource.common_updateSuccess);
+                        var response = ResponseHelper.Success(responseData, CoreI18n.common_updateSuccess);
                         
                         log.Result = responseData;
                         log.Message = response.Message;
@@ -250,7 +250,7 @@ namespace UniManage.Modules.{module}.Application.Commands.{entity}
                 log.IsException = true;
                 log.Message = ex.Message;
                 log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
-                return ResponseHelper.Error<Update{entity}Command.Response>(CoreResource.common_error);
+                return ResponseHelper.Error<Update{entity}Command.Response>(CoreI18n.common_error);
             }}
             finally
             {{
@@ -338,7 +338,7 @@ namespace UniManage.Modules.{module}.Application.Commands.{entity}
                         var entities = await unitOfWork._dbContext.Set<{tableName}>().Where(x => request.Ids.Contains(x.Id)).ToListAsync(cancellationToken);
                         if (entities.Count == 0)
                         {{
-                            return ResponseHelper.NotFound<Delete{entity}Command.Response>(CoreResource.common_notFound);
+                            return ResponseHelper.NotFound<Delete{entity}Command.Response>(CoreI18n.common_notFound);
                         }}
 
                         repository.RemoveRange(entities);
@@ -346,7 +346,7 @@ namespace UniManage.Modules.{module}.Application.Commands.{entity}
                         await unitOfWork._dbContext.CommitAsync();
 
                         var responseData = new Delete{entity}Command.Response {{ Success = true }};
-                        var response = ResponseHelper.Success(responseData, CoreResource.common_deleteSuccess);
+                        var response = ResponseHelper.Success(responseData, CoreI18n.common_deleteSuccess);
                         
                         log.Result = responseData;
                         log.Message = response.Message;
@@ -366,7 +366,7 @@ namespace UniManage.Modules.{module}.Application.Commands.{entity}
                 log.IsException = true;
                 log.Message = ex.Message;
                 log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
-                return ResponseHelper.Error<Delete{entity}Command.Response>(CoreResource.common_error);
+                return ResponseHelper.Error<Delete{entity}Command.Response>(CoreI18n.common_error);
             }}
             finally
             {{
@@ -481,7 +481,7 @@ namespace UniManage.Modules.{module}.Application.Commands.{entity}
                 log.IsException = true;
                 log.Message = ex.Message;
                 log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
-                return ResponseHelper.Error<bool>(CoreResource.common_error);
+                return ResponseHelper.Error<bool>(CoreI18n.common_error);
             }}
             finally
             {{

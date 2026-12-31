@@ -28,7 +28,7 @@ public sealed class GetUnitByCodeQueryValidator : FluentValidation.AbstractValid
 {
     public GetUnitByCodeQueryValidator()
     {
-        RuleFor(x => x.Code).NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_code));
+        RuleFor(x => x.Code).NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_code));
     }
 }
 
@@ -60,14 +60,14 @@ public sealed class GetUnitByCodeQueryHandler : IRequestHandler<GetUnitByCodeQue
 
                 if (unit == null)
                 {
-                    var notFoundResponse = ResponseHelper.NotFound<GetUnitByCodeQuery.Response?>(CoreResource.common_notFound);
+                    var notFoundResponse = ResponseHelper.NotFound<GetUnitByCodeQuery.Response?>(CoreI18n.common_notFound);
                     log.Result = notFoundResponse;
                     log.ReturnCode = notFoundResponse.ReturnCode;
                     UniLogManager.WriteApiLog(log);
                     return notFoundResponse;
                 }
 
-                var response = ResponseHelper.Success<GetUnitByCodeQuery.Response?>(unit, CoreResource.common_getSuccess);
+                var response = ResponseHelper.Success<GetUnitByCodeQuery.Response?>(unit, CoreI18n.common_getSuccess);
                 log.Result = response;
                 log.ReturnCode = response.ReturnCode;
                 log.Message = response.Message;
@@ -79,7 +79,7 @@ public sealed class GetUnitByCodeQueryHandler : IRequestHandler<GetUnitByCodeQue
             {
                 UniLogger.Error($"Error retrieving unit by code: {ex.Message}", ex);
 
-                var response = ResponseHelper.Error<GetUnitByCodeQuery.Response?>(CoreResource.common_exceptionOccurred);
+                var response = ResponseHelper.Error<GetUnitByCodeQuery.Response?>(CoreI18n.common_exceptionOccurred);
                 log.IsException = true;
                 log.Message = ex.Message;
                 log.ReturnCode = response.ReturnCode;

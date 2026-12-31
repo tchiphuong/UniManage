@@ -34,9 +34,9 @@
       <Generator>TextTemplatingFileGenerator</Generator>
       <LastGenOutput>ResourcesGenerator.cs</LastGenOutput>
     </None>
-    <None Update="CoreResource.tt">
+    <None Update="CoreI18n.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
-      <LastGenOutput>CoreResource.g.cs</LastGenOutput>
+      <LastGenOutput>CoreI18n.g.cs</LastGenOutput>
     </None>
   </ItemGroup>
 
@@ -50,10 +50,10 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>ResourcesGenerator.tt</DependentUpon>
     </Compile>
-    <Compile Update="CoreResource.g.cs">
+    <Compile Update="CoreI18n.g.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
-      <DependentUpon>CoreResource.tt</DependentUpon>
+      <DependentUpon>CoreI18n.tt</DependentUpon>
     </Compile>
   </ItemGroup>
 </Project>

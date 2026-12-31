@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
@@ -34,9 +34,9 @@ namespace UniManage.Shared.Application.Modules.MsCountry.Commands
         public DeleteCountryCommandValidator()
         {
             RuleFor(x => x.Codes)
-                .NotEmpty().WithMessage(CoreResource.validation_required)
+                .NotEmpty().WithMessage(CoreI18n.validation_required)
                 .Must(codes => codes.All(c => !string.IsNullOrEmpty(c)))
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_code));
+                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_code));
         }
     }
 
@@ -74,7 +74,7 @@ namespace UniManage.Shared.Application.Modules.MsCountry.Commands
             await dbContext.CommitAsync();
 
             var responseData = new DeleteCountryCommand.Response { Success = true, DeletedCount = deletedCount };
-            var response = ResponseHelper.Success(responseData, string.Format(CoreResource.common_deleteSuccess, CoreResource.entity_country, deletedCount));
+            var response = ResponseHelper.Success(responseData, string.Format(CoreI18n.common_deleteSuccess, CoreI18n.entity_country, deletedCount));
 
             logData.Result = response.Data;
             logData.ReturnCode = response.ReturnCode;

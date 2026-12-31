@@ -229,14 +229,14 @@ namespace UniManage.Tools.CodeGen
             conn.Open();
 
             // Check exists
-            using var checkCmd = new SqlCommand("SELECT COUNT(1) FROM sy_resources WHERE ResourceKey = @Key AND LanguageCode = 'vi-VN'", conn);
+            using var checkCmd = new SqlCommand("SELECT COUNT(1) FROM sy_i18n WHERE ResourceKey = @Key AND LanguageCode = 'vi-VN'", conn);
             checkCmd.Parameters.AddWithValue("@Key", key);
             int exists = (int)checkCmd.ExecuteScalar();
 
             if (exists == 0)
             {
                 using var insertCmd = new SqlCommand(@"
-                    INSERT INTO [dbo].[sy_resources]
+                    INSERT INTO [dbo].[sy_i18n]
                         ([ResourceKey]
                         ,[ResourceValue]
                         ,[SourceLanguage]

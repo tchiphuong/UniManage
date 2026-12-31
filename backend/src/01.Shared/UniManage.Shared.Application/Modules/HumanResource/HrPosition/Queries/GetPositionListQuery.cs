@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 
 namespace UniManage.Shared.Application.Modules.HrPosition.Queries;
 
@@ -70,7 +70,7 @@ public sealed class GetPositionListQueryHandler : IRequestHandler<GetPositionLis
 
                 var result = await dbContext.QueryPagingAsync<GetPositionListQuery.Response>(query, request);
 
-                var response = ResponseHelper.Success(result, CoreResource.common_success);
+                var response = ResponseHelper.Success(result, CoreI18n.common_success);
 
                 logData.Result = result;
                 logData.ReturnCode = response.ReturnCode;
@@ -81,7 +81,7 @@ public sealed class GetPositionListQueryHandler : IRequestHandler<GetPositionLis
             catch (Exception ex)
             {
                 UniLogger.Error($"Error retrieving positions: {ex.Message}", ex);
-                var response = ResponseHelper.Error<PagedResult<GetPositionListQuery.Response>>(CoreResource.common_exceptionOccurred);
+                var response = ResponseHelper.Error<PagedResult<GetPositionListQuery.Response>>(CoreI18n.common_exceptionOccurred);
                 logData.Message = ex.ToString();
                 logData.IsException = true;
                 logData.ReturnCode = response.ReturnCode;

@@ -108,7 +108,7 @@ public sealed class GetEmployeeByIdQueryHandler : IRequestHandler<GetEmployeeByI
 
                 if (employee == null)
                 {
-                    return ResponseHelper.NotFound<GetEmployeeByIdQuery.Response>(string.Format(CoreResource.common_notFound, CoreResource.entity_employee));
+                    return ResponseHelper.NotFound<GetEmployeeByIdQuery.Response>(string.Format(CoreI18n.common_notFound, CoreI18n.entity_employee));
                 }
 
                 string? departmentName = null;
@@ -148,12 +148,12 @@ public sealed class GetEmployeeByIdQueryHandler : IRequestHandler<GetEmployeeByI
                     UpdatedAt = employee.UpdatedAt
                 };
 
-                return ResponseHelper.Success(responseData, string.Format(CoreResource.common_getSuccess, CoreResource.entity_employee));
+                return ResponseHelper.Success(responseData, string.Format(CoreI18n.common_getSuccess, CoreI18n.entity_employee));
             }
             catch (Exception ex)
             {
                 UniLogger.Error($"Error retrieving employee {request.Id}: {ex.Message}", ex);
-                return ResponseHelper.Error<GetEmployeeByIdQuery.Response>(CoreResource.common_error);
+                return ResponseHelper.Error<GetEmployeeByIdQuery.Response>(CoreI18n.common_error);
             }
         }
     }

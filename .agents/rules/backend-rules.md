@@ -48,7 +48,7 @@ description: Mandatory coding constraints for UniManage backend (.NET 9, CQRS, E
 - Read operations: `new DbContext()` without transaction.
 - **KHÔNG TRẢ EXCEPTION CHO FRONTEND (MANDATORY)**:
   - Tuyệt đối **CẤM `throw;` trong khối `catch (Exception)` của Handler**.
-  - Khi bắt ngoại lệ, sau khi `await dbContext.RollbackAsync()`, Handler **bắt buộc phải trả về `ResponseHelper.Error<TResponse>(CoreResource.common_error)`** (hoặc thông điệp lỗi nghiệp vụ cụ thể).
+  - Khi bắt ngoại lệ, sau khi `await dbContext.RollbackAsync()`, Handler **bắt buộc phải trả về `ResponseHelper.Error<TResponse>(CoreI18n.common_error)`** (hoặc thông điệp lỗi nghiệp vụ cụ thể).
   - Frontend luôn nhận cấu trúc phản hồi nhất quán `ApiResponse<T>` với `ReturnCode != 0` và thông điệp người dùng thân thiện, an toàn.
 
 
@@ -65,7 +65,7 @@ description: Mandatory coding constraints for UniManage backend (.NET 9, CQRS, E
 - **Dapper**: Complex joins, aggregations, performance-critical queries.
 - **Zero Hardcoding — 4 nhóm bắt buộc**:
   - **Ngôn ngữ**: Cấm hardcode `"vi"`, `"en"`, `"vi-VN"`, `"en-US"` hay `isVi = lang != "en"`. Dùng `CultureInfo`, `LocalizationHelper` và `sy_languages`.
-  - **Câu thông báo**: Cấm hardcode text lỗi/thành công/label trong code. Bắt buộc lấy từ `CoreResource.*`.
+  - **Câu thông báo**: Cấm hardcode text lỗi/thành công/label trong code. Bắt buộc lấy từ `CoreI18n.*`.
   - **Tên trường**: Cấm magic string (`"Code"`, `"Status"`, `"DataRowVersion"`...) trong validation, logging, sorting. Bắt buộc dùng `nameof(Entity.Property)`.
   - **Giá trị biến / Enum / Options**: Cấm hardcode chuỗi trạng thái (`"active"`), policy (`"none"`, `"monthly"`...), data type (`"BOOL"`, `"INT"`...) hay magic number. Bắt buộc dùng `CoreCommon.Value.*` (từ `sy_commons`) hoặc `CoreConstant.*`.
 - **Validators**: Use EF Core `AnyAsync()` for existence checks, NOT raw SQL.

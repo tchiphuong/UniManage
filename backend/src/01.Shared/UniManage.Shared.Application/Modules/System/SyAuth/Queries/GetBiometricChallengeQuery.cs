@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using UniManage.Shared.Resource;
 
 namespace UniManage.Shared.Application.Modules.SyAuth.Queries
@@ -37,7 +37,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Queries
                 // Trong th?c t? n�n luu v�o Cache/Session v?i th?i gian h?t h?n ng?n (v� d? 2 ph�t)
                 var challenge = Guid.NewGuid().ToString("N");
                 
-                var response = ResponseHelper.Success(challenge, CoreResource.common_success);
+                var response = ResponseHelper.Success(challenge, CoreI18n.common_success);
                 log.Result = response;
                 log.ReturnCode = response.ReturnCode;
                 UniLogManager.WriteApiLog(log);
@@ -50,7 +50,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Queries
                 log.Message = ex.Message;
                 log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
                 UniLogManager.WriteApiLog(log);
-                return ResponseHelper.Error<string>(CoreResource.common_error);
+                return ResponseHelper.Error<string>(CoreI18n.common_error);
             }
         }
     }

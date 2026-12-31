@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using UniManage.Shared.Application.Interfaces;
 using UniManage.Shared.Resource;
@@ -65,7 +65,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
                 // N?u kh�ng c� refresh token, ch? th?c hi?n dang xu?t ph�a Client
                 if (string.IsNullOrEmpty(request.RefreshToken))
                 {
-                    var clientLogoutResponse = ResponseHelper.Success(true, CoreResource.auth_logoutSuccess);
+                    var clientLogoutResponse = ResponseHelper.Success(true, CoreI18n.auth_logoutSuccess);
                     log.Message = "Client logout success";
                     log.ReturnCode = clientLogoutResponse.ReturnCode;
                     return clientLogoutResponse;
@@ -74,7 +74,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
                 // Thu h?i Refresh Token tr�n IdentityServer
                 var (success, _) = await _identityClient.RevokeTokenAsync(request.RefreshToken, cancellationToken);
 
-                var response = ResponseHelper.Success(true, CoreResource.auth_logoutSuccess);
+                var response = ResponseHelper.Success(true, CoreI18n.auth_logoutSuccess);
                 log.Message = "Logout success";
                 log.ReturnCode = response.ReturnCode;
                 log.Result = success;
@@ -87,7 +87,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
                 log.Message = ex.Message;
                 log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
                 
-                return ResponseHelper.Error<bool>(CoreResource.common_error);
+                return ResponseHelper.Error<bool>(CoreI18n.common_error);
             }
             finally
             {

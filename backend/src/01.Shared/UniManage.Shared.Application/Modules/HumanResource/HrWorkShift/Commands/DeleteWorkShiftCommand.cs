@@ -1,4 +1,4 @@
-﻿namespace UniManage.Shared.Application.Modules.HrWorkShift.Commands;
+namespace UniManage.Shared.Application.Modules.HrWorkShift.Commands;
 
 #region Command
 
@@ -22,9 +22,9 @@ public sealed class DeleteWorkShiftCommandValidator : AbstractValidator<DeleteWo
     public DeleteWorkShiftCommandValidator()
     {
         RuleFor(x => x.Ids)
-            .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, "Ids"))
+            .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, "Ids"))
             .MustAsync(async (ids, cancel) => await AreWorkShiftsExistByIdsAsync(ids))
-            .WithMessage(string.Format(CoreResource.validation_notFound, CoreResource.entity_workShift));
+            .WithMessage(string.Format(CoreI18n.validation_notFound, CoreI18n.entity_workShift));
     }
 
     private static async Task<bool> AreWorkShiftsExistByIdsAsync(List<int> ids)
@@ -72,7 +72,7 @@ public sealed class DeleteWorkShiftCommandHandler : IRequestHandler<DeleteWorkSh
             await dbContext.CommitAsync();
 
             var responseData = new DeleteWorkShiftCommand.Response { Success = true, DeletedCount = deletedCount };
-            var response = ResponseHelper.Success(responseData, string.Format(CoreResource.common_deleteSuccess, CoreResource.entity_workShift, deletedCount));
+            var response = ResponseHelper.Success(responseData, string.Format(CoreI18n.common_deleteSuccess, CoreI18n.entity_workShift, deletedCount));
             
             log.Result = responseData;
             log.Message = response.Message;

@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
 using UniManage.Shared.Infrastructure.Database;
@@ -134,15 +134,15 @@ public sealed class GetSystemConfigByCodeQueryHandler : IRequestHandler<GetSyste
                 if (item == null)
                 {
                     return ResponseHelper.NotFound<GetSystemConfigByCodeQuery.Response>(
-                        string.Format(CoreResource.common_notFound, CoreResource.lbl_config));
+                        string.Format(CoreI18n.common_notFound, CoreI18n.lbl_config));
                 }
 
-                return ResponseHelper.Success(item, string.Format(CoreResource.common_getSuccess, CoreResource.lbl_config));
+                return ResponseHelper.Success(item, string.Format(CoreI18n.common_getSuccess, CoreI18n.lbl_config));
             }
             catch (Exception ex)
             {
                 UniLogger.Error($"Error retrieving system config {request.Code}: {ex.Message}", ex);
-                return ResponseHelper.Error<GetSystemConfigByCodeQuery.Response>(CoreResource.common_error);
+                return ResponseHelper.Error<GetSystemConfigByCodeQuery.Response>(CoreI18n.common_error);
             }
         }
     }

@@ -1,4 +1,4 @@
-﻿namespace UniManage.Shared.Application.Modules.WfRequest.Commands
+namespace UniManage.Shared.Application.Modules.WfRequest.Commands
 {
     public sealed class DeleteRequestCommand : BaseCommand, IRequest<ApiResponse<DeleteRequestCommand.Response>>
     {
@@ -54,7 +54,7 @@
                     
 
                     var responseData = new DeleteRequestCommand.Response { DeletedCount = deletedCount };
-                    var response = ResponseHelper.Success(responseData, CoreResource.common_deleteSuccess);
+                    var response = ResponseHelper.Success(responseData, CoreI18n.common_deleteSuccess);
 return response;
         }
     }

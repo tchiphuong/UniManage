@@ -1,4 +1,4 @@
-﻿namespace UniManage.Shared.Application.Modules.HrDepartment.Queries;
+namespace UniManage.Shared.Application.Modules.HrDepartment.Queries;
 
 #region Query
 
@@ -78,14 +78,14 @@ public sealed class GetDepartmentByIdQueryHandler : IRequestHandler<GetDepartmen
 
                 if (department == null)
                 {
-                    var notFoundResponse = ResponseHelper.NotFound<GetDepartmentByIdQuery.Response>(CoreResource.common_notFound);
+                    var notFoundResponse = ResponseHelper.NotFound<GetDepartmentByIdQuery.Response>(CoreI18n.common_notFound);
                     logData.ReturnCode = notFoundResponse.ReturnCode;
                     logData.Message = notFoundResponse.Message;
                     UniLogManager.WriteApiLog(logData);
                     return notFoundResponse;
                 }
 
-                var response = ResponseHelper.Success(department, CoreResource.common_success);
+                var response = ResponseHelper.Success(department, CoreI18n.common_success);
                 logData.Result = department;
                 logData.ReturnCode = response.ReturnCode;
                 UniLogManager.WriteApiLog(logData);
@@ -95,7 +95,7 @@ public sealed class GetDepartmentByIdQueryHandler : IRequestHandler<GetDepartmen
             catch (Exception ex)
             {
                 UniLogger.Error($"Error retrieving department: {ex.Message}", ex);
-                var response = ResponseHelper.Error<GetDepartmentByIdQuery.Response>(CoreResource.common_exceptionOccurred);
+                var response = ResponseHelper.Error<GetDepartmentByIdQuery.Response>(CoreI18n.common_exceptionOccurred);
                 logData.Message = ex.ToString();
                 logData.IsException = true;
                 logData.ReturnCode = response.ReturnCode;

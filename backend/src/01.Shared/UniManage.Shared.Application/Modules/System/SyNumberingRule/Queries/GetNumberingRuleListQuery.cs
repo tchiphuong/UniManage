@@ -159,7 +159,7 @@ public sealed class GetNumberingRuleListQueryHandler : IRequestHandler<GetNumber
                 }
             };
 
-            return ResponseHelper.PagedSuccess(result, string.Format(CoreResource.common_listSuccess, CoreResource.lbl_config));
+            return ResponseHelper.PagedSuccess(result, string.Format(CoreI18n.common_listSuccess, CoreI18n.lbl_config));
         }
     }
 }

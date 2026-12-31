@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 
 namespace UniManage.Shared.Application.Modules.WfRequest.Commands
 {
@@ -72,7 +72,7 @@ namespace UniManage.Shared.Application.Modules.WfRequest.Commands
                     
 
                     var responseData = new CreateRequestCommand.Response { Id = id };
-                    var response = ResponseHelper.Success(responseData, CoreResource.common_createSuccess);
+                    var response = ResponseHelper.Success(responseData, CoreI18n.common_createSuccess);
 return response;
         }
     }

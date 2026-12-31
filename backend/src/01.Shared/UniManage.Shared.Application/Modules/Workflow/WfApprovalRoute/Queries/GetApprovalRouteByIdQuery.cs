@@ -1,4 +1,4 @@
-﻿namespace UniManage.Shared.Application.Modules.WfApprovalRoute.Queries
+namespace UniManage.Shared.Application.Modules.WfApprovalRoute.Queries
 {
     public sealed class GetApprovalRouteByIdQuery : BaseQuery, IRequest<ApiResponse<GetApprovalRouteByIdQuery.Result>>
     {
@@ -111,7 +111,7 @@
                         level.Approvers = approvers.ToList();
                     }
 
-                    var response = ResponseHelper.Success(route, CoreResource.common_getSuccess);
+                    var response = ResponseHelper.Success(route, CoreI18n.common_getSuccess);
 
                     log.Result = route;
                     log.ReturnCode = response.ReturnCode;

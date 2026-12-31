@@ -29,11 +29,11 @@ public sealed class CreateUnitCommandValidator : AbstractValidator<CreateUnitCom
 {
     public CreateUnitCommandValidator()
     {
-        RuleFor(x => x.Code).Cascade(CascadeMode.Stop).NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_code)).Length(1, 50).WithMessage(string.Format(CoreResource.validation_length, CoreResource.lbl_code, 1, 50)).Must(ValidationHelper.IsValidUserCode).WithMessage(CoreResource.validation_alphanumericOnly).MustAsync(async (code, cancel) => !await IsCodeExistsAsync(code)).WithMessage(CoreResource.validation_alreadyExists);
+        RuleFor(x => x.Code).Cascade(CascadeMode.Stop).NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_code)).Length(1, 50).WithMessage(string.Format(CoreI18n.validation_length, CoreI18n.lbl_code, 1, 50)).Must(ValidationHelper.IsValidUserCode).WithMessage(CoreI18n.validation_alphanumericOnly).MustAsync(async (code, cancel) => !await IsCodeExistsAsync(code)).WithMessage(CoreI18n.validation_alreadyExists);
 
-        RuleFor(x => x.NameVi).NotEmpty().WithMessage(string.Format(CoreResource.validation_required, nameof(CreateUnitCommand.NameVi))).Length(1, 100).WithMessage(string.Format(CoreResource.validation_length, nameof(CreateUnitCommand.NameVi), 1, 100));
+        RuleFor(x => x.NameVi).NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, nameof(CreateUnitCommand.NameVi))).Length(1, 100).WithMessage(string.Format(CoreI18n.validation_length, nameof(CreateUnitCommand.NameVi), 1, 100));
 
-        RuleFor(x => x.NameEn).NotEmpty().WithMessage(string.Format(CoreResource.validation_required, nameof(CreateUnitCommand.NameEn))).Length(1, 100).WithMessage(string.Format(CoreResource.validation_length, nameof(CreateUnitCommand.NameEn), 1, 100));
+        RuleFor(x => x.NameEn).NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, nameof(CreateUnitCommand.NameEn))).Length(1, 100).WithMessage(string.Format(CoreI18n.validation_length, nameof(CreateUnitCommand.NameEn), 1, 100));
     }
 
     private static async Task<bool> IsCodeExistsAsync(string code)
@@ -69,7 +69,7 @@ public sealed class CreateUnitCommandHandler : IRequestHandler<CreateUnitCommand
         await dbContext.CommitAsync();
 
         var responseData = new CreateUnitCommand.Response { Id = unit.Id, Code = unit.Code };
-        var response = ResponseHelper.Success(responseData, CoreResource.common_createSuccess);
+        var response = ResponseHelper.Success(responseData, CoreI18n.common_createSuccess);
         return response;
     }
 }

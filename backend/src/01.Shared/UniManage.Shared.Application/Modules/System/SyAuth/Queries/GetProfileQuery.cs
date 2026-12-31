@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
@@ -48,7 +48,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Queries
 
             if (string.IsNullOrEmpty(username))
             {
-                var unauthorized = ResponseHelper.Error<GetProfileQuery.Response>(CoreResource.common_unauthorized);
+                var unauthorized = ResponseHelper.Error<GetProfileQuery.Response>(CoreI18n.common_unauthorized);
                 log.ReturnCode = unauthorized.ReturnCode;
                 UniLogManager.WriteApiLog(log);
                 return unauthorized;
@@ -76,13 +76,13 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Queries
 
                     if (profile == null)
                     {
-                        var notFound = ResponseHelper.NotFound<GetProfileQuery.Response>(CoreResource.entity_user);
+                        var notFound = ResponseHelper.NotFound<GetProfileQuery.Response>(CoreI18n.entity_user);
                         log.ReturnCode = notFound.ReturnCode;
                         UniLogManager.WriteApiLog(log);
                         return notFound;
                     }
 
-                    var response = ResponseHelper.Success(profile, CoreResource.common_getSuccess);
+                    var response = ResponseHelper.Success(profile, CoreI18n.common_getSuccess);
                     log.ReturnCode = response.ReturnCode;
                     return response;
                 }
@@ -91,7 +91,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Queries
                     log.IsException = true;
                     log.Message = ex.Message;
                     log.ReturnCode = UniManage.Shared.Infrastructure.Constant.CoreApiReturnCode.ExceptionOccurred;
-                    return ResponseHelper.Error<GetProfileQuery.Response>(CoreResource.common_error);
+                    return ResponseHelper.Error<GetProfileQuery.Response>(CoreI18n.common_error);
                 }
                 finally
                 {

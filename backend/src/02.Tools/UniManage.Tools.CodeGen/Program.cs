@@ -321,7 +321,7 @@ namespace UniManage.Tools.CodeGen
                             AnsiConsole.MarkupLine("[green]Import feature generated successfully![/]");
                         }
 
-                        AnsiConsole.MarkupLine($"[blue]Seed resources to sy_resources table using screen code '{screenCode}' successfully![/]");
+                        AnsiConsole.MarkupLine($"[blue]Seed resources to sy_i18n table using screen code '{screenCode}' successfully![/]");
                         AnsiConsole.MarkupLine("\n[bold green]Done![/] Please check the generated files and register DI if necessary.");
                     }
                     catch (Exception ex)

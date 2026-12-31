@@ -61,71 +61,71 @@ public sealed class CreateNumberingRuleCommandValidator : AbstractValidator<Crea
     {
         RuleFor(x => x.RuleCode)
             .NotEmpty()
-            .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_code))
+            .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_code))
             .DependentRules(() =>
             {
                 RuleFor(x => x.RuleCode)
                     .Length(2, 50)
-                    .WithMessage(string.Format(CoreResource.validation_length, CoreResource.lbl_code, 2, 50))
+                    .WithMessage(string.Format(CoreI18n.validation_length, CoreI18n.lbl_code, 2, 50))
                     .Must(ValidationHelper.IsValidUserCode)
-                    .WithMessage(CoreResource.validation_alphanumericOnly)
+                    .WithMessage(CoreI18n.validation_alphanumericOnly)
                     .MustAsync(async (code, cancellationToken) => !await NumberingRuleValidatorHelper.IsRuleCodeExistsAsync(code, cancellationToken))
-                    .WithMessage(string.Format(CoreResource.validation_alreadyExists, CoreResource.lbl_code));
+                    .WithMessage(string.Format(CoreI18n.validation_alreadyExists, CoreI18n.lbl_code));
             });
 
         RuleFor(x => x.NameVi)
             .NotEmpty()
-            .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_name_vi))
+            .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_name_vi))
             .MaximumLength(255)
-            .WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_name_vi, 255));
+            .WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_name_vi, 255));
 
         When(x => !string.IsNullOrEmpty(x.NameEn), () =>
         {
             RuleFor(x => x.NameEn!)
                 .MaximumLength(255)
-                .WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_name_en, 255));
+                .WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_name_en, 255));
         });
 
         RuleFor(x => x.Prefix)
             .NotEmpty()
-            .WithMessage(string.Format(CoreResource.validation_required, "Tiền tố"))
+            .WithMessage(string.Format(CoreI18n.validation_required, "Tiền tố"))
             .MaximumLength(20)
-            .WithMessage(string.Format(CoreResource.validation_maxLength, "Tiền tố", 20));
+            .WithMessage(string.Format(CoreI18n.validation_maxLength, "Tiền tố", 20));
 
         When(x => !string.IsNullOrWhiteSpace(x.DateFormat), () =>
         {
             RuleFor(x => x.DateFormat!)
                 .MaximumLength(20)
-                .WithMessage(string.Format(CoreResource.validation_maxLength, "Định dạng ngày", 20))
+                .WithMessage(string.Format(CoreI18n.validation_maxLength, "Định dạng ngày", 20))
                 .Must(NumberingRuleHelper.IsValidDateFormat)
-                .WithMessage(CoreResource.validation_invalidFormat);
+                .WithMessage(CoreI18n.validation_invalidFormat);
         });
 
         RuleFor(x => x.Separator)
             .NotNull()
-            .WithMessage(string.Format(CoreResource.validation_required, "Ký tự phân cách"))
+            .WithMessage(string.Format(CoreI18n.validation_required, "Ký tự phân cách"))
             .MaximumLength(5)
-            .WithMessage(string.Format(CoreResource.validation_maxLength, "Ký tự phân cách", 5));
+            .WithMessage(string.Format(CoreI18n.validation_maxLength, "Ký tự phân cách", 5));
 
         RuleFor(x => x.SequenceLength)
             .InclusiveBetween(1, 12)
-            .WithMessage(CoreResource.validation_invalidFormat);
+            .WithMessage(CoreI18n.validation_invalidFormat);
 
         RuleFor(x => x.CurrentValue)
             .GreaterThanOrEqualTo(0)
-            .WithMessage(CoreResource.validation_invalidFormat);
+            .WithMessage(CoreI18n.validation_invalidFormat);
 
         RuleFor(x => x.ResetPolicy)
             .NotEmpty()
-            .WithMessage(string.Format(CoreResource.validation_required, "Chu kỳ đặt lại"))
+            .WithMessage(string.Format(CoreI18n.validation_required, "Chu kỳ đặt lại"))
             .Must(NumberingRuleValidatorHelper.IsValidResetPolicy)
-            .WithMessage(CoreResource.validation_invalidFormat);
+            .WithMessage(CoreI18n.validation_invalidFormat);
 
         RuleFor(x => x.Status)
             .NotEmpty()
-            .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_status))
+            .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_status))
             .Must(NumberingRuleValidatorHelper.IsValidStatus)
-            .WithMessage(CoreResource.validation_invalidStatus);
+            .WithMessage(CoreI18n.validation_invalidStatus);
     }
 }
 
@@ -145,67 +145,67 @@ public sealed class UpdateNumberingRuleCommandValidator : AbstractValidator<Upda
     {
         RuleFor(x => x.RuleCode)
             .NotEmpty()
-            .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_code))
+            .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_code))
             .MaximumLength(50)
-            .WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_code, 50));
+            .WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_code, 50));
 
         RuleFor(x => x.NameVi)
             .NotEmpty()
-            .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_name_vi))
+            .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_name_vi))
             .MaximumLength(255)
-            .WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_name_vi, 255));
+            .WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_name_vi, 255));
 
         When(x => !string.IsNullOrEmpty(x.NameEn), () =>
         {
             RuleFor(x => x.NameEn!)
                 .MaximumLength(255)
-                .WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_name_en, 255));
+                .WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_name_en, 255));
         });
 
         RuleFor(x => x.Prefix)
             .NotEmpty()
-            .WithMessage(string.Format(CoreResource.validation_required, "Tiền tố"))
+            .WithMessage(string.Format(CoreI18n.validation_required, "Tiền tố"))
             .MaximumLength(20)
-            .WithMessage(string.Format(CoreResource.validation_maxLength, "Tiền tố", 20));
+            .WithMessage(string.Format(CoreI18n.validation_maxLength, "Tiền tố", 20));
 
         When(x => !string.IsNullOrWhiteSpace(x.DateFormat), () =>
         {
             RuleFor(x => x.DateFormat!)
                 .MaximumLength(20)
-                .WithMessage(string.Format(CoreResource.validation_maxLength, "Định dạng ngày", 20))
+                .WithMessage(string.Format(CoreI18n.validation_maxLength, "Định dạng ngày", 20))
                 .Must(NumberingRuleHelper.IsValidDateFormat)
-                .WithMessage(CoreResource.validation_invalidFormat);
+                .WithMessage(CoreI18n.validation_invalidFormat);
         });
 
         RuleFor(x => x.Separator)
             .NotNull()
-            .WithMessage(string.Format(CoreResource.validation_required, "Ký tự phân cách"))
+            .WithMessage(string.Format(CoreI18n.validation_required, "Ký tự phân cách"))
             .MaximumLength(5)
-            .WithMessage(string.Format(CoreResource.validation_maxLength, "Ký tự phân cách", 5));
+            .WithMessage(string.Format(CoreI18n.validation_maxLength, "Ký tự phân cách", 5));
 
         RuleFor(x => x.SequenceLength)
             .InclusiveBetween(1, 12)
-            .WithMessage(CoreResource.validation_invalidFormat);
+            .WithMessage(CoreI18n.validation_invalidFormat);
 
         RuleFor(x => x.CurrentValue)
             .GreaterThanOrEqualTo(0)
-            .WithMessage(CoreResource.validation_invalidFormat);
+            .WithMessage(CoreI18n.validation_invalidFormat);
 
         RuleFor(x => x.ResetPolicy)
             .NotEmpty()
-            .WithMessage(string.Format(CoreResource.validation_required, "Chu kỳ đặt lại"))
+            .WithMessage(string.Format(CoreI18n.validation_required, "Chu kỳ đặt lại"))
             .Must(NumberingRuleValidatorHelper.IsValidResetPolicy)
-            .WithMessage(CoreResource.validation_invalidFormat);
+            .WithMessage(CoreI18n.validation_invalidFormat);
 
         RuleFor(x => x.Status)
             .NotEmpty()
-            .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_status))
+            .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_status))
             .Must(NumberingRuleValidatorHelper.IsValidStatus)
-            .WithMessage(CoreResource.validation_invalidStatus);
+            .WithMessage(CoreI18n.validation_invalidStatus);
 
         RuleFor(x => x.DataRowVersion)
             .NotEmpty()
-            .WithMessage(string.Format(CoreResource.validation_required, "DataRowVersion"));
+            .WithMessage(string.Format(CoreI18n.validation_required, "DataRowVersion"));
     }
 }
 
@@ -225,9 +225,9 @@ public sealed class DeleteNumberingRuleCommandValidator : AbstractValidator<Dele
     {
         RuleFor(x => x.RuleCodes)
             .NotEmpty()
-            .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_code))
+            .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_code))
             .Must(codes => codes.All(code => !string.IsNullOrWhiteSpace(code)))
-            .WithMessage(CoreResource.validation_invalidFormat);
+            .WithMessage(CoreI18n.validation_invalidFormat);
     }
 }
 

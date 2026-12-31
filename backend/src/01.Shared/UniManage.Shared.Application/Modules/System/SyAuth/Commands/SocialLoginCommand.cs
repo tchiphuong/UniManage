@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using UniManage.Shared.Application.Interfaces;
 using UniManage.Shared.Application.Modules.System.SyAuth.Services;
@@ -30,12 +30,12 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
         public SocialLoginValidator()
         {
             RuleFor(x => x.Provider)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, "Provider"))
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, "Provider"))
                 .Must(p => p.ToLower() == "google" || p.ToLower() == "facebook")
-                .WithMessage(CoreResource.auth_invalidLogin);
+                .WithMessage(CoreI18n.auth_invalidLogin);
 
             RuleFor(x => x.AccessToken)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, "AccessToken"));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, "AccessToken"));
         }
     }
 
@@ -63,14 +63,14 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
             var provider = _socialProviderFactory.GetProvider(request.Provider);
             if (provider == null)
             {
-                return ReturnError(CoreResource.auth_invalidLogin);
+                return ReturnError(CoreI18n.auth_invalidLogin);
             }
 
             // 2. X�c th?c Social Token
             var socialProfile = await provider.VerifyTokenAsync(request.AccessToken, cancellationToken);
             if (socialProfile == null || string.IsNullOrEmpty(socialProfile.Email))
             {
-                return ReturnError(CoreResource.auth_invalidLogin);
+                return ReturnError(CoreI18n.auth_invalidLogin);
             }
 
             // 3. T�m ho?c t?o ngu?i d�ng
@@ -78,7 +78,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
             var user = await AuthHelper.GetOrCreateSocialUserAsync(socialProfile, socialSecret, log, cancellationToken);
             if (user == null || user.Status != CoreCommon.Value.Commonstatus.Active)
             {
-                return ReturnError(CoreResource.auth_accountInactive);
+                return ReturnError(CoreI18n.auth_accountInactive);
             }
 
             // 4. Y�u c?u IdentityServer ph�t h�nh token (S? d?ng Secure Secret t? c?u h�nh)
@@ -87,7 +87,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
 
             if (!authSuccess || tokenData == null)
             {
-                return ReturnError(CoreResource.auth_invalidLogin);
+                return ReturnError(CoreI18n.auth_invalidLogin);
             }
 
             // 5. Th�nh c�ng - C?p nh?t thi?t b?/FCM
@@ -112,7 +112,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
                 }
             };
 
-            var response = ResponseHelper.Success(responseData, CoreResource.auth_loginSuccess);
+            var response = ResponseHelper.Success(responseData, CoreI18n.auth_loginSuccess);
             return response;
 
             ApiResponse<LoginCommand.Response> ReturnError(string userMsg)

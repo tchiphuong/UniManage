@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -56,7 +56,7 @@ public sealed class ExceptionHandlingMiddleware
         {
             _logger.LogError(ex, "Unhandled exception for TraceId {TraceId}", context.TraceIdentifier);
 
-            var response = ResponseHelper.Error<object>(CoreResource.common_exceptionOccurred);
+            var response = ResponseHelper.Error<object>(CoreI18n.common_exceptionOccurred);
             response.TraceId = context.TraceIdentifier;
 
             await WriteJsonResponseAsync(context, HttpStatusCode.InternalServerError, response);

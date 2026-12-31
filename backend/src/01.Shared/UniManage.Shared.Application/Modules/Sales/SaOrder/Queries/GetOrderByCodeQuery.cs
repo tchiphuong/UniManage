@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using UniManage.Shared.Application.Interfaces;
 using UniManage.Shared.Resource;
@@ -103,7 +103,7 @@ namespace UniManage.Shared.Application.Modules.SaOrder.Queries
                     var items = await dbContext.QueryAsync<GetOrderByCodeQuery.OrderItemModel>(itemsSql, new { OrderCode = request.OrderCode }, cancellationToken);
                     order.Items = items.ToList();
 
-                    var response = ResponseHelper.Success(order, CoreResource.common_getSuccess);
+                    var response = ResponseHelper.Success(order, CoreI18n.common_getSuccess);
 
                     log.Result = order;
                     log.ReturnCode = response.ReturnCode;

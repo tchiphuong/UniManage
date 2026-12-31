@@ -118,7 +118,7 @@ namespace UniManage.Modules.{module}.Application.Queries.{entity}
                 log.IsException = true;
                 log.Message = ex.Message;
                 log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
-                return ResponseHelper.Error<PagedResult<{entity}ListModel>>(CoreResource.common_error);
+                return ResponseHelper.Error<PagedResult<{entity}ListModel>>(CoreI18n.common_error);
             }}
             finally
             {{
@@ -190,7 +190,7 @@ namespace UniManage.Modules.{module}.Application.Queries.{entity}
 
                     if (item == null)
                     {{
-                        var notFound = ResponseHelper.NotFound<{entity}DetailModel>(CoreResource.common_notFound);
+                        var notFound = ResponseHelper.NotFound<{entity}DetailModel>(CoreI18n.common_notFound);
                         log.ReturnCode = notFound.ReturnCode;
                         return notFound;
                     }}
@@ -206,7 +206,7 @@ namespace UniManage.Modules.{module}.Application.Queries.{entity}
                 log.IsException = true;
                 log.Message = ex.Message;
                 log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
-                return ResponseHelper.Error<{entity}DetailModel>(CoreResource.common_error);
+                return ResponseHelper.Error<{entity}DetailModel>(CoreI18n.common_error);
             }}
             finally
             {{
@@ -329,7 +329,7 @@ namespace UniManage.Modules.{module}.Application.Queries.{entity}
                 log.IsException = true;
                 log.Message = ex.Message;
                 log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
-                return ResponseHelper.Error<byte[]>(CoreResource.common_error);
+                return ResponseHelper.Error<byte[]>(CoreI18n.common_error);
             }}
             finally
             {{

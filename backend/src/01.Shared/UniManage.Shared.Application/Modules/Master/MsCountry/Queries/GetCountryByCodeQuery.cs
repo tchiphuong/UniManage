@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using UniManage.Shared.Application.Interfaces;
 using UniManage.Shared.Resource;
@@ -81,13 +81,13 @@ namespace UniManage.Shared.Application.Modules.MsCountry.Queries
 
                     if (country == null)
                     {
-                        var notFoundResponse = ResponseHelper.NotFound<GetCountryByCodeQuery.Response>(string.Format(CoreResource.common_notFound, CoreResource.entity_country));
+                        var notFoundResponse = ResponseHelper.NotFound<GetCountryByCodeQuery.Response>(string.Format(CoreI18n.common_notFound, CoreI18n.entity_country));
                         logData.Message = "Country not found";
                         logData.ReturnCode = notFoundResponse.ReturnCode;
                         return notFoundResponse;
                     }
 
-                    var response = ResponseHelper.Success(country, string.Format(CoreResource.common_getSuccess, CoreResource.entity_country));
+                    var response = ResponseHelper.Success(country, string.Format(CoreI18n.common_getSuccess, CoreI18n.entity_country));
                     logData.Result = country;
                     logData.ReturnCode = response.ReturnCode;
                     logData.Message = "Get country success";
@@ -98,7 +98,7 @@ namespace UniManage.Shared.Application.Modules.MsCountry.Queries
                     logData.Message = ex.Message;
                     logData.IsException = true;
                     logData.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
-                    return ResponseHelper.Error<GetCountryByCodeQuery.Response>(CoreResource.common_error);
+                    return ResponseHelper.Error<GetCountryByCodeQuery.Response>(CoreI18n.common_error);
                 }
                 finally
                 {

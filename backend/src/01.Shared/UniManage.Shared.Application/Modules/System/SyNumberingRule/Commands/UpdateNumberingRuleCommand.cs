@@ -83,13 +83,13 @@ public sealed class UpdateNumberingRuleCommandHandler : IRequestHandler<UpdateNu
                 if (entity == null)
                 {
                     return ResponseHelper.NotFound<UpdateNumberingRuleCommand.Response>(
-                        string.Format(CoreResource.common_notFound, "quy tắc đánh số"));
+                        string.Format(CoreI18n.common_notFound, "quy tắc đánh số"));
                 }
 
                 if (entity.DataRowVersion != null && request.DataRowVersion != null &&
                     !entity.DataRowVersion.SequenceEqual(request.DataRowVersion))
                 {
-                    return ResponseHelper.Error<UpdateNumberingRuleCommand.Response>(CoreResource.common_concurrencyError);
+                    return ResponseHelper.Error<UpdateNumberingRuleCommand.Response>(CoreI18n.common_concurrencyError);
                 }
 
                 entity.NameVi = request.NameVi.Trim();
@@ -108,13 +108,13 @@ public sealed class UpdateNumberingRuleCommandHandler : IRequestHandler<UpdateNu
                 await dbContext.CommitAsync();
 
                 var responseData = new UpdateNumberingRuleCommand.Response { Success = true };
-                return ResponseHelper.Success(responseData, string.Format(CoreResource.common_updateSuccess, CoreResource.lbl_config));
+                return ResponseHelper.Success(responseData, string.Format(CoreI18n.common_updateSuccess, CoreI18n.lbl_config));
             }
             catch (Exception ex)
             {
                 await dbContext.RollbackAsync();
                 UniLogger.Error($"Error updating numbering rule {request.RuleCode}: {ex.Message}", ex);
-                return ResponseHelper.Error<UpdateNumberingRuleCommand.Response>(CoreResource.common_error);
+                return ResponseHelper.Error<UpdateNumberingRuleCommand.Response>(CoreI18n.common_error);
             }
         }
     }

@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
@@ -40,12 +40,12 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Queries
         {
             RuleFor(x => x.Username)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_username))
+                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_username))
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.Username)
                         .MaximumLength(50)
-                        .WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_username, 50));
+                        .WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_username, 50));
                 });
         }
     }
@@ -83,7 +83,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Queries
                         Exists = exists
                     };
 
-                    var response = ResponseHelper.Success(result, string.Format(CoreResource.common_getSuccess, CoreResource.entity_user));
+                    var response = ResponseHelper.Success(result, string.Format(CoreI18n.common_getSuccess, CoreI18n.entity_user));
                     
                     log.Result = result;
                     log.ReturnCode = response.ReturnCode;
@@ -98,7 +98,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Queries
                 log.Message = ex.Message;
                 log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
                 
-                return ResponseHelper.Error<CheckUsernameExistsQuery.Result>(CoreResource.common_error);
+                return ResponseHelper.Error<CheckUsernameExistsQuery.Result>(CoreI18n.common_error);
             }
             finally
             {

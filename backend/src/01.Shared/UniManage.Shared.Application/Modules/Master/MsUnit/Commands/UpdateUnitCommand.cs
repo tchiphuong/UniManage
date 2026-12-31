@@ -29,13 +29,13 @@ public sealed class UpdateUnitCommandValidator : AbstractValidator<UpdateUnitCom
 {
     public UpdateUnitCommandValidator()
     {
-        RuleFor(x => x.Code).NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_code));
+        RuleFor(x => x.Code).NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_code));
 
-        RuleFor(x => x.NameVi).NotEmpty().WithMessage(string.Format(CoreResource.validation_required, nameof(UpdateUnitCommand.NameVi))).Length(1, 100).WithMessage(string.Format(CoreResource.validation_length, nameof(UpdateUnitCommand.NameVi), 1, 100));
+        RuleFor(x => x.NameVi).NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, nameof(UpdateUnitCommand.NameVi))).Length(1, 100).WithMessage(string.Format(CoreI18n.validation_length, nameof(UpdateUnitCommand.NameVi), 1, 100));
 
-        RuleFor(x => x.NameEn).NotEmpty().WithMessage(string.Format(CoreResource.validation_required, nameof(UpdateUnitCommand.NameEn))).Length(1, 100).WithMessage(string.Format(CoreResource.validation_length, nameof(UpdateUnitCommand.NameEn), 1, 100));
+        RuleFor(x => x.NameEn).NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, nameof(UpdateUnitCommand.NameEn))).Length(1, 100).WithMessage(string.Format(CoreI18n.validation_length, nameof(UpdateUnitCommand.NameEn), 1, 100));
 
-        RuleFor(x => x.DataRowVersion).NotEmpty().WithMessage(string.Format(CoreResource.validation_required, nameof(UpdateUnitCommand.DataRowVersion)));
+        RuleFor(x => x.DataRowVersion).NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, nameof(UpdateUnitCommand.DataRowVersion)));
     }
 }
 
@@ -54,13 +54,13 @@ public sealed class UpdateUnitCommandHandler : IRequestHandler<UpdateUnitCommand
 
         if (unit == null)
         {
-            return ResponseHelper.NotFound<UpdateUnitCommand.Response>(CoreResource.common_notFound);
+            return ResponseHelper.NotFound<UpdateUnitCommand.Response>(CoreI18n.common_notFound);
         }
 
         // Optimistic concurrency check
         if (request.DataRowVersion != null && !unit.DataRowVersion.SequenceEqual(request.DataRowVersion))
         {
-            return ResponseHelper.Error<UpdateUnitCommand.Response>(CoreResource.common_concurrencyError);
+            return ResponseHelper.Error<UpdateUnitCommand.Response>(CoreI18n.common_concurrencyError);
         }
 
         unit.NameVi = request.NameVi;
@@ -72,7 +72,7 @@ public sealed class UpdateUnitCommandHandler : IRequestHandler<UpdateUnitCommand
         await dbContext.CommitAsync();
 
         var responseData = new UpdateUnitCommand.Response { Success = true };
-        var response = ResponseHelper.Success(responseData, CoreResource.common_updateSuccess);
+        var response = ResponseHelper.Success(responseData, CoreI18n.common_updateSuccess);
         return response;
     }
 }

@@ -31,10 +31,10 @@ public sealed class GetLanguageListQueryValidator : AbstractValidator<GetLanguag
     public GetLanguageListQueryValidator()
     {
         RuleFor(x => x.PageIndex)
-            .GreaterThan(0).WithMessage(string.Format(CoreResource.validation_invalidFormat, CoreResource.lbl_pageIndex));
+            .GreaterThan(0).WithMessage(string.Format(CoreI18n.validation_invalidFormat, CoreI18n.lbl_pageIndex));
 
         RuleFor(x => x.PageSize)
-            .InclusiveBetween(1, 100).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_pageSize, 100));
+            .InclusiveBetween(1, 100).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_pageSize, 100));
     }
 }
 
@@ -78,7 +78,7 @@ public sealed class GetLanguageListQueryHandler : IRequestHandler<GetLanguageLis
 
                 var result = await dbContext.QueryPagingAsync<GetLanguageListQuery.Response>(query, request);
 
-                response = ResponseHelper.Success(result, CoreResource.common_success);
+                response = ResponseHelper.Success(result, CoreI18n.common_success);
 
                 logData.Result = result;
                 logData.ReturnCode = response.ReturnCode;
@@ -86,7 +86,7 @@ public sealed class GetLanguageListQueryHandler : IRequestHandler<GetLanguageLis
             catch (Exception ex)
             {
                 UniLogger.Error($"Error retrieving languages list: {ex.Message}", ex);
-                response = ResponseHelper.Error<PagedResult<GetLanguageListQuery.Response>>(CoreResource.common_exceptionOccurred);
+                response = ResponseHelper.Error<PagedResult<GetLanguageListQuery.Response>>(CoreI18n.common_exceptionOccurred);
 
                 logData.Message = ex.ToString();
                 logData.IsException = true;

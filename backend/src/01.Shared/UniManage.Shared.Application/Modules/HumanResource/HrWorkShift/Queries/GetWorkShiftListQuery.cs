@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using System.Text;
 using UniManage.Shared.Application.Interfaces;
@@ -71,7 +71,7 @@ namespace UniManage.Shared.Application.Modules.HrWorkShift.Queries
 
                     var result = await dbContext.QueryPagingAsync<GetWorkShiftListQuery.Response>(query, request);
 
-                    var response = ResponseHelper.Success(result, CoreResource.common_getSuccess);
+                    var response = ResponseHelper.Success(result, CoreI18n.common_getSuccess);
 
                     log.Result = result;
                     log.ReturnCode = response.ReturnCode;
@@ -82,7 +82,7 @@ namespace UniManage.Shared.Application.Modules.HrWorkShift.Queries
                 catch (Exception ex)
                 {
                     UniLogger.Error($"Error retrieving work shifts: {ex.Message}", ex);
-                    var response = ResponseHelper.Error<PagedResult<GetWorkShiftListQuery.Response>>(CoreResource.common_exceptionOccurred);
+                    var response = ResponseHelper.Error<PagedResult<GetWorkShiftListQuery.Response>>(CoreI18n.common_exceptionOccurred);
 
                     log.Message = ex.ToString();
                     log.IsException = true;

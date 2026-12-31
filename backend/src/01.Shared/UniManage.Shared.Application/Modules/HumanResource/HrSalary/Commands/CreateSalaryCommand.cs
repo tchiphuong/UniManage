@@ -1,4 +1,4 @@
-﻿namespace UniManage.Shared.Application.Modules.HrSalary.Commands
+namespace UniManage.Shared.Application.Modules.HrSalary.Commands
 {
     #region Command
 
@@ -24,7 +24,7 @@
         {
             RuleFor(x => x.EmployeeCode)
                 .Cascade(CascadeMode.Stop)
-                .NotEmpty().WithMessage(CoreResource.validation_required)
+                .NotEmpty().WithMessage(CoreI18n.validation_required)
                 .MustAsync(async (code, cancel) => await IsEmployeeExistsAsync(code))
                 .WithMessage("Employee not found")
                 .MustAsync(async (code, cancel) => !await HasActiveSalaryAsync(code))
@@ -91,7 +91,7 @@
 
                     
 
-                    var response = ResponseHelper.Success(new CreateSalaryCommand.Response { Id = id }, CoreResource.common_createSuccess);
+                    var response = ResponseHelper.Success(new CreateSalaryCommand.Response { Id = id }, CoreI18n.common_createSuccess);
 return response;
         }
     }

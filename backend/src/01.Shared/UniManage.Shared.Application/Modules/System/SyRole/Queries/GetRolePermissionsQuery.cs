@@ -95,7 +95,7 @@ public sealed class GetRolePermissionsQueryHandler : IRequestHandler<GetRolePerm
                 if (roleExists == 0)
                 {
                     return ResponseHelper.NotFound<List<GetRolePermissionsQuery.Result>>(
-                        string.Format(CoreResource.common_notFound, CoreResource.entity_role));
+                        string.Format(CoreI18n.common_notFound, CoreI18n.entity_role));
                 }
 
                 // 2. Load active functions, actions, mappings and assigned permissions
@@ -112,7 +112,7 @@ public sealed class GetRolePermissionsQueryHandler : IRequestHandler<GetRolePerm
                 var assignedPermissions = (await dbContext.QueryAsync<PermissionRawModel>(sqlRolePermissions, new { request.RoleCode }, cancellationToken)).ToList();
 
                 // 3. Resolve localized labels using request culture
-                var resourceManager = new ResourceManager();
+                var i18nManager = new I18nManager();
                 var culture = !string.IsNullOrWhiteSpace(request.HeaderInfo?.Language)
                     ? new CultureInfo(request.HeaderInfo.Language)
                     : new CultureInfo(LocalizationHelper.DefaultLanguage);
@@ -129,7 +129,7 @@ public sealed class GetRolePermissionsQueryHandler : IRequestHandler<GetRolePerm
 
                 foreach (var func in functions)
                 {
-                    var funcName = resourceManager.GetString(func.ResourceKey, culture);
+                    var funcName = i18nManager.GetString(func.ResourceKey, culture);
                     var row = new GetRolePermissionsQuery.Result
                     {
                         FunctionCode = func.Code,
@@ -146,7 +146,7 @@ public sealed class GetRolePermissionsQueryHandler : IRequestHandler<GetRolePerm
                                 continue;
                             }
 
-                            var actName = resourceManager.GetString(act.ResourceKey, culture);
+                            var actName = i18nManager.GetString(act.ResourceKey, culture);
                             row.Actions.Add(new GetRolePermissionsQuery.ActionPermissionModel
                             {
                                 ActionCode = act.Code,
@@ -159,12 +159,12 @@ public sealed class GetRolePermissionsQueryHandler : IRequestHandler<GetRolePerm
                     matrix.Add(row);
                 }
 
-                return ResponseHelper.Success(matrix, CoreResource.common_getSuccess);
+                return ResponseHelper.Success(matrix, CoreI18n.common_getSuccess);
             }
             catch (Exception ex)
             {
                 UniLogger.Error($"Error retrieving permission matrix for role {request.RoleCode}: {ex.Message}", ex);
-                return ResponseHelper.Error<List<GetRolePermissionsQuery.Result>>(CoreResource.common_error);
+                return ResponseHelper.Error<List<GetRolePermissionsQuery.Result>>(CoreI18n.common_error);
             }
         }
     }

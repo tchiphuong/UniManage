@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using UniManage.Shared.Application.Interfaces;
 using UniManage.Shared.Resource;
@@ -42,7 +42,7 @@ namespace UniManage.Shared.Application.Modules.IvItem.Commands
                     
 
                     var responseData = new DeleteItemCommand.Response { DeletedCount = deletedCount };
-                    var response = ResponseHelper.Success(responseData, CoreResource.common_deleteSuccess);
+                    var response = ResponseHelper.Success(responseData, CoreI18n.common_deleteSuccess);
 return response;
         }
     }

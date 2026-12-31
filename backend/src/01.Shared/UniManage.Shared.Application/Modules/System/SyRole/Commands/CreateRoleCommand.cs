@@ -59,13 +59,13 @@ namespace UniManage.Shared.Application.Modules.SyRole.Commands;
                     await dbContext.CommitAsync();
 
                     var responseData = new CreateRoleCommand.Response { Id = role.Id };
-                    return ResponseHelper.Success(responseData, string.Format(CoreResource.common_createSuccess, CoreResource.entity_role));
+                    return ResponseHelper.Success(responseData, string.Format(CoreI18n.common_createSuccess, CoreI18n.entity_role));
                 }
                 catch (Exception ex)
                 {
                     await dbContext.RollbackAsync();
                     UniLogger.Error($"Error creating role {request.Code}: {ex.Message}", ex);
-                    return ResponseHelper.Error<CreateRoleCommand.Response>(CoreResource.common_error);
+                    return ResponseHelper.Error<CreateRoleCommand.Response>(CoreI18n.common_error);
                 }
             }
         }

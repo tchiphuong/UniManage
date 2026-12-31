@@ -74,7 +74,7 @@ UniManage/                          # Monorepo root
 | **ASP.NET Core .NET 9** | Web API Framework |
 | **Clean Architecture + CQRS** | Tách biệt Read/Write, MediatR Pipeline |
 | **EF Core 9 + Dapper** | Hybrid ORM: EF Core (Write) + Dapper (Read) |
-| **Duende IdentityServer** | OAuth2 / JWT Authentication |
+| **Custom IdentityServer** | OAuth2 / JWT Authentication (self-built + Dapper stores) |
 | **FluentValidation** | Request validation |
 | **log4net SiftingAppender** | Audit logging per API per day |
 | **Hangfire** | Background job scheduling |

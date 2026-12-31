@@ -20,12 +20,12 @@ namespace UniManage.Tools.CodeGen
                 // 1. Basic Required check
                 if (!c.IsNullable && c.CSharpType == "string")
                 {
-                    ruleBuilder += $"\n                .NotEmpty()\n                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.{ToResourceProp(screenCode, "lbl", c.Name)}))";
+                    ruleBuilder += $"\n                .NotEmpty()\n                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.{ToResourceProp(screenCode, "lbl", c.Name)}))";
                     hasDependentRules = true;
                 }
                 else if (!c.IsNullable)
                 {
-                    ruleBuilder += $"\n                .NotNull()\n                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.{ToResourceProp(screenCode, "lbl", c.Name)}))";
+                    ruleBuilder += $"\n                .NotNull()\n                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.{ToResourceProp(screenCode, "lbl", c.Name)}))";
                 }
 
                 // 2. Length check (only for strings)
@@ -33,7 +33,7 @@ namespace UniManage.Tools.CodeGen
                 {
                     string lengthRule = $@"                    RuleFor(x => x.{c.Name})
                         .MaximumLength({c.MaxLength})
-                        .WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.{ToResourceProp(screenCode, "lbl", c.Name)}, {c.MaxLength}))";
+                        .WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.{ToResourceProp(screenCode, "lbl", c.Name)}, {c.MaxLength}))";
                     dependentRules.Add(lengthRule);
                 }
 
@@ -44,14 +44,14 @@ namespace UniManage.Tools.CodeGen
                 {
                     dependentRules.Add($@"                    RuleFor(x => x.{c.Name})
                         .Must(ValidationHelper.IsValidEmail)
-                        .WithMessage(CoreResource.validation_invalidEmail)");
+                        .WithMessage(CoreI18n.validation_invalidEmail)");
                     hasDependentRules = true;
                 }
                 else if (lowerName.Contains("phone"))
                 {
                     dependentRules.Add($@"                    RuleFor(x => x.{c.Name})
                         .Must(ValidationHelper.IsValidPhoneNumber)
-                        .WithMessage(CoreResource.validation_invalidPhone)");
+                        .WithMessage(CoreI18n.validation_invalidPhone)");
                     hasDependentRules = true;
                 }
                 else if (lowerName.EndsWith("status") || lowerName.EndsWith("type"))
@@ -60,14 +60,14 @@ namespace UniManage.Tools.CodeGen
                     {
                         dependentRules.Add($@"                    RuleFor(x => x.{c.Name})
                         .Must(val => val == 0 || val == 1)
-                        .WithMessage(CoreResource.validation_invalidStatus)");
+                        .WithMessage(CoreI18n.validation_invalidStatus)");
                         hasDependentRules = true;
                     }
                     else if (c.CSharpType == "string")
                     {
                         dependentRules.Add($@"                    RuleFor(x => x.{c.Name})
                         .Must(val => CoreCommon.Value.{c.Name}.All.Contains(val))
-                        .WithMessage(CoreResource.validation_invalidStatus)");
+                        .WithMessage(CoreI18n.validation_invalidStatus)");
                         hasDependentRules = true;
                     }
                 }
@@ -76,14 +76,14 @@ namespace UniManage.Tools.CodeGen
                     // For codes/usernames, often alphanumeric
                     dependentRules.Add($@"                    RuleFor(x => x.{c.Name})
                         .Must(ValidationHelper.IsValidUserCode)
-                        .WithMessage(CoreResource.validation_alphanumericOnly)");
+                        .WithMessage(CoreI18n.validation_alphanumericOnly)");
                     hasDependentRules = true;
                 }
                 else if (lowerName.Contains("password"))
                 {
                     dependentRules.Add($@"                    RuleFor(x => x.{c.Name})
-                        .MinimumLength(PasswordHelper.MinPasswordLength).WithMessage(string.Format(CoreResource.validation_minLength, CoreResource.lbl_password, PasswordHelper.MinPasswordLength))
-                        .Must(PasswordHelper.IsValidPassword).WithMessage(CoreResource.validation_passwordComplexity)");
+                        .MinimumLength(PasswordHelper.MinPasswordLength).WithMessage(string.Format(CoreI18n.validation_minLength, CoreI18n.lbl_password, PasswordHelper.MinPasswordLength))
+                        .Must(PasswordHelper.IsValidPassword).WithMessage(CoreI18n.validation_passwordComplexity)");
                     hasDependentRules = true;
                 }
 
@@ -148,7 +148,7 @@ namespace UniManage.Modules.{module}.Application.Validators.{entity}
         {{
             RuleFor(x => x.Id)
                 .GreaterThan(0)
-                .WithMessage(string.Format(CoreResource.validation_required, ""Id""));
+                .WithMessage(string.Format(CoreI18n.validation_required, ""Id""));
 
 {smartRules}
         }}

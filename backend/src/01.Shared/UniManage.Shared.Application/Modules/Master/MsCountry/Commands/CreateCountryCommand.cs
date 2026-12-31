@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
@@ -42,28 +42,28 @@ namespace UniManage.Shared.Application.Modules.MsCountry.Commands
         {
             RuleFor(x => x.Code)
                 .Cascade(CascadeMode.Stop)
-                .NotEmpty().WithMessage(CoreResource.validation_required)
-                .MaximumLength(20).WithMessage(string.Format(CoreResource.validation_maxLength, 20))
-                .Matches("^[A-Z]+$").WithMessage(CoreResource.validation_uppercaseAlphanumericOnly)
+                .NotEmpty().WithMessage(CoreI18n.validation_required)
+                .MaximumLength(20).WithMessage(string.Format(CoreI18n.validation_maxLength, 20))
+                .Matches("^[A-Z]+$").WithMessage(CoreI18n.validation_uppercaseAlphanumericOnly)
                 .MustAsync(async (code, cancel) => !await IsCodeExistsAsync(code))
-                .WithMessage(CoreResource.validation_alreadyExists);
+                .WithMessage(CoreI18n.validation_alreadyExists);
 
             RuleFor(x => x.NameVi)
-                .NotEmpty().WithMessage(CoreResource.validation_required)
-                .MaximumLength(100).WithMessage(string.Format(CoreResource.validation_maxLength, 100));
+                .NotEmpty().WithMessage(CoreI18n.validation_required)
+                .MaximumLength(100).WithMessage(string.Format(CoreI18n.validation_maxLength, 100));
 
             RuleFor(x => x.NameEn)
-                .NotEmpty().WithMessage(CoreResource.validation_required)
-                .MaximumLength(100).WithMessage(string.Format(CoreResource.validation_maxLength, 100));
+                .NotEmpty().WithMessage(CoreI18n.validation_required)
+                .MaximumLength(100).WithMessage(string.Format(CoreI18n.validation_maxLength, 100));
 
             RuleFor(x => x.FullNameVi)
-                .MaximumLength(200).WithMessage(string.Format(CoreResource.validation_maxLength, 200));
+                .MaximumLength(200).WithMessage(string.Format(CoreI18n.validation_maxLength, 200));
 
             RuleFor(x => x.FullNameEn)
-                .MaximumLength(200).WithMessage(string.Format(CoreResource.validation_maxLength, 200));
+                .MaximumLength(200).WithMessage(string.Format(CoreI18n.validation_maxLength, 200));
 
             RuleFor(x => x.PhoneCode)
-                .MaximumLength(20).WithMessage(string.Format(CoreResource.validation_maxLength, 20));
+                .MaximumLength(20).WithMessage(string.Format(CoreI18n.validation_maxLength, 20));
         }
 
         private static async Task<bool> IsCodeExistsAsync(string code)
@@ -115,7 +115,7 @@ namespace UniManage.Shared.Application.Modules.MsCountry.Commands
             await dbContext.SaveChangesAsync(cancellationToken);
             await dbContext.CommitAsync();
 
-            var response = ResponseHelper.Success(new CreateCountryCommand.Response { Code = country.Code }, string.Format(CoreResource.common_createSuccess, CoreResource.entity_country));
+            var response = ResponseHelper.Success(new CreateCountryCommand.Response { Code = country.Code }, string.Format(CoreI18n.common_createSuccess, CoreI18n.entity_country));
             logData.ReturnCode = response.ReturnCode;
             return response;
         }

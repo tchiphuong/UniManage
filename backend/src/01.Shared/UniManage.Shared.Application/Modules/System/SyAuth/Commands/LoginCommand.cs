@@ -117,11 +117,11 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
         public LoginCommandValidator()
         {
             RuleFor(x => x.Username)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_username))
-                .MaximumLength(50).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_username, 50));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_username))
+                .MaximumLength(50).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_username, 50));
 
             RuleFor(x => x.Password)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_password));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_password));
         }
     }
 
@@ -163,7 +163,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
                 {
                     // Increment failed login count
                     await AuthHelper.HandleLoginFailureAsync(request.Username, log, cancellationToken);
-                    return ReturnError(CoreResource.auth_invalidLogin, identityError ?? "IdentityServer authentication failed", log);
+                    return ReturnError(CoreI18n.auth_invalidLogin, identityError ?? "IdentityServer authentication failed", log);
                 }
 
                 // 3. Login success - Reset failure count and update device info
@@ -183,7 +183,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
                     if (user == null || user.Status != CoreCommon.Value.Commonstatus.Active)
                     {
                         return ReturnError(
-                            user == null ? CoreResource.auth_userNotFound : CoreResource.auth_accountInactive,
+                            user == null ? CoreI18n.auth_userNotFound : CoreI18n.auth_accountInactive,
                             user == null ? "User not found after successful identity check" : "Account inactivated during process", 
                             log);
                     }
@@ -204,7 +204,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
                         }
                     };
 
-                    var response = ResponseHelper.Success(responseData, CoreResource.auth_loginSuccess);
+                    var response = ResponseHelper.Success(responseData, CoreI18n.auth_loginSuccess);
                     return FinalizeLogAndReturn(response, log);
                 }
             }
@@ -214,7 +214,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
                 log.Message = ex.Message;
                 log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
                 // Return explicit system error message instead of generic fallback
-                return ResponseHelper.Error<LoginCommand.Response>(CoreResource.common_exceptionOccurred);
+                return ResponseHelper.Error<LoginCommand.Response>(CoreI18n.common_exceptionOccurred);
             }
             finally
             {

@@ -62,26 +62,26 @@ public sealed class CreateEmployeeCommandValidator : AbstractValidator<CreateEmp
     {
         RuleFor(x => x.EmployeeCode)
             .NotEmpty()
-            .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_employeeCode))
+            .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_employeeCode))
             .MaximumLength(50)
-            .WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_employeeCode, 50))
+            .WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_employeeCode, 50))
             .DependentRules(() =>
             {
                 RuleFor(x => x.FullName)
                     .NotEmpty()
-                    .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_fullName))
+                    .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_fullName))
                     .MaximumLength(150)
-                    .WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_fullName, 150));
+                    .WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_fullName, 150));
 
                 RuleFor(x => x.Email)
                     .Must(ValidationHelper.IsValidEmail)
                     .When(x => !string.IsNullOrEmpty(x.Email))
-                    .WithMessage(CoreResource.validation_invalidEmail);
+                    .WithMessage(CoreI18n.validation_invalidEmail);
 
                 RuleFor(x => x.PhoneNumber)
                     .Must(ValidationHelper.IsValidPhoneNumber)
                     .When(x => !string.IsNullOrEmpty(x.PhoneNumber))
-                    .WithMessage(CoreResource.validation_invalidPhone);
+                    .WithMessage(CoreI18n.validation_invalidPhone);
             });
     }
 }
@@ -98,50 +98,50 @@ public sealed class UpdateEmployeeCommandValidator : AbstractValidator<UpdateEmp
     {
         RuleFor(x => x.Id)
             .Cascade(CascadeMode.Stop)
-            .GreaterThan(0).WithMessage(string.Format(CoreResource.validation_required, "Id"))
+            .GreaterThan(0).WithMessage(string.Format(CoreI18n.validation_required, "Id"))
             .MustAsync(EmployeeValidatorHelper.IsEmployeeExistsByIdAsync)
-            .WithMessage(string.Format(CoreResource.common_notFound, CoreResource.entity_employee));
+            .WithMessage(string.Format(CoreI18n.common_notFound, CoreI18n.entity_employee));
 
         RuleFor(x => x.FullName)
-            .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_fullName))
-            .MaximumLength(150).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_fullName, 150));
+            .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_fullName))
+            .MaximumLength(150).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_fullName, 150));
 
         RuleFor(x => x.Email)
             .Cascade(CascadeMode.Stop)
-            .MaximumLength(100).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_email, 100))
+            .MaximumLength(100).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_email, 100))
             .Must(email => string.IsNullOrEmpty(email) || ValidationHelper.IsValidEmail(email))
-            .WithMessage(CoreResource.validation_invalidEmail)
+            .WithMessage(CoreI18n.validation_invalidEmail)
             .MustAsync(async (command, email, cancellationToken) =>
                 string.IsNullOrEmpty(email) || !await EmployeeValidatorHelper.IsEmailTakenByAnotherAsync(email, command.Id, cancellationToken))
-            .WithMessage(CoreResource.validation_alreadyExists);
+            .WithMessage(CoreI18n.validation_alreadyExists);
 
         RuleFor(x => x.PhoneNumber)
-            .MaximumLength(20).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_phoneNumber, 20))
+            .MaximumLength(20).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_phoneNumber, 20))
             .Must(phone => string.IsNullOrEmpty(phone) || ValidationHelper.IsValidPhoneNumber(phone))
-            .WithMessage(CoreResource.validation_invalidPhone);
+            .WithMessage(CoreI18n.validation_invalidPhone);
 
         RuleFor(x => x.Gender)
-            .MaximumLength(20).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_gender, 20));
+            .MaximumLength(20).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_gender, 20));
 
         RuleFor(x => x.Address)
-            .MaximumLength(250).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_address, 250));
+            .MaximumLength(250).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_address, 250));
 
         RuleFor(x => x.DepartmentCode)
             .Cascade(CascadeMode.Stop)
-            .MaximumLength(50).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_departmentCode, 50))
+            .MaximumLength(50).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_departmentCode, 50))
             .MustAsync(async (code, cancellationToken) => string.IsNullOrEmpty(code) || await EmployeeValidatorHelper.DepartmentExistsAsync(code, cancellationToken))
             .When(x => !string.IsNullOrEmpty(x.DepartmentCode))
-            .WithMessage(string.Format(CoreResource.common_notFound, CoreResource.entity_department));
+            .WithMessage(string.Format(CoreI18n.common_notFound, CoreI18n.entity_department));
 
         RuleFor(x => x.PositionCode)
             .Cascade(CascadeMode.Stop)
-            .MaximumLength(50).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_positionCode, 50))
+            .MaximumLength(50).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_positionCode, 50))
             .MustAsync(async (code, cancellationToken) => string.IsNullOrEmpty(code) || await EmployeeValidatorHelper.PositionExistsAsync(code, cancellationToken))
             .When(x => !string.IsNullOrEmpty(x.PositionCode))
-            .WithMessage(string.Format(CoreResource.common_notFound, CoreResource.entity_position));
+            .WithMessage(string.Format(CoreI18n.common_notFound, CoreI18n.entity_position));
 
         RuleFor(x => x.RowVersion)
-            .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_rowVersion));
+            .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_rowVersion));
     }
 }
 
@@ -156,8 +156,8 @@ public sealed class DeleteEmployeeCommandValidator : AbstractValidator<DeleteEmp
     public DeleteEmployeeCommandValidator()
     {
         RuleFor(x => x.Id)
-            .GreaterThan(0).WithMessage(string.Format(CoreResource.validation_required, "Id"))
+            .GreaterThan(0).WithMessage(string.Format(CoreI18n.validation_required, "Id"))
             .MustAsync(EmployeeValidatorHelper.IsEmployeeExistsByIdAsync)
-            .WithMessage(string.Format(CoreResource.validation_notFound, CoreResource.entity_employee));
+            .WithMessage(string.Format(CoreI18n.validation_notFound, CoreI18n.entity_employee));
     }
 }

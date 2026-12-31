@@ -37,7 +37,7 @@ public class SySystemController : BaseController
     #region GET: /api/v1/system/i18n
 
     /// <summary>
-    /// Returns localized i18n messages from sy_resources with ETag support for client auto-sync.
+    /// Returns localized i18n messages from sy_i18n with ETag support for client auto-sync.
     /// Responds with 304 Not Modified when client If-None-Match matches the current version.
     /// </summary>
     [HttpGet("i18n")]
@@ -53,8 +53,8 @@ public class SySystemController : BaseController
             CultureInfo.CurrentUICulture = culture;
         }
 
-        var resourceManager = new ResourceManager();
-        var resources = resourceManager.GetResources()
+        var i18nManager = new I18nManager();
+        var resources = i18nManager.GetResources()
             .OrderBy(kv => kv.Key, StringComparer.Ordinal)
             .ToDictionary(kv => kv.Key, kv => kv.Value);
 
@@ -70,7 +70,7 @@ public class SySystemController : BaseController
             return Task.FromResult<ActionResult<ApiResponse<Dictionary<string, string?>>>>(StatusCode(StatusCodes.Status304NotModified));
         }
 
-        var response = ResponseHelper.Success(resources, CoreResource.common_success);
+        var response = ResponseHelper.Success(resources, CoreI18n.common_success);
         return Task.FromResult(ToActionResult(response));
     }
 

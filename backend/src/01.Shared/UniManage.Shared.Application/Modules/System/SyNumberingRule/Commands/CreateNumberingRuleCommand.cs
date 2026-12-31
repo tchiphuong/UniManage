@@ -108,13 +108,13 @@ public sealed class CreateNumberingRuleCommandHandler : IRequestHandler<CreateNu
                     Uuid = entity.Uuid
                 };
 
-                return ResponseHelper.Success(responseData, string.Format(CoreResource.common_createSuccess, CoreResource.lbl_config));
+                return ResponseHelper.Success(responseData, string.Format(CoreI18n.common_createSuccess, CoreI18n.lbl_config));
             }
             catch (Exception ex)
             {
                 await dbContext.RollbackAsync();
                 UniLogger.Error($"Error creating numbering rule {request.RuleCode}: {ex.Message}", ex);
-                return ResponseHelper.Error<CreateNumberingRuleCommand.Response>(CoreResource.common_error);
+                return ResponseHelper.Error<CreateNumberingRuleCommand.Response>(CoreI18n.common_error);
             }
         }
     }

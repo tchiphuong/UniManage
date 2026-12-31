@@ -256,7 +256,7 @@ namespace UniManage.WebApi.Controllers.System
             var username = this.Username;
             if (string.IsNullOrEmpty(username))
             {
-                return Unauthorized(ResponseHelper.Error<bool>(CoreResource.common_unauthorized));
+                return Unauthorized(ResponseHelper.Error<bool>(CoreI18n.common_unauthorized));
             }
 
             // [SECURITY] IDOR Fix: Username PHẢI lấy từ JWT claims, không từ client input

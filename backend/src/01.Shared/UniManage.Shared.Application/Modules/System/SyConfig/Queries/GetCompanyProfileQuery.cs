@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
 using UniManage.Shared.Infrastructure.Constant;
@@ -96,12 +96,12 @@ public sealed class GetCompanyProfileQueryHandler : IRequestHandler<GetCompanyPr
                     CompanyLogo = configs.FirstOrDefault(c => c.ConfigCode == CoreConstant.ConfigCode.CompanyLogo)?.ConfigValue
                 };
 
-                return ResponseHelper.Success(responseData, string.Format(CoreResource.common_getSuccess, CoreResource.lbl_config));
+                return ResponseHelper.Success(responseData, string.Format(CoreI18n.common_getSuccess, CoreI18n.lbl_config));
             }
             catch (Exception ex)
             {
                 UniLogger.Error($"Error retrieving company profile: {ex.Message}", ex);
-                return ResponseHelper.Error<GetCompanyProfileQuery.Response>(CoreResource.common_error);
+                return ResponseHelper.Error<GetCompanyProfileQuery.Response>(CoreI18n.common_error);
             }
         }
     }

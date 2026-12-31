@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using UniManage.Shared.Resource;
 
 namespace UniManage.Shared.Infrastructure.Utilities
@@ -19,10 +19,10 @@ namespace UniManage.Shared.Infrastructure.Utilities
         public static IRuleBuilderOptions<T, string> Password<T>(this IRuleBuilder<T, string> ruleBuilder, string fieldName)
         {
             return ruleBuilder
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, fieldName))
-                .MinimumLength(PasswordHelper.MinPasswordLength).WithMessage(string.Format(CoreResource.validation_minLength, fieldName, PasswordHelper.MinPasswordLength))
-                .MaximumLength(PasswordHelper.MaxPasswordLength).WithMessage(string.Format(CoreResource.validation_maxLength, fieldName, PasswordHelper.MaxPasswordLength))
-                .Must(PasswordHelper.IsValidPassword).WithMessage(CoreResource.validation_passwordComplexity);
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, fieldName))
+                .MinimumLength(PasswordHelper.MinPasswordLength).WithMessage(string.Format(CoreI18n.validation_minLength, fieldName, PasswordHelper.MinPasswordLength))
+                .MaximumLength(PasswordHelper.MaxPasswordLength).WithMessage(string.Format(CoreI18n.validation_maxLength, fieldName, PasswordHelper.MaxPasswordLength))
+                .Must(PasswordHelper.IsValidPassword).WithMessage(CoreI18n.validation_passwordComplexity);
         }
     }
 }

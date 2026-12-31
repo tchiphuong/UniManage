@@ -1,4 +1,4 @@
-﻿namespace UniManage.Shared.Application.Modules.HrEmployeeShift.Queries
+namespace UniManage.Shared.Application.Modules.HrEmployeeShift.Queries
 {
     public sealed class GetEmployeeShiftByIdQuery : BaseQuery, IRequest<ApiResponse<GetEmployeeShiftByIdQuery.Result>>
     {
@@ -78,7 +78,7 @@
                         return notFoundResponse;
                     }
 
-                    var response = ResponseHelper.Success(result, CoreResource.common_getSuccess);
+                    var response = ResponseHelper.Success(result, CoreI18n.common_getSuccess);
 
                     log.Result = result;
                     log.ReturnCode = response.ReturnCode;

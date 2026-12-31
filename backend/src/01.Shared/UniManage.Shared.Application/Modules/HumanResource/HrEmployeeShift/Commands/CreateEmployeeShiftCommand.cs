@@ -1,4 +1,4 @@
-﻿namespace UniManage.Shared.Application.Modules.HrEmployeeShift.Commands
+namespace UniManage.Shared.Application.Modules.HrEmployeeShift.Commands
 {
     public sealed class CreateEmployeeShiftCommand : BaseCommand, IRequest<ApiResponse<CreateEmployeeShiftCommand.Response>>
     {
@@ -88,7 +88,7 @@
                     
 
                     var responseData = new CreateEmployeeShiftCommand.Response { Id = id };
-                    var response = ResponseHelper.Success(responseData, string.Format(CoreResource.common_createSuccess, CoreResource.entity_employeeShift));
+                    var response = ResponseHelper.Success(responseData, string.Format(CoreI18n.common_createSuccess, CoreI18n.entity_employeeShift));
 return response;
         }
     }

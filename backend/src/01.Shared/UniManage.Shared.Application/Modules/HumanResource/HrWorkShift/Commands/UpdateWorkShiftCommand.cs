@@ -1,4 +1,4 @@
-﻿namespace UniManage.Shared.Application.Modules.HrWorkShift.Commands
+namespace UniManage.Shared.Application.Modules.HrWorkShift.Commands
 {
     #region Command
 
@@ -26,24 +26,24 @@
         public UpdateWorkShiftCommandValidator()
         {
             RuleFor(x => x.Id)
-                .GreaterThan(0).WithMessage(string.Format(CoreResource.validation_required, "Id"))
+                .GreaterThan(0).WithMessage(string.Format(CoreI18n.validation_required, "Id"))
                 .MustAsync(async (id, cancel) => await IsWorkShiftExistsByIdAsync(id))
-                .WithMessage(string.Format(CoreResource.validation_notFound, CoreResource.entity_workShift));
+                .WithMessage(string.Format(CoreI18n.validation_notFound, CoreI18n.entity_workShift));
 
             RuleFor(x => x.Name)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_name))
-                .MaximumLength(100).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_name, 100));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_name))
+                .MaximumLength(100).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_name, 100));
 
             RuleFor(x => x.StartTime)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_startTime));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_startTime));
 
             RuleFor(x => x.EndTime)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_endTime))
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_endTime))
                 .Must((cmd, endTime) => endTime > cmd.StartTime)
-                .WithMessage(CoreResource.validation_invalidWorkShiftTime);
+                .WithMessage(CoreI18n.validation_invalidWorkShiftTime);
 
             RuleFor(x => x.Description)
-                .MaximumLength(500).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.common_description, 500));
+                .MaximumLength(500).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.common_description, 500));
         }
 
         private static async Task<bool> IsWorkShiftExistsByIdAsync(int id)
@@ -83,7 +83,7 @@
 
                 if (workShift == null)
                 {
-                    var notFoundResponse = ResponseHelper.NotFound<UpdateWorkShiftCommand.Response>(CoreResource.common_notFound);
+                    var notFoundResponse = ResponseHelper.NotFound<UpdateWorkShiftCommand.Response>(CoreI18n.common_notFound);
                     log.Message = notFoundResponse.Message;
                     log.ReturnCode = notFoundResponse.ReturnCode;
                     return notFoundResponse;
@@ -99,7 +99,7 @@
                 await dbContext.CommitAsync();
 
                 var responseData = new UpdateWorkShiftCommand.Response { Success = true, Id = request.Id };
-                var response = ResponseHelper.Success(responseData, CoreResource.common_updateSuccess);
+                var response = ResponseHelper.Success(responseData, CoreI18n.common_updateSuccess);
 
                 log.Result = responseData;
                 log.Message = response.Message;

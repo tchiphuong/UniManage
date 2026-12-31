@@ -15,11 +15,11 @@ public sealed class GetSystemConfigListQueryValidator : AbstractValidator<GetSys
     {
         RuleFor(x => x.PageIndex)
             .GreaterThan(0)
-            .WithMessage(CoreResource.validation_invalidFormat);
+            .WithMessage(CoreI18n.validation_invalidFormat);
 
         RuleFor(x => x.PageSize)
             .InclusiveBetween(1, 100)
-            .WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_pageSize, 100));
+            .WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_pageSize, 100));
     }
 }
 
@@ -35,7 +35,7 @@ public sealed class GetSystemConfigByCodeQueryValidator : AbstractValidator<GetS
     {
         RuleFor(x => x.Code)
             .NotEmpty()
-            .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_code));
+            .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_code));
     }
 }
 

@@ -74,7 +74,7 @@
                 
                 string sql = @"
                     SELECT ResourceKey, ResourceValue 
-                    FROM sy_resources 
+                    FROM sy_i18n 
                     WHERE LanguageCode = @LanguageCode 
                     ORDER BY ResourceKey";
                 
@@ -97,7 +97,7 @@
     }
     catch (Exception ex)
     {
-        errorMessage = $"ERROR: Cannot connect to database or load resources.\\n{ex.Message}\\n\\nConnection: {connectionString}\\n\\nPlease check:\\n1. Database is running\\n2. Connection string in appsettings.Development.json is correct\\n3. Table sy_languages and sy_resources exist";
+        errorMessage = $"ERROR: Cannot connect to database or load resources.\\n{ex.Message}\\n\\nConnection: {connectionString}\\n\\nPlease check:\\n1. Database is running\\n2. Connection string in appsettings.Development.json is correct\\n3. Table sy_languages and sy_i18n exist";
     }
     
     // Lấy default language (language đầu tiên)
@@ -111,7 +111,7 @@ namespace UniManage.Shared.Resource
     /// Auto-generated from database by T4 template
     /// Last generated: <#= DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") #>
     /// </summary>
-    public static class CoreResource
+    public static class CoreI18n
     {
 <# 
     if (!string.IsNullOrEmpty(errorMessage))
@@ -120,7 +120,7 @@ namespace UniManage.Shared.Resource
 #>
         #error <#= errorMessage #>
         
-        // T4 Template Error: Cannot generate CoreResource from database
+        // T4 Template Error: Cannot generate CoreI18n from database
         // Please fix the database connection and regenerate this file
 <#
     }
@@ -144,7 +144,7 @@ namespace UniManage.Shared.Resource
     {
         // Không có resource nào trong database
 #>
-        #warning No resources found in database. Please seed data to table sy_resources.
+        #warning No resources found in database. Please seed data to table sy_i18n.
         
         // No resources available - please seed database with resource data
 <#

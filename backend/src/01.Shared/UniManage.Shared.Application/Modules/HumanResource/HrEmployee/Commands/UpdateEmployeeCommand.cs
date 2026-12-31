@@ -1,4 +1,4 @@
-﻿namespace UniManage.Shared.Application.Modules.HrEmployee.Commands;
+namespace UniManage.Shared.Application.Modules.HrEmployee.Commands;
 
 #region Command
 
@@ -97,12 +97,12 @@ public sealed class UpdateEmployeeCommandHandler : IRequestHandler<UpdateEmploye
 
                 if (employee == null)
                 {
-                    return ResponseHelper.NotFound<UpdateEmployeeCommand.Response>(string.Format(CoreResource.common_notFound, CoreResource.entity_employee));
+                    return ResponseHelper.NotFound<UpdateEmployeeCommand.Response>(string.Format(CoreI18n.common_notFound, CoreI18n.entity_employee));
                 }
 
                 if (request.RowVersion != null && employee.DataRowVersion != null && !employee.DataRowVersion.SequenceEqual(request.RowVersion))
                 {
-                    return ResponseHelper.Error<UpdateEmployeeCommand.Response>(CoreResource.common_concurrencyError);
+                    return ResponseHelper.Error<UpdateEmployeeCommand.Response>(CoreI18n.common_concurrencyError);
                 }
 
                 employee.FullName = request.FullName;
@@ -120,13 +120,13 @@ public sealed class UpdateEmployeeCommandHandler : IRequestHandler<UpdateEmploye
                 await dbContext.CommitAsync(cancellationToken);
 
                 var responseData = new UpdateEmployeeCommand.Response { Id = request.Id };
-                return ResponseHelper.Success(responseData, string.Format(CoreResource.common_updateSuccess, CoreResource.entity_employee));
+                return ResponseHelper.Success(responseData, string.Format(CoreI18n.common_updateSuccess, CoreI18n.entity_employee));
             }
             catch (Exception ex)
             {
                 await dbContext.RollbackAsync();
                 UniLogger.Error($"Error updating employee {request.Id}: {ex.Message}", ex);
-                return ResponseHelper.Error<UpdateEmployeeCommand.Response>(CoreResource.common_error);
+                return ResponseHelper.Error<UpdateEmployeeCommand.Response>(CoreI18n.common_error);
             }
         }
     }

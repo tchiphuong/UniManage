@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using UniManage.Shared.Application.Modules.System.SyAuth.Services;
 using UniManage.Shared.Resource;
@@ -28,7 +28,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
         public UpdateFcmTokenValidator()
         {
             RuleFor(x => x.DeviceId)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, "DeviceId"));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, "DeviceId"));
         }
     }
 
@@ -43,7 +43,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
             var log = new ApiLogModel(request.HeaderInfo ?? new HeaderInfo());
             await AuthHelper.UpdateDeviceTokenAsync(request.UserId, request.DeviceId, request.FcmToken, request.DeviceType, log, cancellationToken);
 
-            var response = ResponseHelper.Success(true, CoreResource.common_success);
+            var response = ResponseHelper.Success(true, CoreI18n.common_success);
             return response;
         }
     }

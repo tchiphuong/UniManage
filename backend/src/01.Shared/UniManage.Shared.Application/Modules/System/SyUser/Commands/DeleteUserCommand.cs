@@ -44,7 +44,7 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands;
 
                     if (users.Count == 0)
                     {
-                        return ResponseHelper.NotFound<DeleteUserCommand.Response>(string.Format(CoreResource.common_notFound, CoreResource.entity_user));
+                        return ResponseHelper.NotFound<DeleteUserCommand.Response>(string.Format(CoreI18n.common_notFound, CoreI18n.entity_user));
                     }
 
                     // Soft delete: Set Status to "Inactive"
@@ -66,7 +66,7 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands;
                         DeletedUuids = users.Select(u => u.Uuid).ToList(),
                         Count = users.Count 
                     };
-                    var response = ResponseHelper.Success(responseData, string.Format(CoreResource.common_deleteSuccess, CoreResource.entity_user));
+                    var response = ResponseHelper.Success(responseData, string.Format(CoreI18n.common_deleteSuccess, CoreI18n.entity_user));
 
                     return response;
                 }
@@ -74,7 +74,7 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands;
                 {
                     await dbContext.RollbackAsync();
                     UniLogger.Error($"Error deleting user: {ex.Message}", ex);
-                    return ResponseHelper.Error<DeleteUserCommand.Response>(CoreResource.common_error);
+                    return ResponseHelper.Error<DeleteUserCommand.Response>(CoreI18n.common_error);
                 }
             }
         }

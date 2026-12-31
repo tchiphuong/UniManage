@@ -11,7 +11,7 @@ Hệ thống UniManage bao gồm các thành phần chính tương tác với nh
 ```mermaid
 graph TD
     Client[Web Client - Next.js 15 / HeroUI v3] -->|HTTP / REST API| WebApi[UniManage.WebApi - .NET 9]
-    Client -->|OAuth2 / OIDC| Identity[UniManage.IdentityServer - Duende]
+    Client -->|OAuth2 / OIDC| Identity[UniManage.IdentityServer - Custom JWT/Dapper]
     WebApi -->|Mediator Pipeline| Application[Application Layer - CQRS]
     Application -->|EF Core 9 - Commands| DB[(SQL Server - UniManage DB)]
     Application -->|Dapper - Fast Read Queries| DB

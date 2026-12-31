@@ -9,7 +9,7 @@
 //   - NEVER use 'Dto' suffix.
 //   - Write operations: using (var dbContext = new DbContext(openTransaction: true)) OUTSIDE try-catch.
 //   - CommitAsync on success, RollbackAsync on failure.
-//   - Catch block: NEVER 'throw;'. Always return ResponseHelper.Error<TResponse>(CoreResource.common_error).
+//   - Catch block: NEVER 'throw;'. Always return ResponseHelper.Error<TResponse>(CoreI18n.common_error).
 //   - Concurrency: Pass byte[] DataRowVersion for optimistic concurrency control.
 //   - Audit fields: CreatedBy, CreatedAt, UpdatedBy, UpdatedAt.
 // =============================================================================
@@ -86,13 +86,13 @@ public sealed class Create{Entity}CommandHandler : IRequestHandler<Create{Entity
                 await CacheHelper.RemoveByPatternAsync(CacheKeyConstant.{Module}.ComboboxPattern);
 
                 var responseData = new Create{Entity}Command.Response { Id = entity.Id };
-                return ResponseHelper.Success(responseData, string.Format(CoreResource.common_createSuccess, CoreResource.entity_{entity}));
+                return ResponseHelper.Success(responseData, string.Format(CoreI18n.common_createSuccess, CoreI18n.entity_{entity}));
             }
             catch (Exception ex)
             {
                 await dbContext.RollbackAsync();
                 UniLogger.Error($"Error creating {entity}: {ex.Message}", ex);
-                return ResponseHelper.Error<Create{Entity}Command.Response>(CoreResource.common_error);
+                return ResponseHelper.Error<Create{Entity}Command.Response>(CoreI18n.common_error);
             }
         }
     }
@@ -139,13 +139,13 @@ public sealed class Update{Entity}CommandHandler : IRequestHandler<Update{Entity
 
                 if (entity == null)
                 {
-                    return ResponseHelper.NotFound<bool>(string.Format(CoreResource.common_notFound, CoreResource.entity_{entity}));
+                    return ResponseHelper.NotFound<bool>(string.Format(CoreI18n.common_notFound, CoreI18n.entity_{entity}));
                 }
 
                 // Optimistic concurrency check
                 if (!entity.DataRowVersion.SequenceEqual(request.DataRowVersion))
                 {
-                    return ResponseHelper.Error<bool>(CoreResource.validation_concurrencyConflict);
+                    return ResponseHelper.Error<bool>(CoreI18n.validation_concurrencyConflict);
                 }
 
                 entity.NameVi = request.NameVi.Trim();
@@ -159,13 +159,13 @@ public sealed class Update{Entity}CommandHandler : IRequestHandler<Update{Entity
 
                 await CacheHelper.RemoveByPatternAsync(CacheKeyConstant.{Module}.ComboboxPattern);
 
-                return ResponseHelper.Success(true, string.Format(CoreResource.common_updateSuccess, CoreResource.entity_{entity}));
+                return ResponseHelper.Success(true, string.Format(CoreI18n.common_updateSuccess, CoreI18n.entity_{entity}));
             }
             catch (Exception ex)
             {
                 await dbContext.RollbackAsync();
                 UniLogger.Error($"Error updating {entity}: {ex.Message}", ex);
-                return ResponseHelper.Error<bool>(CoreResource.common_error);
+                return ResponseHelper.Error<bool>(CoreI18n.common_error);
             }
         }
     }
@@ -208,7 +208,7 @@ public sealed class Delete{Entity}CommandHandler : IRequestHandler<Delete{Entity
 
                 if (entity == null)
                 {
-                    return ResponseHelper.NotFound<bool>(string.Format(CoreResource.common_notFound, CoreResource.entity_{entity}));
+                    return ResponseHelper.NotFound<bool>(string.Format(CoreI18n.common_notFound, CoreI18n.entity_{entity}));
                 }
 
                 dbContext.Set<{Entity}>().Remove(entity);
@@ -217,13 +217,13 @@ public sealed class Delete{Entity}CommandHandler : IRequestHandler<Delete{Entity
 
                 await CacheHelper.RemoveByPatternAsync(CacheKeyConstant.{Module}.ComboboxPattern);
 
-                return ResponseHelper.Success(true, string.Format(CoreResource.common_deleteSuccess, CoreResource.entity_{entity}));
+                return ResponseHelper.Success(true, string.Format(CoreI18n.common_deleteSuccess, CoreI18n.entity_{entity}));
             }
             catch (Exception ex)
             {
                 await dbContext.RollbackAsync();
                 UniLogger.Error($"Error deleting {entity}: {ex.Message}", ex);
-                return ResponseHelper.Error<bool>(CoreResource.common_error);
+                return ResponseHelper.Error<bool>(CoreI18n.common_error);
             }
         }
     }

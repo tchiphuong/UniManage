@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
@@ -40,7 +40,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Queries
         public GetCurrentUserQueryValidator()
         {
             RuleFor(x => x.HeaderInfo.Username)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_username));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_username));
         }
     }
 
@@ -85,13 +85,13 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Queries
 
                     if (user == null)
                     {
-                        var errorResponse = ResponseHelper.NotFound<GetCurrentUserQuery.Result>(string.Format(CoreResource.common_notFound, CoreResource.entity_user));
+                        var errorResponse = ResponseHelper.NotFound<GetCurrentUserQuery.Result>(string.Format(CoreI18n.common_notFound, CoreI18n.entity_user));
                         log.Message = "Current user not found in database";
                         log.ReturnCode = errorResponse.ReturnCode;
                         return errorResponse;
                     }
 
-                    var response = ResponseHelper.Success(user, string.Format(CoreResource.common_getSuccess, CoreResource.entity_user));
+                    var response = ResponseHelper.Success(user, string.Format(CoreI18n.common_getSuccess, CoreI18n.entity_user));
                     
                     log.Result = user;
                     log.ReturnCode = response.ReturnCode;
@@ -106,7 +106,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Queries
                 log.Message = ex.Message;
                 log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
                 
-                return ResponseHelper.Error<GetCurrentUserQuery.Result>(CoreResource.common_error);
+                return ResponseHelper.Error<GetCurrentUserQuery.Result>(CoreI18n.common_error);
             }
             finally
             {

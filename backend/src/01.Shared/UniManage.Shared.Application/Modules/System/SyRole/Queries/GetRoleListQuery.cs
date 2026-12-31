@@ -87,7 +87,7 @@ namespace UniManage.Shared.Application.Modules.SyRole.Queries;
                     }
                 };
 
-                return ResponseHelper.PagedSuccess(result, string.Format(CoreResource.common_listSuccess, CoreResource.entity_role));
+                return ResponseHelper.PagedSuccess(result, string.Format(CoreI18n.common_listSuccess, CoreI18n.entity_role));
             }
         }
     }

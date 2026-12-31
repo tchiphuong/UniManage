@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using UniManage.Shared.Application.Modules.System.SyAuth.Services;
 using UniManage.Shared.Resource;
@@ -41,10 +41,10 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
         public RegisterBiometricCommandValidator()
         {
             RuleFor(x => x.DeviceId)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_deviceId));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_deviceId));
 
             RuleFor(x => x.PublicKey)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_publicKey));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_publicKey));
         }
     }
 
@@ -79,7 +79,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
                 
                 if (!statusSuccess)
                 {
-                    var errorResponse = ResponseHelper.Error<bool>(statusError ?? CoreResource.common_error);
+                    var errorResponse = ResponseHelper.Error<bool>(statusError ?? CoreI18n.common_error);
                     log.Message = statusError;
                     log.ReturnCode = errorResponse.ReturnCode;
                     return errorResponse;
@@ -88,7 +88,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
                 // BU?C 2: Luu tr? ho?c c?p nh?t Kh�a Sinh tr?c h?c cho thi?t b? n�y
                 await AuthHelper.RegisterBiometricKeyAsync(user!.Id, request.DeviceId, request.PublicKey, request.DeviceName, log, cancellationToken);
                 
-                var response = ResponseHelper.Success(true, string.Format(CoreResource.common_updateSuccess, CoreResource.entity_biometric));
+                var response = ResponseHelper.Success(true, string.Format(CoreI18n.common_updateSuccess, CoreI18n.entity_biometric));
                 
                 log.Result = response.Data;
                 log.Message = response.Message;
@@ -103,7 +103,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
                 log.Message = ex.Message;
                 log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
                 
-                return ResponseHelper.Error<bool>(CoreResource.common_error);
+                return ResponseHelper.Error<bool>(CoreI18n.common_error);
             }
             finally
             {

@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
@@ -39,22 +39,22 @@ namespace UniManage.Shared.Application.Modules.HrPosition.Commands
         {
             RuleFor(x => x.PositionCode)
                 .Cascade(CascadeMode.Stop)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_code))
-                .MaximumLength(50).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_code, 50))
-                .Matches("^[A-Z0-9_]+$").WithMessage(CoreResource.validation_alphanumericOnly)
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_code))
+                .MaximumLength(50).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_code, 50))
+                .Matches("^[A-Z0-9_]+$").WithMessage(CoreI18n.validation_alphanumericOnly)
                 .MustAsync(async (code, cancel) => !await IsCodeExistsAsync(code))
-                .WithMessage(CoreResource.validation_alreadyExists);
+                .WithMessage(CoreI18n.validation_alreadyExists);
 
             RuleFor(x => x.NameVi)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_name))
-                .MaximumLength(200).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_name, 200));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_name))
+                .MaximumLength(200).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_name, 200));
 
             RuleFor(x => x.NameEn)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_name))
-                .MaximumLength(200).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_name, 200));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_name))
+                .MaximumLength(200).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_name, 200));
 
             RuleFor(x => x.Description)
-                .MaximumLength(500).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.common_description, 500));
+                .MaximumLength(500).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.common_description, 500));
         }
 
         private static async Task<bool> IsCodeExistsAsync(string code)
@@ -111,7 +111,7 @@ namespace UniManage.Shared.Application.Modules.HrPosition.Commands
                     PositionCode = position.Code
                 };
 
-                var response = ResponseHelper.Success(responseData, string.Format(CoreResource.common_createSuccess, CoreResource.entity_position));
+                var response = ResponseHelper.Success(responseData, string.Format(CoreI18n.common_createSuccess, CoreI18n.entity_position));
                 
                 log.Result = responseData;
                 log.Message = response.Message;
@@ -124,7 +124,7 @@ namespace UniManage.Shared.Application.Modules.HrPosition.Commands
                 log.IsException = true;
                 log.Message = ex.Message;
                 log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
-                return ResponseHelper.Error<CreatePositionCommand.Response>(CoreResource.common_error);
+                return ResponseHelper.Error<CreatePositionCommand.Response>(CoreI18n.common_error);
             }
             finally
             {

@@ -34,7 +34,7 @@ Backend của UniManage áp dụng kiến trúc **Clean Architecture** kết h�
 - **`02.Tools/`**: Các công cụ tiện ích (Code Generator, Mã hóa chuỗi kết nối).
 - **`03.Apps/`**: Các ứng dụng chạy thực tế (Entry points)
   - `UniManage.WebApi`: RESTful API Gateway chính cung cấp dịch vụ cho Client (Web/Mobile).
-  - `UniManage.IdentityServer`: Server xác thực & cấp phát token OAuth2/OpenID Connect (sử dụng Duende IdentityServer).
+  - `UniManage.IdentityServer`: Server xác thực & cấp phát token OAuth2/OpenID Connect (Custom IdentityServer tự build + Dapper stores).
   - `UniManage.Worker`: Background Service chạy các tác vụ định kỳ qua Hangfire.
 
 ### 2.2. Mô Hình Hybrid ORM (EF Core + Dapper)

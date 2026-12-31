@@ -1,4 +1,4 @@
-﻿using UniManage.Shared.Infrastructure.Database;
+using UniManage.Shared.Infrastructure.Database;
 using Dapper;
 using System.Collections;
 using System.Globalization;
@@ -13,7 +13,7 @@ namespace UniManage.Shared.Infrastructure.Services
     /// Qu?n l� t�i nguy�n da ng�n ng? (Localization) t? Database SQL Server.
     /// H? tr? n?p d? li?u v�o b? nh? d?m (Hashtable) v� t? d?ng d?ch n?u thi?u t�i nguy�n.
     /// </summary>
-    public class ResourceManager
+    public class I18nManager
     {
         private Hashtable? _Table;
 

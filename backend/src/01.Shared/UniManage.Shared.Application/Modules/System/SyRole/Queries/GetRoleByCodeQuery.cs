@@ -54,7 +54,7 @@ namespace UniManage.Shared.Application.Modules.SyRole.Queries;
                 if (roleEntity == null)
                 {
                     return ResponseHelper.NotFound<GetRoleByCodeQuery.Result>(
-                        string.Format(CoreResource.common_notFound, CoreResource.entity_role));
+                        string.Format(CoreI18n.common_notFound, CoreI18n.entity_role));
                 }
 
                 var role = new GetRoleByCodeQuery.Result
@@ -72,7 +72,7 @@ namespace UniManage.Shared.Application.Modules.SyRole.Queries;
                     DataRowVersion = roleEntity.DataRowVersion ?? Array.Empty<byte>()
                 };
 
-                return ResponseHelper.Success(role, string.Format(CoreResource.common_getSuccess, CoreResource.entity_role));
+                return ResponseHelper.Success(role, string.Format(CoreI18n.common_getSuccess, CoreI18n.entity_role));
             }
         }
     }

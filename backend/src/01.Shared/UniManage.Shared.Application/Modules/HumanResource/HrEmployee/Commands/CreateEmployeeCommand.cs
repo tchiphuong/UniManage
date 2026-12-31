@@ -1,4 +1,4 @@
-﻿namespace UniManage.Shared.Application.Modules.HrEmployee.Commands;
+namespace UniManage.Shared.Application.Modules.HrEmployee.Commands;
 
 #region Command
 
@@ -87,7 +87,7 @@ public sealed class CreateEmployeeCommandHandler : IRequestHandler<CreateEmploye
 
                 if (exists)
                 {
-                    var errorMsg = string.Format(CoreResource.validation_alreadyExists, CoreResource.lbl_employeeCode);
+                    var errorMsg = string.Format(CoreI18n.validation_alreadyExists, CoreI18n.lbl_employeeCode);
                     return ResponseHelper.Error<CreateEmployeeCommand.Response>(errorMsg);
                 }
 
@@ -116,13 +116,13 @@ public sealed class CreateEmployeeCommandHandler : IRequestHandler<CreateEmploye
                     EmployeeCode = entity.EmployeeCode
                 };
 
-                return ResponseHelper.Success(responseData, string.Format(CoreResource.common_createSuccess, CoreResource.entity_employee));
+                return ResponseHelper.Success(responseData, string.Format(CoreI18n.common_createSuccess, CoreI18n.entity_employee));
             }
             catch (Exception ex)
             {
                 await dbContext.RollbackAsync();
                 UniLogger.Error($"Error creating employee {request.EmployeeCode}: {ex.Message}", ex);
-                return ResponseHelper.Error<CreateEmployeeCommand.Response>(CoreResource.common_error);
+                return ResponseHelper.Error<CreateEmployeeCommand.Response>(CoreI18n.common_error);
             }
         }
     }

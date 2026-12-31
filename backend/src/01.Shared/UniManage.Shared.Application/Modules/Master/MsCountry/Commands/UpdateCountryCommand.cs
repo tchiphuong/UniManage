@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
@@ -41,25 +41,25 @@ namespace UniManage.Shared.Application.Modules.MsCountry.Commands
         public UpdateCountryCommandValidator()
         {
             RuleFor(x => x.Code)
-                .NotEmpty().WithMessage(CoreResource.validation_required)
-                .MaximumLength(20).WithMessage(string.Format(CoreResource.validation_maxLength, 20));
+                .NotEmpty().WithMessage(CoreI18n.validation_required)
+                .MaximumLength(20).WithMessage(string.Format(CoreI18n.validation_maxLength, 20));
 
             RuleFor(x => x.NameVi)
-                .NotEmpty().WithMessage(CoreResource.validation_required)
-                .MaximumLength(100).WithMessage(string.Format(CoreResource.validation_maxLength, 100));
+                .NotEmpty().WithMessage(CoreI18n.validation_required)
+                .MaximumLength(100).WithMessage(string.Format(CoreI18n.validation_maxLength, 100));
 
             RuleFor(x => x.NameEn)
-                .NotEmpty().WithMessage(CoreResource.validation_required)
-                .MaximumLength(100).WithMessage(string.Format(CoreResource.validation_maxLength, 100));
+                .NotEmpty().WithMessage(CoreI18n.validation_required)
+                .MaximumLength(100).WithMessage(string.Format(CoreI18n.validation_maxLength, 100));
 
             RuleFor(x => x.FullNameVi)
-                .MaximumLength(200).WithMessage(string.Format(CoreResource.validation_maxLength, 200));
+                .MaximumLength(200).WithMessage(string.Format(CoreI18n.validation_maxLength, 200));
 
             RuleFor(x => x.FullNameEn)
-                .MaximumLength(200).WithMessage(string.Format(CoreResource.validation_maxLength, 200));
+                .MaximumLength(200).WithMessage(string.Format(CoreI18n.validation_maxLength, 200));
 
             RuleFor(x => x.PhoneCode)
-                .MaximumLength(20).WithMessage(string.Format(CoreResource.validation_maxLength, 20));
+                .MaximumLength(20).WithMessage(string.Format(CoreI18n.validation_maxLength, 20));
         }
     }
 
@@ -90,7 +90,7 @@ namespace UniManage.Shared.Application.Modules.MsCountry.Commands
 
             if (country == null)
             {
-                return ResponseHelper.NotFound<UpdateCountryCommand.Response>(string.Format(CoreResource.common_notFound, CoreResource.entity_country));
+                return ResponseHelper.NotFound<UpdateCountryCommand.Response>(string.Format(CoreI18n.common_notFound, CoreI18n.entity_country));
             }
 
             country.NameVi = request.NameVi;
@@ -107,7 +107,7 @@ namespace UniManage.Shared.Application.Modules.MsCountry.Commands
             await dbContext.CommitAsync();
 
             var responseData = new UpdateCountryCommand.Response { Success = true, Code = request.Code };
-            var response = ResponseHelper.Success(responseData, string.Format(CoreResource.common_updateSuccess, CoreResource.entity_country));
+            var response = ResponseHelper.Success(responseData, string.Format(CoreI18n.common_updateSuccess, CoreI18n.entity_country));
             logData.ReturnCode = response.ReturnCode;
             return response;
         }

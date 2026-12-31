@@ -111,7 +111,7 @@ public sealed class GetNumberingRuleByCodeQueryHandler : IRequestHandler<GetNumb
             if (entity == null)
             {
                 return ResponseHelper.NotFound<GetNumberingRuleByCodeQuery.Response>(
-                    string.Format(CoreResource.common_notFound, "quy tắc đánh số"));
+                    string.Format(CoreI18n.common_notFound, "quy tắc đánh số"));
             }
 
             var result = new GetNumberingRuleByCodeQuery.Response
@@ -138,7 +138,7 @@ public sealed class GetNumberingRuleByCodeQueryHandler : IRequestHandler<GetNumb
                 DataRowVersion = entity.DataRowVersion ?? Array.Empty<byte>()
             };
 
-            return ResponseHelper.Success(result, string.Format(CoreResource.common_getSuccess, CoreResource.lbl_config));
+            return ResponseHelper.Success(result, string.Format(CoreI18n.common_getSuccess, CoreI18n.lbl_config));
         }
     }
 }

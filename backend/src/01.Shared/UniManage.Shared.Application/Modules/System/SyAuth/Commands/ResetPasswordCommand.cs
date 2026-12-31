@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
@@ -42,20 +42,20 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
         {
             RuleFor(x => x.Token)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_resetToken));
+                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_resetToken));
 
             // S? d?ng ch�nh s�ch m?t kh?u th?ng nh?t c?a h? th?ng
             RuleFor(x => x.NewPassword)
-                .Password(CoreResource.lbl_newPassword);
+                .Password(CoreI18n.lbl_newPassword);
 
             RuleFor(x => x.ConfirmPassword)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_confirmPassword))
+                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_confirmPassword))
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.ConfirmPassword)
                         .Equal(x => x.NewPassword)
-                        .WithMessage(CoreResource.validation_confirmPasswordMismatch);
+                        .WithMessage(CoreI18n.validation_confirmPasswordMismatch);
                 });
         }
     }
@@ -104,7 +104,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
                     if (validToken == null)
                     {
                         await dbContext.RollbackAsync();
-                        var errorResponse = ResponseHelper.Error<bool>(CoreResource.auth_invalidResetToken);
+                        var errorResponse = ResponseHelper.Error<bool>(CoreI18n.auth_invalidResetToken);
                         
                         log.Message = "Invalid or expired reset token provided";
                         log.ReturnCode = errorResponse.ReturnCode;
@@ -118,7 +118,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
                     if (user == null)
                     {
                         await dbContext.RollbackAsync();
-                        var errorResponse = ResponseHelper.NotFound<bool>(string.Format(CoreResource.common_notFound, CoreResource.entity_user));
+                        var errorResponse = ResponseHelper.NotFound<bool>(string.Format(CoreI18n.common_notFound, CoreI18n.entity_user));
                         
                         log.Message = $"User '{validToken.Username}' not found for the provided token";
                         log.ReturnCode = errorResponse.ReturnCode;
@@ -136,7 +136,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
                     await dbContext.SaveChangesAsync(cancellationToken);
                     await dbContext.CommitAsync();
 
-                    var response = ResponseHelper.Success(true, CoreResource.auth_passwordReset);
+                    var response = ResponseHelper.Success(true, CoreI18n.auth_passwordReset);
                     
                     log.Message = $"Password successfully reset for user '{validToken.Username}'";
                     log.ReturnCode = response.ReturnCode;
@@ -151,7 +151,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
                 log.Message = ex.Message;
                 log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
                 
-                return ResponseHelper.Error<bool>(CoreResource.common_error);
+                return ResponseHelper.Error<bool>(CoreI18n.common_error);
             }
             finally
             {

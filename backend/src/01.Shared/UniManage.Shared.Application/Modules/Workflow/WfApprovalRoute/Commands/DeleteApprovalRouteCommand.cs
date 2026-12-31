@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using UniManage.Shared.Application.Interfaces;
 using UniManage.Shared.Resource;
@@ -66,7 +66,7 @@ namespace UniManage.Shared.Application.Modules.WfApprovalRoute.Commands
                     
 
                     var responseData = new DeleteApprovalRouteCommand.Response { DeletedCount = deletedCount };
-                    var response = ResponseHelper.Success(responseData, CoreResource.common_deleteSuccess);
+                    var response = ResponseHelper.Success(responseData, CoreI18n.common_deleteSuccess);
 return response;
         }
     }

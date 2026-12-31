@@ -99,7 +99,7 @@ public class HrEmployeesController : BaseController
     {
         if (command.Id != 0 && id != command.Id)
         {
-            return BadRequest(ResponseHelper.Error<UpdateEmployeeCommand.Response>(CoreResource.validation_invalidFormat));
+            return BadRequest(ResponseHelper.Error<UpdateEmployeeCommand.Response>(CoreI18n.validation_invalidFormat));
         }
 
         command.HeaderInfo = HeaderInfo;

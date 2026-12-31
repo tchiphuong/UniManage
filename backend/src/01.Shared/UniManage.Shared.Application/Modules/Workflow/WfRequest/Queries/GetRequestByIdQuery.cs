@@ -1,4 +1,4 @@
-﻿namespace UniManage.Shared.Application.Modules.WfRequest.Queries
+namespace UniManage.Shared.Application.Modules.WfRequest.Queries
 {
     public sealed class GetRequestByIdQuery : BaseQuery, IRequest<ApiResponse<GetRequestByIdQuery.Result>>
     {
@@ -112,7 +112,7 @@
                     var history = await dbContext.QueryAsync<GetRequestByIdQuery.ApprovalHistory>(historySql, new { RequestId = request.Id }, cancellationToken);
                     result.ApprovalHistory = history.ToList();
 
-                    var response = ResponseHelper.Success(result, CoreResource.common_getSuccess);
+                    var response = ResponseHelper.Success(result, CoreI18n.common_getSuccess);
 
                     log.Result = result;
                     log.ReturnCode = response.ReturnCode;

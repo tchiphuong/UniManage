@@ -1,4 +1,4 @@
-﻿namespace UniManage.Shared.Application.Modules.HrEmployee.Commands;
+namespace UniManage.Shared.Application.Modules.HrEmployee.Commands;
 
 #region Command
 
@@ -47,7 +47,7 @@ public sealed class DeleteEmployeeCommandHandler : IRequestHandler<DeleteEmploye
 
                 if (employee == null)
                 {
-                    return ResponseHelper.NotFound<DeleteEmployeeCommand.Response>(string.Format(CoreResource.common_notFound, CoreResource.entity_employee));
+                    return ResponseHelper.NotFound<DeleteEmployeeCommand.Response>(string.Format(CoreI18n.common_notFound, CoreI18n.entity_employee));
                 }
 
                 dbContext.Set<HrEmployees>().Remove(employee);
@@ -55,13 +55,13 @@ public sealed class DeleteEmployeeCommandHandler : IRequestHandler<DeleteEmploye
                 await dbContext.CommitAsync(cancellationToken);
 
                 var responseData = new DeleteEmployeeCommand.Response { Id = request.Id };
-                return ResponseHelper.Success(responseData, string.Format(CoreResource.common_deleteSuccess, CoreResource.entity_employee));
+                return ResponseHelper.Success(responseData, string.Format(CoreI18n.common_deleteSuccess, CoreI18n.entity_employee));
             }
             catch (Exception ex)
             {
                 await dbContext.RollbackAsync();
                 UniLogger.Error($"Error deleting employee {request.Id}: {ex.Message}", ex);
-                return ResponseHelper.Error<DeleteEmployeeCommand.Response>(CoreResource.common_error);
+                return ResponseHelper.Error<DeleteEmployeeCommand.Response>(CoreI18n.common_error);
             }
         }
     }

@@ -50,7 +50,7 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands;
 
                     if (user == null)
                     {
-                        return ResponseHelper.NotFound<AssignUserRoleCommand.Response>(string.Format(CoreResource.common_notFound, CoreResource.entity_user));
+                        return ResponseHelper.NotFound<AssignUserRoleCommand.Response>(string.Format(CoreI18n.common_notFound, CoreI18n.entity_user));
                     }
 
                     // Kiểm tra nếu vai trò đã được gán trước đó để tránh trùng lặp
@@ -59,7 +59,7 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands;
 
                     if (isAlreadyAssigned)
                     {
-                        return ResponseHelper.Error<AssignUserRoleCommand.Response>(CoreResource.validation_alreadyExists);
+                        return ResponseHelper.Error<AssignUserRoleCommand.Response>(CoreI18n.validation_alreadyExists);
                     }
 
                     // 1. Thêm bản ghi vào bảng mapping SyUserRoles
@@ -83,7 +83,7 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands;
                     await dbContext.CommitAsync();
 
                     var responseData = new AssignUserRoleCommand.Response { UserUuid = request.UserUuid, RoleCode = request.RoleCode };
-                    var response = ResponseHelper.Success(responseData, string.Format(CoreResource.common_createSuccess, CoreResource.entity_role));
+                    var response = ResponseHelper.Success(responseData, string.Format(CoreI18n.common_createSuccess, CoreI18n.entity_role));
 
                     return response;
                 }
@@ -91,7 +91,7 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands;
                 {
                     await dbContext.RollbackAsync();
                     UniLogger.Error($"Error assigning role: {ex.Message}", ex);
-                    return ResponseHelper.Error<AssignUserRoleCommand.Response>(CoreResource.common_error);
+                    return ResponseHelper.Error<AssignUserRoleCommand.Response>(CoreI18n.common_error);
                 }
             }
         }

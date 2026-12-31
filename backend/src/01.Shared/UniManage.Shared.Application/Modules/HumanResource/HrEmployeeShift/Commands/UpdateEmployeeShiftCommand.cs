@@ -1,4 +1,4 @@
-﻿namespace UniManage.Shared.Application.Modules.HrEmployeeShift.Commands
+namespace UniManage.Shared.Application.Modules.HrEmployeeShift.Commands
 {
     public sealed class UpdateEmployeeShiftCommand : BaseCommand, IRequest<ApiResponse<UpdateEmployeeShiftCommand.Response>>
     {
@@ -109,7 +109,7 @@ return errorResponse;
                     
 
                     var responseData = new UpdateEmployeeShiftCommand.Response { Success = true };
-                    var response = ResponseHelper.Success(responseData, CoreResource.common_updateSuccess);
+                    var response = ResponseHelper.Success(responseData, CoreI18n.common_updateSuccess);
 return response;
         }
     }

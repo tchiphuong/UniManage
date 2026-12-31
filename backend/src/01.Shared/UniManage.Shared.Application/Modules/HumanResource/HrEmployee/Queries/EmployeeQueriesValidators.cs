@@ -12,7 +12,7 @@ public sealed class GetEmployeeByIdQueryValidator : AbstractValidator<GetEmploye
     {
         RuleFor(x => x.Id)
             .GreaterThan(0)
-            .WithMessage(string.Format(CoreResource.validation_required, "Id"));
+            .WithMessage(string.Format(CoreI18n.validation_required, "Id"));
     }
 }
 
@@ -28,10 +28,10 @@ public sealed class GetEmployeeListQueryValidator : AbstractValidator<GetEmploye
     {
         RuleFor(x => x.PageIndex)
             .GreaterThan(0)
-            .WithMessage(string.Format(CoreResource.validation_invalidFormat, CoreResource.lbl_pageIndex));
+            .WithMessage(string.Format(CoreI18n.validation_invalidFormat, CoreI18n.lbl_pageIndex));
 
         RuleFor(x => x.PageSize)
             .InclusiveBetween(1, 100)
-            .WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_pageSize, 100));
+            .WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_pageSize, 100));
     }
 }

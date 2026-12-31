@@ -30,7 +30,7 @@ Tài liệu này hướng dẫn toàn bộ quy trình xây dựng 1 màn hình/m
 - Sao chép từ 4 template chuẩn trong `.agents/skills/unimanage-backend/examples/`:
   1. `standard-command.cs` — `Create`, `Update`, `Delete`: `ILoggableCommand`, file-scoped namespace, `sealed class Response`, `using (var dbContext = new DbContext(openTransaction: true))` bên ngoài `try-catch`, ghi `UniLogger.Error(...)` khi lỗi, **cấm `throw;`**, **cấm log thủ công**.
   2. `standard-query.cs` — `GetList` (kế thừa `BaseListQuery`, trả `PagedResponse<T>`, dùng `WhereIf`/`WhereKeyword` từ `QueryableExtensions`), `GetByCode`/`GetById`, `GetCombobox` (EF Core + `GetLocalizedName`), nested **`sealed record Response`**.
-  3. `standard-validators.cs` — tách đúng **2 file** `{Entity}CommandsValidators.cs` và `{Entity}QueriesValidators.cs`, check tồn tại bằng EF Core `AnyAsync()`, lấy message từ `CoreResource.*`.
+  3. `standard-validators.cs` — tách đúng **2 file** `{Entity}CommandsValidators.cs` và `{Entity}QueriesValidators.cs`, check tồn tại bằng EF Core `AnyAsync()`, lấy message từ `CoreI18n.*`.
   4. `standard-controller.cs` — route số nhiều bỏ prefix (`/api/v1/{entities}`), action ngắn không lặp tên entity (`GetCombobox`, `GetList`, `GetByCode`/`GetById`, `Create`, `Update`, `Delete`), gắn `[PermissionAuthorize]` và `[ProducesResponseType]`, gán `HeaderInfo = HeaderInfo`, tham số `cancellationToken`.
 - Không viết lại logic cross-cutting — để **Middleware & Pipeline** xử lý:
   - `ForwardedHeaders` → `CorrelationIdMiddleware` → `ResponseCompression` → `RateLimiter` → `ExceptionHandlingMiddleware` → `SecurityHeadersMiddleware` → `CultureMiddleware` → `Routing` → `ApiLoggingMiddleware` → `StrictCors` → `Authentication` → `Authorization` → `MapControllers`.

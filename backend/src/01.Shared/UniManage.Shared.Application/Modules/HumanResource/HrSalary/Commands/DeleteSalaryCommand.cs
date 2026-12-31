@@ -1,4 +1,4 @@
-﻿namespace UniManage.Shared.Application.Modules.HrSalary.Commands
+namespace UniManage.Shared.Application.Modules.HrSalary.Commands
 {
     #region Command
 
@@ -22,7 +22,7 @@
         public DeleteSalaryCommandValidator()
         {
             RuleFor(x => x.Ids)
-                .NotEmpty().WithMessage(CoreResource.validation_required)
+                .NotEmpty().WithMessage(CoreI18n.validation_required)
                 .Must(ids => ids.All(id => id > 0))
                 .WithMessage("All IDs must be greater than 0");
         }
@@ -52,7 +52,7 @@
                     
 
                     var responseData = new DeleteSalaryCommand.Response { Success = true, DeletedCount = deletedCount };
-                    var response = ResponseHelper.Success(responseData, string.Format(CoreResource.common_deleteSuccess, deletedCount));
+                    var response = ResponseHelper.Success(responseData, string.Format(CoreI18n.common_deleteSuccess, deletedCount));
 return response;
         }
     }

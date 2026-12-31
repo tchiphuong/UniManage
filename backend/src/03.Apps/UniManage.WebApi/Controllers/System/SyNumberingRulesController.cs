@@ -99,7 +99,7 @@ public class SyNumberingRulesController : BaseController
     {
         if (!string.Equals(code, command.RuleCode, StringComparison.OrdinalIgnoreCase))
         {
-            return BadRequest(ResponseHelper.Error<UpdateNumberingRuleCommand.Response>(CoreResource.validation_invalidFormat));
+            return BadRequest(ResponseHelper.Error<UpdateNumberingRuleCommand.Response>(CoreI18n.validation_invalidFormat));
         }
 
         command.HeaderInfo = HeaderInfo;

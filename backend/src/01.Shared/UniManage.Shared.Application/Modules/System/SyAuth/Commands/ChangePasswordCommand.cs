@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using UniManage.Shared.Application.Interfaces;
 using UniManage.Shared.Resource;
@@ -36,30 +36,30 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
         {
             RuleFor(x => x.HeaderInfo.Username)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_userIdentity));
+                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_userIdentity));
 
             RuleFor(x => x.OldPassword)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_oldPassword));
+                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_oldPassword));
 
             // [SECURITY] H4 � Enforce consistent password policy via extension method
             RuleFor(x => x.NewPassword)
-                .Password(CoreResource.lbl_newPassword)
+                .Password(CoreI18n.lbl_newPassword)
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.NewPassword)
                         .NotEqual(x => x.OldPassword)
-                        .WithMessage(CoreResource.validation_newPasswordDifferent);
+                        .WithMessage(CoreI18n.validation_newPasswordDifferent);
                 });
 
             RuleFor(x => x.ConfirmPassword)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_confirmPassword))
+                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_confirmPassword))
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.ConfirmPassword)
                         .Equal(x => x.NewPassword)
-                        .WithMessage(CoreResource.validation_confirmPasswordMismatch);
+                        .WithMessage(CoreI18n.validation_confirmPasswordMismatch);
                 });
         }
     }
@@ -90,14 +90,14 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
 
                     if (user == null)
                     {
-                        var errorResponse = ResponseHelper.Error<bool>(CoreResource.auth_userNotFound);
+                        var errorResponse = ResponseHelper.Error<bool>(CoreI18n.auth_userNotFound);
                         return errorResponse;
                     }
 
                     // Verify old password
                     if (!PasswordHelper.VerifyPassword(request.OldPassword, user.Password))
                     {
-                        var errorResponse = ResponseHelper.Error<bool>(CoreResource.auth_oldPasswordIncorrect);
+                        var errorResponse = ResponseHelper.Error<bool>(CoreI18n.auth_oldPasswordIncorrect);
                         return errorResponse;
                     }
 
@@ -124,7 +124,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
 
                     
 
-                    var response = ResponseHelper.Success(true, CoreResource.auth_passwordChanged);
+                    var response = ResponseHelper.Success(true, CoreI18n.auth_passwordChanged);
                     return response;
         }
 

@@ -44,7 +44,7 @@ namespace UniManage.Shared.Application.Modules.SyRole.Commands;
                     if (rolesToDelete.Count == 0)
                     {
                         return ResponseHelper.NotFound<DeleteRoleCommand.Response>(
-                            string.Format(CoreResource.common_notFound, CoreResource.entity_role));
+                            string.Format(CoreI18n.common_notFound, CoreI18n.entity_role));
                     }
 
                     // Remove assigned permissions first
@@ -62,13 +62,13 @@ namespace UniManage.Shared.Application.Modules.SyRole.Commands;
                     await dbContext.CommitAsync();
 
                     var responseData = new DeleteRoleCommand.Response { DeletedCount = rolesToDelete.Count };
-                    return ResponseHelper.Success(responseData, string.Format(CoreResource.common_deleteSuccess, CoreResource.entity_role));
+                    return ResponseHelper.Success(responseData, string.Format(CoreI18n.common_deleteSuccess, CoreI18n.entity_role));
                 }
                 catch (Exception ex)
                 {
                     await dbContext.RollbackAsync();
                     UniLogger.Error($"Error deleting roles: {ex.Message}", ex);
-                    return ResponseHelper.Error<DeleteRoleCommand.Response>(CoreResource.common_error);
+                    return ResponseHelper.Error<DeleteRoleCommand.Response>(CoreI18n.common_error);
                 }
             }
         }

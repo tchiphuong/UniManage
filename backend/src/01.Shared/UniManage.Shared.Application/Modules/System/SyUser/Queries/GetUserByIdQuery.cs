@@ -66,11 +66,11 @@ namespace UniManage.Shared.Application.Modules.SyUser.Queries;
 
                 if (user == null)
                 {
-                    var notFoundResponse = ResponseHelper.NotFound<GetUserByIdQuery.Response>(string.Format(CoreResource.common_notFound, CoreResource.entity_user));
+                    var notFoundResponse = ResponseHelper.NotFound<GetUserByIdQuery.Response>(string.Format(CoreI18n.common_notFound, CoreI18n.entity_user));
                     return notFoundResponse;
                 }
 
-                var response = ResponseHelper.Success(user, string.Format(CoreResource.common_getSuccess, CoreResource.entity_user));
+                var response = ResponseHelper.Success(user, string.Format(CoreI18n.common_getSuccess, CoreI18n.entity_user));
                 return response;
             }
         }

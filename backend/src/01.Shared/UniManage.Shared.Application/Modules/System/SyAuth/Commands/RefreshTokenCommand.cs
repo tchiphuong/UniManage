@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using UniManage.Shared.Application.Interfaces;
 using UniManage.Shared.Resource;
@@ -38,7 +38,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
         public RefreshTokenCommandValidator()
         {
             RuleFor(x => x.RefreshToken)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, nameof(RefreshTokenCommand.RefreshToken)));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, nameof(RefreshTokenCommand.RefreshToken)));
         }
     }
 
@@ -70,7 +70,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
 
                 if (!success || tokenData == null)
                 {
-                    var errorResponse = ResponseHelper.Error<RefreshTokenCommand.Response>(CoreResource.common_unauthorized);
+                    var errorResponse = ResponseHelper.Error<RefreshTokenCommand.Response>(CoreI18n.common_unauthorized);
                     return errorResponse;
                 }
 
@@ -82,7 +82,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
                     TokenType = tokenData.token_type
                 };
 
-                var response = ResponseHelper.Success(responseData, CoreResource.auth_tokenRefreshed);
+                var response = ResponseHelper.Success(responseData, CoreI18n.auth_tokenRefreshed);
                 return response;
             }
             finally

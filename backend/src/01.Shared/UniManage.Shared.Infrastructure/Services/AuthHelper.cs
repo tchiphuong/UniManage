@@ -38,7 +38,7 @@ namespace UniManage.Shared.Infrastructure.Services
 
             if (userEntity == null)
             {
-                return (false, CoreResource.auth_userNotFound, null);
+                return (false, CoreI18n.auth_userNotFound, null);
             }
 
             var user = new SyUserSecurityModel
@@ -54,13 +54,13 @@ namespace UniManage.Shared.Infrastructure.Services
             if (user.Status != CoreCommon.Value.Commonstatus.Active)
             {
                 Console.WriteLine("DEBUG: Returning auth_accountInactive");
-                return (false, CoreResource.auth_accountInactive, user);
+                return (false, CoreI18n.auth_accountInactive, user);
             }
 
             if (user.LockedUntil.HasValue && user.LockedUntil.Value > DateTimeHelper.Now)
             {
                 Console.WriteLine("DEBUG: Returning auth_accountLocked");
-                return (false, CoreResource.auth_accountLocked, user);
+                return (false, CoreI18n.auth_accountLocked, user);
             }
 
             return (true, null, user);

@@ -48,13 +48,13 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands;
 
                     if (user == null)
                     {
-                        return ResponseHelper.NotFound<UpdateUserCommand.Response>(string.Format(CoreResource.common_notFound, CoreResource.entity_user));
+                        return ResponseHelper.NotFound<UpdateUserCommand.Response>(string.Format(CoreI18n.common_notFound, CoreI18n.entity_user));
                     }
 
                     // Check RowVersion for optimistic concurrency
                     if (request.RowVersion != null && !user.RowVersion.SequenceEqual(request.RowVersion))
                     {
-                        return ResponseHelper.Error<UpdateUserCommand.Response>(CoreResource.common_concurrencyError);
+                        return ResponseHelper.Error<UpdateUserCommand.Response>(CoreI18n.common_concurrencyError);
                     }
 
                     user.EmployeeCode = request.EmployeeCode;
@@ -70,13 +70,13 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands;
                     await CacheHelper.RemoveByPatternAsync(CacheKeyConstant.System.ComboboxUsersPattern);
 
                     var responseData = new UpdateUserCommand.Response { Uuid = user.Uuid };
-                    return ResponseHelper.Success(responseData, string.Format(CoreResource.common_updateSuccess, CoreResource.entity_user));
+                    return ResponseHelper.Success(responseData, string.Format(CoreI18n.common_updateSuccess, CoreI18n.entity_user));
                 }
                 catch (Exception ex)
                 {
                     await dbContext.RollbackAsync();
                     UniLogger.Error($"Error updating user: {ex.Message}", ex);
-                    return ResponseHelper.Error<UpdateUserCommand.Response>(CoreResource.common_error);
+                    return ResponseHelper.Error<UpdateUserCommand.Response>(CoreI18n.common_error);
                 }
             }
         }

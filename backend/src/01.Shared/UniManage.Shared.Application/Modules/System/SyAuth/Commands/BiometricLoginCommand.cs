@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using UniManage.Shared.Application.Interfaces;
 using UniManage.Shared.Application.Modules.System.SyAuth.Services;
@@ -68,7 +68,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
                 if (!isSignatureValid)
                 {
                     await AuthHelper.HandleLoginFailureAsync(request.Username, log, cancellationToken);
-                    return ReturnError(CoreResource.auth_invalidLogin);
+                    return ReturnError(CoreI18n.auth_invalidLogin);
                 }
 
                 // 3. �ang nh?p th�nh c�ng - Ph�t h�nh token
@@ -78,7 +78,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
 
                 if (!authSuccess || tokenData == null)
                 {
-                    return ReturnError(CoreResource.auth_invalidLogin);
+                    return ReturnError(CoreI18n.auth_invalidLogin);
                 }
 
                 await AuthHelper.HandleLoginSuccessAsync(request.Username, log, cancellationToken);
@@ -95,7 +95,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
                     User = new LoginCommand.UserInfo { Id = userSecurity.Id, UserCode = request.Username, DisplayName = request.Username }
                 };
 
-                var response = ResponseHelper.Success(responseData, CoreResource.auth_loginSuccess);
+                var response = ResponseHelper.Success(responseData, CoreI18n.auth_loginSuccess);
                 return response;
 
             ApiResponse<LoginCommand.Response> ReturnError(string userMsg)

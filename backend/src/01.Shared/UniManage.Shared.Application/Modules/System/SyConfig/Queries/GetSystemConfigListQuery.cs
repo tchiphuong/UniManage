@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
 using UniManage.Shared.Domain.Models;
@@ -146,12 +146,12 @@ public sealed class GetSystemConfigListQueryHandler : IRequestHandler<GetSystemC
                     }
                 };
 
-                return ResponseHelper.PagedSuccess(result, string.Format(CoreResource.common_listSuccess, CoreResource.lbl_config));
+                return ResponseHelper.PagedSuccess(result, string.Format(CoreI18n.common_listSuccess, CoreI18n.lbl_config));
             }
             catch (Exception ex)
             {
                 UniLogger.Error($"Error retrieving system configs: {ex.Message}", ex);
-                return ResponseHelper.PagedError<GetSystemConfigListQuery.Response>(CoreResource.common_error);
+                return ResponseHelper.PagedError<GetSystemConfigListQuery.Response>(CoreI18n.common_error);
             }
         }
     }

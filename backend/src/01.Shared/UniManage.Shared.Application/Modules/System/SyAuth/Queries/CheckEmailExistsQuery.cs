@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
@@ -40,14 +40,14 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Queries
         {
             RuleFor(x => x.Email)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_email))
+                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_email))
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.Email)
                         .MaximumLength(100)
-                        .WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_email, 100))
+                        .WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_email, 100))
                         .Must(ValidationHelper.IsValidEmail)
-                        .WithMessage(CoreResource.validation_invalidEmail);
+                        .WithMessage(CoreI18n.validation_invalidEmail);
                 });
         }
     }
@@ -85,7 +85,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Queries
                         Exists = exists
                     };
 
-                    var response = ResponseHelper.Success(result, string.Format(CoreResource.common_getSuccess, CoreResource.entity_user));
+                    var response = ResponseHelper.Success(result, string.Format(CoreI18n.common_getSuccess, CoreI18n.entity_user));
                     
                     log.Result = result;
                     log.ReturnCode = response.ReturnCode;
@@ -100,7 +100,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Queries
                 log.Message = ex.Message;
                 log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
                 
-                return ResponseHelper.Error<CheckEmailExistsQuery.Result>(CoreResource.common_error);
+                return ResponseHelper.Error<CheckEmailExistsQuery.Result>(CoreI18n.common_error);
             }
             finally
             {

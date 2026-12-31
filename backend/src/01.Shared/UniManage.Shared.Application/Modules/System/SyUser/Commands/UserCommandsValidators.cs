@@ -64,49 +64,49 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands;
         {
             RuleFor(x => x.Username)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_username))
+                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_username))
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.Username)
                         .Length(3, 50)
-                        .WithMessage(string.Format(CoreResource.validation_length, CoreResource.lbl_username, 3, 50))
+                        .WithMessage(string.Format(CoreI18n.validation_length, CoreI18n.lbl_username, 3, 50))
                         .Must(ValidationHelper.IsValidUserCode)
-                        .WithMessage(CoreResource.validation_alphanumericOnly)
+                        .WithMessage(CoreI18n.validation_alphanumericOnly)
                         .MustAsync(async (username, cancel) => !await UserValidatorHelper.IsUsernameExistsAsync(username))
-                        .WithMessage(CoreResource.validation_alreadyExists);
+                        .WithMessage(CoreI18n.validation_alreadyExists);
                 });
 
             RuleFor(x => x.Password)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_password))
+                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_password))
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.Password)
-                        .MinimumLength(PasswordHelper.MinPasswordLength).WithMessage(string.Format(CoreResource.validation_minLength, CoreResource.lbl_password, PasswordHelper.MinPasswordLength))
-                        .Must(PasswordHelper.IsValidPassword).WithMessage(CoreResource.validation_passwordComplexity);
+                        .MinimumLength(PasswordHelper.MinPasswordLength).WithMessage(string.Format(CoreI18n.validation_minLength, CoreI18n.lbl_password, PasswordHelper.MinPasswordLength))
+                        .Must(PasswordHelper.IsValidPassword).WithMessage(CoreI18n.validation_passwordComplexity);
                 });
 
             RuleFor(x => x.Status)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_status))
+                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_status))
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.Status)
                         .Must(status => CoreCommon.Value.Commonstatus.All.Contains(status))
-                        .WithMessage(CoreResource.validation_invalidStatus);
+                        .WithMessage(CoreI18n.validation_invalidStatus);
                 });
 
             RuleFor(x => x.RoleCodes)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_roleCode))
+                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_roleCode))
                 .MustAsync(async (roles, cancel) => await UserValidatorHelper.AreRolesValidAsync(roles))
-                .WithMessage(CoreResource.validation_invalidRole);
+                .WithMessage(CoreI18n.validation_invalidRole);
 
             When(x => !string.IsNullOrEmpty(x.EmployeeCode), () =>
             {
                 RuleFor(x => x.EmployeeCode)
                     .MustAsync(async (code, cancel) => await UserValidatorHelper.IsEmployeeExistsAsync(code!))
-                    .WithMessage(string.Format(CoreResource.common_notFound, CoreResource.entity_employee));
+                    .WithMessage(string.Format(CoreI18n.common_notFound, CoreI18n.entity_employee));
             });
         }
     }
@@ -120,34 +120,34 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands;
         {
             RuleFor(x => x.Uuid)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.user_userIdentity))
+                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.user_userIdentity))
                 .MustAsync(async (uuid, cancel) => await UserValidatorHelper.IsUserExistsAsync(uuid))
-                .WithMessage(string.Format(CoreResource.common_notFound, CoreResource.entity_user));
+                .WithMessage(string.Format(CoreI18n.common_notFound, CoreI18n.entity_user));
 
             RuleFor(x => x.EmployeeCode)
                 .MaximumLength(50)
-                .WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.user_employeeCode, 50));
+                .WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.user_employeeCode, 50));
 
             When(x => !string.IsNullOrEmpty(x.EmployeeCode), () =>
             {
                 RuleFor(x => x.EmployeeCode)
                     .MustAsync(async (code, cancel) => await UserValidatorHelper.IsEmployeeExistsAsync(code!))
-                    .WithMessage(string.Format(CoreResource.common_notFound, CoreResource.entity_employee));
+                    .WithMessage(string.Format(CoreI18n.common_notFound, CoreI18n.entity_employee));
             });
 
             RuleFor(x => x.Status)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.user_status))
+                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.user_status))
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.Status)
                         .Must(status => CoreCommon.Value.Commonstatus.All.Contains(status))
-                        .WithMessage(CoreResource.validation_invalidStatus);
+                        .WithMessage(CoreI18n.validation_invalidStatus);
                 });
 
             RuleFor(x => x.RowVersion)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, "RowVersion"));
+                .WithMessage(string.Format(CoreI18n.validation_required, "RowVersion"));
         }
     }
 
@@ -159,8 +159,8 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands;
         public DeleteUserCommandValidator()
         {
             RuleFor(x => x.Uuids)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_userIdentity))
-                .Must(uuids => uuids != null && uuids.All(uuid => uuid != Guid.Empty)).WithMessage(CoreResource.validation_invalidId);
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_userIdentity))
+                .Must(uuids => uuids != null && uuids.All(uuid => uuid != Guid.Empty)).WithMessage(CoreI18n.validation_invalidId);
         }
     }
 
@@ -172,15 +172,15 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands;
         public AssignUserRoleCommandValidator()
         {
             RuleFor(x => x.UserUuid)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_userId))
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_userId))
                 .MustAsync(async (uuid, cancel) => await UserValidatorHelper.IsUserExistsAsync(uuid))
-                .WithMessage(string.Format(CoreResource.common_notFound, CoreResource.entity_user));
+                .WithMessage(string.Format(CoreI18n.common_notFound, CoreI18n.entity_user));
 
             RuleFor(x => x.RoleCode)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_roleCode))
-                .MaximumLength(50).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_roleCode, 50))
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_roleCode))
+                .MaximumLength(50).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_roleCode, 50))
                 .MustAsync(async (code, cancel) => await UserValidatorHelper.IsRoleExistsAsync(code))
-                .WithMessage(string.Format(CoreResource.common_notFound, CoreResource.entity_role));
+                .WithMessage(string.Format(CoreI18n.common_notFound, CoreI18n.entity_role));
         }
     }
 
@@ -192,10 +192,10 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands;
         public RemoveUserRoleCommandValidator()
         {
             RuleFor(x => x.UserUuid)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_username));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_username));
 
             RuleFor(x => x.RoleCode)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_roleCode));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_roleCode));
         }
     }
 
@@ -207,21 +207,21 @@ namespace UniManage.Shared.Application.Modules.SyUser.Commands;
         public ChangePasswordCommandValidator()
         {
             RuleFor(x => x.OldPassword)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.auth_oldPassword));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.auth_oldPassword));
 
             RuleFor(x => x.NewPassword)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.auth_newPassword))
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.auth_newPassword))
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.NewPassword)
-                        .MinimumLength(PasswordHelper.MinPasswordLength).WithMessage(string.Format(CoreResource.validation_minLength, CoreResource.auth_newPassword, PasswordHelper.MinPasswordLength))
-                        .MaximumLength(PasswordHelper.MaxPasswordLength).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.auth_newPassword, PasswordHelper.MaxPasswordLength))
-                        .Must(PasswordHelper.IsValidPassword).WithMessage(CoreResource.validation_passwordComplexity)
-                        .NotEqual(x => x.OldPassword).WithMessage(CoreResource.validation_newPasswordDifferent);
+                        .MinimumLength(PasswordHelper.MinPasswordLength).WithMessage(string.Format(CoreI18n.validation_minLength, CoreI18n.auth_newPassword, PasswordHelper.MinPasswordLength))
+                        .MaximumLength(PasswordHelper.MaxPasswordLength).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.auth_newPassword, PasswordHelper.MaxPasswordLength))
+                        .Must(PasswordHelper.IsValidPassword).WithMessage(CoreI18n.validation_passwordComplexity)
+                        .NotEqual(x => x.OldPassword).WithMessage(CoreI18n.validation_newPasswordDifferent);
                 });
 
             RuleFor(x => x.ConfirmPassword)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.auth_confirmPassword))
-                .Equal(x => x.NewPassword).WithMessage(CoreResource.validation_confirmPasswordMismatch);
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.auth_confirmPassword))
+                .Equal(x => x.NewPassword).WithMessage(CoreI18n.validation_confirmPasswordMismatch);
         }
     }

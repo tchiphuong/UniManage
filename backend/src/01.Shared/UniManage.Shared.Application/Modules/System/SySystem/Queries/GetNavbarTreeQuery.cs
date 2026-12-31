@@ -23,6 +23,8 @@ namespace UniManage.Shared.Application.Modules.SySystem.Queries
             public string Code { get; init; } = default!;
             public string ResourceKey { get; init; } = default!;
             public string? Icon { get; init; }
+            public string? CategoryCode { get; init; }
+            public int CategorySort { get; init; }
             public int Sort { get; init; }
             public List<GroupNode> Children { get; set; } = new();
         }
@@ -62,12 +64,12 @@ namespace UniManage.Shared.Application.Modules.SySystem.Queries
         {
             RuleFor(x => x.HeaderInfo)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, "HeaderInfo"))
+                .WithMessage(string.Format(CoreI18n.validation_required, "HeaderInfo"))
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.HeaderInfo!.Username)
                         .NotEmpty()
-                        .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_username));
+                        .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_username));
                 });
         }
     }
@@ -139,11 +141,11 @@ namespace UniManage.Shared.Application.Modules.SySystem.Queries
 
                 // Lấy tất cả modules cần thiết (cấp 1)
                 var modulesSql = @"
-                    SELECT m.Code, m.ResourceKey, m.Icon, m.Sort
+                    SELECT m.Code, m.ResourceKey, m.Icon, m.CategoryCode, m.CategorySort, m.Sort
                     FROM sy_modules m
                     WHERE m.Code IN @ModuleCodes
                     AND m.IsActive = 1
-                    ORDER BY m.Sort";
+                    ORDER BY m.CategorySort, m.Sort";
 
                 var modules = (await dbContext.QueryAsync<dynamic>(
                     modulesSql, new { ModuleCodes = neededModuleCodes }, ct)).ToList();
@@ -158,6 +160,8 @@ namespace UniManage.Shared.Application.Modules.SySystem.Queries
                         Code = mod.Code,
                         ResourceKey = mod.ResourceKey,
                         Icon = mod.Icon,
+                        CategoryCode = mod.CategoryCode,
+                        CategorySort = mod.CategorySort,
                         Sort = mod.Sort
                     };
 
@@ -205,7 +209,7 @@ namespace UniManage.Shared.Application.Modules.SySystem.Queries
                     }
                 }
 
-                return ResponseHelper.Success(result, CoreResource.common_getSuccess);
+                return ResponseHelper.Success(result, CoreI18n.common_getSuccess);
             }
         }
     }

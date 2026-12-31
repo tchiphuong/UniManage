@@ -10,7 +10,7 @@
 //   - Always decorate actions with [PermissionAuthorize] and [ProducesResponseType].
 //   - BaseController inheritance provides HeaderInfo property.
 //   - MUST assign command.HeaderInfo = HeaderInfo / query.HeaderInfo = HeaderInfo before Send().
-//   - Validate route vs body key match on PUT using CoreResource.validation_invalidFormat.
+//   - Validate route vs body key match on PUT using CoreI18n.validation_invalidFormat.
 //   - All actions use CancellationToken cancellationToken.
 // =============================================================================
 
@@ -132,7 +132,7 @@ public class {Entity}sController : BaseController
     {
         if (code != command.Code)
         {
-            return BadRequest(ResponseHelper.Error<Update{Entity}Command.Response>(CoreResource.validation_invalidFormat));
+            return BadRequest(ResponseHelper.Error<Update{Entity}Command.Response>(CoreI18n.validation_invalidFormat));
         }
 
         command.HeaderInfo = HeaderInfo;

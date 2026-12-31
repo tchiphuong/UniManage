@@ -115,7 +115,7 @@ public sealed class Get{Entity}ListQueryHandler : IRequestHandler<Get{Entity}Lis
                 }
             };
 
-            return ResponseHelper.PagedSuccess(result, string.Format(CoreResource.common_listSuccess, CoreResource.entity_{entity}));
+            return ResponseHelper.PagedSuccess(result, string.Format(CoreI18n.common_listSuccess, CoreI18n.entity_{entity}));
         }
     }
 }
@@ -176,7 +176,7 @@ public sealed class Get{Entity}ByCodeQueryHandler : IRequestHandler<Get{Entity}B
             if (entity == null)
             {
                 return ResponseHelper.NotFound<Get{Entity}ByCodeQuery.Response>(
-                    string.Format(CoreResource.common_notFound, CoreResource.entity_{entity}));
+                    string.Format(CoreI18n.common_notFound, CoreI18n.entity_{entity}));
             }
 
             var result = new Get{Entity}ByCodeQuery.Response
@@ -194,7 +194,7 @@ public sealed class Get{Entity}ByCodeQueryHandler : IRequestHandler<Get{Entity}B
                 DataRowVersion = entity.DataRowVersion ?? Array.Empty<byte>()
             };
 
-            return ResponseHelper.Success(result, string.Format(CoreResource.common_getSuccess, CoreResource.entity_{entity}));
+            return ResponseHelper.Success(result, string.Format(CoreI18n.common_getSuccess, CoreI18n.entity_{entity}));
         }
     }
 }
@@ -251,7 +251,7 @@ public sealed class Get{Entity}ComboboxQueryHandler : IRequestHandler<Get{Entity
                 ExtData = x.Code
             }).ToList();
 
-            return ResponseHelper.Success(result, string.Format(CoreResource.common_getSuccess, CoreResource.entity_{entity}));
+            return ResponseHelper.Success(result, string.Format(CoreI18n.common_getSuccess, CoreI18n.entity_{entity}));
         }
     }
 }

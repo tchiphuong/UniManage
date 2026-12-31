@@ -31,8 +31,8 @@ public sealed class GetUnitListQueryValidator : FluentValidation.AbstractValidat
 {
     public GetUnitListQueryValidator()
     {
-        RuleFor(x => x.PageIndex).GreaterThan(0).WithMessage(string.Format(CoreResource.validation_invalidFormat, CoreResource.lbl_pageIndex));
-        RuleFor(x => x.PageSize).InclusiveBetween(1, 100).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_pageSize, 100));
+        RuleFor(x => x.PageIndex).GreaterThan(0).WithMessage(string.Format(CoreI18n.validation_invalidFormat, CoreI18n.lbl_pageIndex));
+        RuleFor(x => x.PageSize).InclusiveBetween(1, 100).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_pageSize, 100));
     }
 }
 
@@ -70,7 +70,7 @@ public sealed class GetUnitListQueryHandler : IRequestHandler<GetUnitListQuery, 
 
                 var result = await dbContext.QueryPagingAsync<GetUnitListQuery.Response>(baseQuery, request, filters);
 
-                var response = ResponseHelper.Success(result, CoreResource.common_getSuccess);
+                var response = ResponseHelper.Success(result, CoreI18n.common_getSuccess);
                 log.Result = result;
                 log.ReturnCode = response.ReturnCode;
                 UniLogManager.WriteApiLog(log);
@@ -81,7 +81,7 @@ public sealed class GetUnitListQueryHandler : IRequestHandler<GetUnitListQuery, 
             {
                 UniLogger.Error($"Error retrieving units: {ex.Message}", ex);
 
-                var response = ResponseHelper.Error<PagedResult<GetUnitListQuery.Response>>(CoreResource.common_exceptionOccurred);
+                var response = ResponseHelper.Error<PagedResult<GetUnitListQuery.Response>>(CoreI18n.common_exceptionOccurred);
                 log.IsException = true;
                 log.Message = ex.Message;
                 log.ReturnCode = response.ReturnCode;

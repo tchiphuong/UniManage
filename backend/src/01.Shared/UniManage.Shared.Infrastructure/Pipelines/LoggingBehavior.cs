@@ -83,7 +83,7 @@ namespace UniManage.Shared.Infrastructure.Pipelines
                     var response = Activator.CreateInstance(apiResponseType);
 
                     apiResponseType.GetProperty(nameof(ApiResponse<object>.ReturnCode))!.SetValue(response, CoreApiReturnCode.ExceptionOccurred);
-                    apiResponseType.GetProperty(nameof(ApiResponse<object>.Message))!.SetValue(response, CoreResource.common_exceptionOccurred);
+                    apiResponseType.GetProperty(nameof(ApiResponse<object>.Message))!.SetValue(response, CoreI18n.common_exceptionOccurred);
                     apiResponseType.GetProperty(nameof(ApiResponse<object>.Errors))!.SetValue(response, new List<FieldError>());
                     apiResponseType.GetProperty(nameof(ApiResponse<object>.Data))!.SetValue(response, null);
 

@@ -1,4 +1,4 @@
-﻿namespace UniManage.Shared.Application.Modules.HrSalary.Commands
+namespace UniManage.Shared.Application.Modules.HrSalary.Commands
 {
     #region Command
 
@@ -24,13 +24,13 @@
         public UpdateSalaryCommandValidator()
         {
             RuleFor(x => x.Id)
-                .GreaterThan(0).WithMessage(CoreResource.validation_required);
+                .GreaterThan(0).WithMessage(CoreI18n.validation_required);
 
             RuleFor(x => x.SalaryAmount)
                 .GreaterThan(0).WithMessage("Salary amount must be greater than 0");
 
             RuleFor(x => x.DataRowVersion)
-                .NotEmpty().WithMessage(CoreResource.validation_required);
+                .NotEmpty().WithMessage(CoreI18n.validation_required);
         }
     }
 
@@ -53,7 +53,7 @@
                     if (currentSalary == null)
                     {
                         await dbContext.RollbackAsync();
-                        return ResponseHelper.NotFound<UpdateSalaryCommand.Response>(CoreResource.common_notFound);
+                        return ResponseHelper.NotFound<UpdateSalaryCommand.Response>(CoreI18n.common_notFound);
                     }
 
                     var rowsAffected = await dbContext.ExecuteAsync(
@@ -95,7 +95,7 @@
                     
 
                     var responseData = new UpdateSalaryCommand.Response { Success = true, Id = request.Id };
-                    var response = ResponseHelper.Success(responseData, CoreResource.common_updateSuccess);
+                    var response = ResponseHelper.Success(responseData, CoreI18n.common_updateSuccess);
 return response;
         }
     }

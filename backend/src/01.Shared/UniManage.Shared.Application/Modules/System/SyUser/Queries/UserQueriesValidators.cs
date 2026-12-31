@@ -11,10 +11,10 @@ namespace UniManage.Shared.Application.Modules.SyUser.Queries;
         public GetUserListQueryValidator()
         {
             RuleFor(x => x.PageIndex)
-                .GreaterThan(0).WithMessage(string.Format(CoreResource.validation_invalidFormat, "PageIndex"));
+                .GreaterThan(0).WithMessage(string.Format(CoreI18n.validation_invalidFormat, "PageIndex"));
 
             RuleFor(x => x.PageSize)
-                .InclusiveBetween(1, 100).WithMessage(string.Format(CoreResource.validation_maxLength, "PageSize", 100));
+                .InclusiveBetween(1, 100).WithMessage(string.Format(CoreI18n.validation_maxLength, "PageSize", 100));
         }
     }
 
@@ -26,7 +26,7 @@ namespace UniManage.Shared.Application.Modules.SyUser.Queries;
         public GetUserByIdQueryValidator()
         {
             RuleFor(x => x.Uuid)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, nameof(GetUserByIdQuery.Uuid)));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, nameof(GetUserByIdQuery.Uuid)));
         }
     }
 
@@ -38,6 +38,6 @@ namespace UniManage.Shared.Application.Modules.SyUser.Queries;
         public GetUserRolesQueryValidator()
         {
             RuleFor(x => x.Uuid)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, "Uuid"));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, "Uuid"));
         }
     }

@@ -54,7 +54,7 @@ namespace UniManage.Shared.Application.Modules.SyRole.Queries;
                     ExtData = r.Code
                 }).ToList();
 
-                return ResponseHelper.Success(result, string.Format(CoreResource.common_getSuccess, CoreResource.entity_role));
+                return ResponseHelper.Success(result, string.Format(CoreI18n.common_getSuccess, CoreI18n.entity_role));
             }
         }
     }

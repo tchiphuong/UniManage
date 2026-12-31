@@ -1,4 +1,4 @@
-﻿namespace UniManage.Shared.Application.Modules.HrSalary.Queries
+namespace UniManage.Shared.Application.Modules.HrSalary.Queries
 {
     #region Query
 
@@ -28,7 +28,7 @@
     {
         public GetSalaryByIdQueryValidator()
         {
-            RuleFor(x => x.Id).GreaterThan(0).WithMessage(CoreResource.validation_required);
+            RuleFor(x => x.Id).GreaterThan(0).WithMessage(CoreI18n.validation_required);
         }
     }
 
@@ -63,14 +63,14 @@
 
                     if (salary == null)
                     {
-                        var notFoundResponse = ResponseHelper.NotFound<GetSalaryByIdQuery.Response>(CoreResource.common_notFound);
+                        var notFoundResponse = ResponseHelper.NotFound<GetSalaryByIdQuery.Response>(CoreI18n.common_notFound);
                         log.ReturnCode = notFoundResponse.ReturnCode;
                         log.Message = notFoundResponse.Message;
                         UniLogManager.WriteApiLog(log);
                         return notFoundResponse;
                     }
 
-                    var response = ResponseHelper.Success(salary, CoreResource.common_getSuccess);
+                    var response = ResponseHelper.Success(salary, CoreI18n.common_getSuccess);
                     log.Result = salary;
                     log.ReturnCode = response.ReturnCode;
                     UniLogManager.WriteApiLog(log);
@@ -80,7 +80,7 @@
                 catch (Exception ex)
                 {
                     UniLogger.Error($"Error getting salary: {ex.Message}", ex);
-                    var response = ResponseHelper.Error<GetSalaryByIdQuery.Response>(CoreResource.common_exceptionOccurred);
+                    var response = ResponseHelper.Error<GetSalaryByIdQuery.Response>(CoreI18n.common_exceptionOccurred);
 
                     log.Message = ex.ToString();
                     log.IsException = true;

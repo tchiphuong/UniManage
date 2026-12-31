@@ -1,4 +1,4 @@
-﻿namespace UniManage.Shared.Application.Modules.HrDepartment.Commands
+namespace UniManage.Shared.Application.Modules.HrDepartment.Commands
 {
     #region Command
 
@@ -33,24 +33,24 @@
         public UpdateDepartmentCommandValidator()
         {
             RuleFor(x => x.Id)
-                .GreaterThan(0).WithMessage(string.Format(CoreResource.validation_required, "Id"))
+                .GreaterThan(0).WithMessage(string.Format(CoreI18n.validation_required, "Id"))
                 .MustAsync(async (id, cancel) => await IsDepartmentExistsByIdAsync(id))
-                .WithMessage(string.Format(CoreResource.common_notFound, CoreResource.entity_department));
+                .WithMessage(string.Format(CoreI18n.common_notFound, CoreI18n.entity_department));
 
             RuleFor(x => x.Code)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_code))
-                .MaximumLength(50).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_code, 50));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_code))
+                .MaximumLength(50).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_code, 50));
 
             RuleFor(x => x.NameVi)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_name))
-                .MaximumLength(200).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_name, 200));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_name))
+                .MaximumLength(200).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_name, 200));
 
             RuleFor(x => x.NameEn)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_name))
-                .MaximumLength(200).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_name, 200));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_name))
+                .MaximumLength(200).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_name, 200));
 
             RuleFor(x => x.Description)
-                .MaximumLength(500).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.common_description, 500));
+                .MaximumLength(500).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.common_description, 500));
         }
 
         private static async Task<bool> IsDepartmentExistsByIdAsync(int id)
@@ -94,7 +94,7 @@
 
                 if (department == null)
                 {
-                    var notFoundResponse = ResponseHelper.NotFound<UpdateDepartmentCommand.Response>(string.Format(CoreResource.common_notFound, CoreResource.entity_department));
+                    var notFoundResponse = ResponseHelper.NotFound<UpdateDepartmentCommand.Response>(string.Format(CoreI18n.common_notFound, CoreI18n.entity_department));
                     log.Message = notFoundResponse.Message;
                     log.ReturnCode = notFoundResponse.ReturnCode;
                     return notFoundResponse;
@@ -103,7 +103,7 @@
                 // Ki?m tra xung d?t d? li?u (Concurrency)
                 if (request.RowVersion != null && !department.DataRowVersion.SequenceEqual(request.RowVersion))
                 {
-                    var concurrencyResponse = ResponseHelper.Error<UpdateDepartmentCommand.Response>(CoreResource.common_concurrencyError);
+                    var concurrencyResponse = ResponseHelper.Error<UpdateDepartmentCommand.Response>(CoreI18n.common_concurrencyError);
                     log.Message = concurrencyResponse.Message;
                     log.ReturnCode = concurrencyResponse.ReturnCode;
                     return concurrencyResponse;
@@ -120,7 +120,7 @@
                 await dbContext.CommitAsync();
 
                 var responseData = new UpdateDepartmentCommand.Response { Success = true, Id = request.Id };
-                var response = ResponseHelper.Success(responseData, string.Format(CoreResource.common_updateSuccess, CoreResource.entity_department));
+                var response = ResponseHelper.Success(responseData, string.Format(CoreI18n.common_updateSuccess, CoreI18n.entity_department));
                 
                 log.Result = responseData;
                 log.Message = response.Message;
@@ -133,7 +133,7 @@
                 log.IsException = true;
                 log.Message = ex.Message;
                 log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
-                return ResponseHelper.Error<UpdateDepartmentCommand.Response>(CoreResource.common_error);
+                return ResponseHelper.Error<UpdateDepartmentCommand.Response>(CoreI18n.common_error);
             }
             finally
             {

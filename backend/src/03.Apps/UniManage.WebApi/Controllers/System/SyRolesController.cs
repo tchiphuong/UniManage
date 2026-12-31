@@ -116,7 +116,7 @@ public class SyRolesController : BaseController
     {
         if (code != command.Code)
         {
-            return BadRequest(ResponseHelper.Error<UpdateRoleCommand.Response>(CoreResource.validation_invalidFormat));
+            return BadRequest(ResponseHelper.Error<UpdateRoleCommand.Response>(CoreI18n.validation_invalidFormat));
         }
 
         command.HeaderInfo = HeaderInfo;
@@ -156,7 +156,7 @@ public class SyRolesController : BaseController
     {
         if (roleCode != command.RoleCode)
         {
-            return BadRequest(ResponseHelper.Error<bool>(CoreResource.validation_invalidFormat));
+            return BadRequest(ResponseHelper.Error<bool>(CoreI18n.validation_invalidFormat));
         }
 
         command.HeaderInfo = HeaderInfo;

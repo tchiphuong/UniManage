@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
 using UniManage.Shared.Infrastructure.Database;
@@ -49,18 +49,18 @@ public sealed class UpdateSystemConfigCommandHandler : IRequestHandler<UpdateSys
 
                 if (config == null)
                 {
-                    return ResponseHelper.NotFound<bool>(string.Format(CoreResource.common_notFound, CoreResource.lbl_config));
+                    return ResponseHelper.NotFound<bool>(string.Format(CoreI18n.common_notFound, CoreI18n.lbl_config));
                 }
 
                 // Validate configuration value against its declared data type
                 if (config.DataType == "BOOL" && request.ConfigValue != "true" && request.ConfigValue != "false")
                 {
-                    return ResponseHelper.Error<bool>(CoreResource.validation_invalidFormat);
+                    return ResponseHelper.Error<bool>(CoreI18n.validation_invalidFormat);
                 }
 
                 if (config.DataType == "INT" && !int.TryParse(request.ConfigValue, out _))
                 {
-                    return ResponseHelper.Error<bool>(CoreResource.validation_invalidFormat);
+                    return ResponseHelper.Error<bool>(CoreI18n.validation_invalidFormat);
                 }
 
                 config.ConfigValue = request.ConfigValue;
@@ -70,13 +70,13 @@ public sealed class UpdateSystemConfigCommandHandler : IRequestHandler<UpdateSys
                 await dbContext.SaveChangesAsync(cancellationToken);
                 await dbContext.CommitAsync();
 
-                return ResponseHelper.Success(true, string.Format(CoreResource.common_updateSuccess, CoreResource.lbl_config));
+                return ResponseHelper.Success(true, string.Format(CoreI18n.common_updateSuccess, CoreI18n.lbl_config));
             }
             catch (Exception ex)
             {
                 await dbContext.RollbackAsync();
                 UniLogger.Error($"Error updating system config {request.Uuid}: {ex.Message}", ex);
-                return ResponseHelper.Error<bool>(CoreResource.common_error);
+                return ResponseHelper.Error<bool>(CoreI18n.common_error);
             }
         }
     }

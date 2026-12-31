@@ -46,7 +46,7 @@ namespace UniManage.Shared.Application.Modules.SyUser.Queries;
 
                 if (!userExists)
                 {
-                    var notFoundResponse = ResponseHelper.NotFound<List<GetUserRolesQuery.Response>>(string.Format(CoreResource.common_notFound, CoreResource.entity_user));
+                    var notFoundResponse = ResponseHelper.NotFound<List<GetUserRolesQuery.Response>>(string.Format(CoreI18n.common_notFound, CoreI18n.entity_user));
                     return notFoundResponse;
                 }
 
@@ -68,7 +68,7 @@ namespace UniManage.Shared.Application.Modules.SyUser.Queries;
                     cancellationToken: cancellationToken);
 
                 var result = roles.ToList();
-                var response = ResponseHelper.Success(result, string.Format(CoreResource.common_listSuccess, CoreResource.entity_role));
+                var response = ResponseHelper.Success(result, string.Format(CoreI18n.common_listSuccess, CoreI18n.entity_role));
 
                 return response;
             }

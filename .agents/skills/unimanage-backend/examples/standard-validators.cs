@@ -7,7 +7,7 @@
 //       2. Queries/{Module}QueriesValidators.cs    (ALL Query validators)
 //   - NEVER put inline validators inside Command or Query files.
 //   - Use file-scoped namespaces in both files.
-//   - Error messages: 100% sourced from CoreResource.* constants. NEVER hardcode text strings.
+//   - Error messages: 100% sourced from CoreI18n.* constants. NEVER hardcode text strings.
 //   - Validation chains: Use .DependentRules() to ensure existence check only runs after format check.
 // =============================================================================
 
@@ -65,26 +65,26 @@ namespace UniManage.Shared.Application.Modules.{Module}.Commands;
         public Create{Entity}CommandValidator()
         {
             RuleFor(x => x.Code)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_{entity}Code))
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_{entity}Code))
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.Code)
-                        .MaximumLength(50).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_{entity}Code, 50))
+                        .MaximumLength(50).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_{entity}Code, 50))
                         .MustAsync(async (code, _) => !await {Entity}ValidatorHelper.IsCodeExistsAsync(code))
-                        .WithMessage(string.Format(CoreResource.validation_alreadyExists, CoreResource.lbl_{entity}Code));
+                        .WithMessage(string.Format(CoreI18n.validation_alreadyExists, CoreI18n.lbl_{entity}Code));
                 });
 
             RuleFor(x => x.NameVi)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_{entity}Name))
-                .MaximumLength(255).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_{entity}Name, 255));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_{entity}Name))
+                .MaximumLength(255).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_{entity}Name, 255));
 
             RuleFor(x => x.NameEn)
                 .MaximumLength(255).When(x => !string.IsNullOrEmpty(x.NameEn))
-                .WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_{entity}NameEn, 255));
+                .WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_{entity}NameEn, 255));
 
             RuleFor(x => x.Status)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_status))
-                .Must({Entity}ValidatorHelper.IsValidStatus).WithMessage(CoreResource.validation_invalidStatus);
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_status))
+                .Must({Entity}ValidatorHelper.IsValidStatus).WithMessage(CoreI18n.validation_invalidStatus);
         }
     }
 
@@ -100,28 +100,28 @@ namespace UniManage.Shared.Application.Modules.{Module}.Commands;
         public Update{Entity}CommandValidator()
         {
             RuleFor(x => x.Code)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_{entity}Code))
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_{entity}Code))
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.Code)
                         .MustAsync(async (code, _) => await {Entity}ValidatorHelper.IsCodeExistsAsync(code))
-                        .WithMessage(string.Format(CoreResource.common_notFound, CoreResource.lbl_{entity}Code));
+                        .WithMessage(string.Format(CoreI18n.common_notFound, CoreI18n.lbl_{entity}Code));
                 });
 
             RuleFor(x => x.NameVi)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_{entity}Name))
-                .MaximumLength(255).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_{entity}Name, 255));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_{entity}Name))
+                .MaximumLength(255).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_{entity}Name, 255));
 
             RuleFor(x => x.NameEn)
                 .MaximumLength(255).When(x => !string.IsNullOrEmpty(x.NameEn))
-                .WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_{entity}NameEn, 255));
+                .WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_{entity}NameEn, 255));
 
             RuleFor(x => x.Status)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_status))
-                .Must({Entity}ValidatorHelper.IsValidStatus).WithMessage(CoreResource.validation_invalidStatus);
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_status))
+                .Must({Entity}ValidatorHelper.IsValidStatus).WithMessage(CoreI18n.validation_invalidStatus);
 
             RuleFor(x => x.DataRowVersion)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, "DataRowVersion"));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, "DataRowVersion"));
         }
     }
 
@@ -137,12 +137,12 @@ namespace UniManage.Shared.Application.Modules.{Module}.Commands;
         public Delete{Entity}CommandValidator()
         {
             RuleFor(x => x.Code)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_{entity}Code))
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_{entity}Code))
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.Code)
                         .MustAsync(async (code, _) => await {Entity}ValidatorHelper.IsCodeExistsAsync(code))
-                        .WithMessage(string.Format(CoreResource.common_notFound, CoreResource.lbl_{entity}Code));
+                        .WithMessage(string.Format(CoreI18n.common_notFound, CoreI18n.lbl_{entity}Code));
                 });
         }
     }
@@ -163,10 +163,10 @@ namespace UniManage.Shared.Application.Modules.{Module}.Queries;
         public Get{Entity}ListQueryValidator()
         {
             RuleFor(x => x.PageIndex)
-                .GreaterThan(0).WithMessage(string.Format(CoreResource.validation_invalidFormat, CoreResource.lbl_pageIndex));
+                .GreaterThan(0).WithMessage(string.Format(CoreI18n.validation_invalidFormat, CoreI18n.lbl_pageIndex));
 
             RuleFor(x => x.PageSize)
-                .InclusiveBetween(1, 100).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_pageSize, 100));
+                .InclusiveBetween(1, 100).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_pageSize, 100));
         }
     }
 
@@ -178,7 +178,7 @@ namespace UniManage.Shared.Application.Modules.{Module}.Queries;
         public Get{Entity}ByCodeQueryValidator()
         {
             RuleFor(x => x.Code)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_{entity}Code));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_{entity}Code));
         }
     }
 

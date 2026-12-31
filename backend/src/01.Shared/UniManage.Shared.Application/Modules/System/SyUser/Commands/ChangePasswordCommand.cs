@@ -57,13 +57,13 @@ public sealed class ChangePasswordCommandHandler : IRequestHandler<ChangePasswor
 
                 if (user == null)
                 {
-                    return ResponseHelper.NotFound<bool>(string.Format(CoreResource.common_notFound, CoreResource.entity_user));
+                    return ResponseHelper.NotFound<bool>(string.Format(CoreI18n.common_notFound, CoreI18n.entity_user));
                 }
 
                 // Verify old password
                 if (!PasswordHelper.VerifyPassword(request.OldPassword, user.Password))
                 {
-                    return ResponseHelper.Error<bool>(CoreResource.auth_oldPasswordIncorrect);
+                    return ResponseHelper.Error<bool>(CoreI18n.auth_oldPasswordIncorrect);
                 }
 
                 // Update new password
@@ -74,13 +74,13 @@ public sealed class ChangePasswordCommandHandler : IRequestHandler<ChangePasswor
                 await dbContext.SaveChangesAsync(cancellationToken);
                 await dbContext.CommitAsync();
 
-                return ResponseHelper.Success(true, CoreResource.auth_passwordChanged);
+                return ResponseHelper.Success(true, CoreI18n.auth_passwordChanged);
             }
             catch (Exception ex)
             {
                 await dbContext.RollbackAsync();
                 UniLogger.Error($"Error changing password for user {request.Username}: {ex.Message}", ex);
-                return ResponseHelper.Error<bool>(CoreResource.common_error);
+                return ResponseHelper.Error<bool>(CoreI18n.common_error);
             }
         }
     }

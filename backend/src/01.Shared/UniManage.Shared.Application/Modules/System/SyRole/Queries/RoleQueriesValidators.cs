@@ -13,10 +13,10 @@ namespace UniManage.Shared.Application.Modules.SyRole.Queries;
         public GetRoleListQueryValidator()
         {
             RuleFor(x => x.PageIndex)
-                .GreaterThan(0).WithMessage(string.Format(CoreResource.validation_invalidFormat, CoreResource.lbl_pageIndex));
+                .GreaterThan(0).WithMessage(string.Format(CoreI18n.validation_invalidFormat, CoreI18n.lbl_pageIndex));
 
             RuleFor(x => x.PageSize)
-                .InclusiveBetween(1, 100).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_pageSize, 100));
+                .InclusiveBetween(1, 100).WithMessage(string.Format(CoreI18n.validation_maxLength, CoreI18n.lbl_pageSize, 100));
         }
     }
 
@@ -31,7 +31,7 @@ namespace UniManage.Shared.Application.Modules.SyRole.Queries;
         public GetRoleByCodeQueryValidator()
         {
             RuleFor(x => x.Code)
-                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_roleCode));
+                .NotEmpty().WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_roleCode));
         }
     }
 
@@ -60,6 +60,6 @@ namespace UniManage.Shared.Application.Modules.SyRole.Queries;
         {
             RuleFor(x => x.RoleCode)
                 .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_roleCode));
+                .WithMessage(string.Format(CoreI18n.validation_required, CoreI18n.lbl_roleCode));
         }
     }
