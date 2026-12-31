@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
@@ -27,7 +27,7 @@ public sealed class DeleteUnitCommandValidator : AbstractValidator<DeleteUnitCom
 {
     public DeleteUnitCommandValidator()
     {
-        RuleFor(x => x.Codes).NotEmpty().WithMessage("At least one code is required");
+        RuleFor(x => x.Codes).NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_code));
     }
 }
 

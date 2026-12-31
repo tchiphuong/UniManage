@@ -1,115 +1,70 @@
-﻿namespace UniManage.Shared.Application.Modules.HrEmployee.Commands
+﻿namespace UniManage.Shared.Application.Modules.HrEmployee.Commands;
+
+#region Command
+
+/// <summary>
+/// Command to delete an employee.
+/// </summary>
+public sealed class DeleteEmployeeCommand : BaseCommand, IRequest<ApiResponse<DeleteEmployeeCommand.Response>>, ILoggableCommand
 {
-    #region Command
+    /// <summary>
+    /// Gets the identifier of the employee to delete.
+    /// </summary>
+    public long Id { get; init; }
 
     /// <summary>
-    /// Command to delete (soft delete) an employee
+    /// Represents the response payload for a deleted employee.
     /// </summary>
-    public sealed class DeleteEmployeeCommand : BaseCommand, IRequest<ApiResponse<DeleteEmployeeCommand.Response>>
+    public sealed class Response
     {
+        /// <summary>
+        /// Gets the deleted employee identifier.
+        /// </summary>
         public long Id { get; init; }
-
-        public sealed class Response
-        {
-            public long Id { get; init; }
-        }
     }
-
-    #endregion
-
-    #region Validator
-
-    /// <summary>
-    /// Validator for DeleteEmployeeCommand
-    /// </summary>
-    public sealed class DeleteEmployeeCommandValidator : AbstractValidator<DeleteEmployeeCommand>
-    {
-        public DeleteEmployeeCommandValidator()
-        {
-            RuleFor(x => x.Id)
-                .GreaterThan(0).WithMessage(string.Format(CoreResource.validation_required, "Id"))
-                .MustAsync(async (id, cancel) => await IsEmployeeExistsByIdAsync(id))
-                .WithMessage(string.Format(CoreResource.validation_notFound, CoreResource.entity_employee));
-        }
-
-        private static async Task<bool> IsEmployeeExistsByIdAsync(long id)
-        {
-            using (var dbContext = new DbContext())
-            {
-                return await dbContext.Set<HrEmployees>().AnyAsync(x => x.Id == id);
-            }
-        }
-    }
-
-    #endregion
-
-    #region Handler
-
-    /// <summary>
-    /// Handler for DeleteEmployeeCommand
-    /// </summary>
-    public sealed class DeleteEmployeeCommandHandler : IRequestHandler<DeleteEmployeeCommand, ApiResponse<DeleteEmployeeCommand.Response>>
-    {
-        public async Task<ApiResponse<DeleteEmployeeCommand.Response>> Handle(DeleteEmployeeCommand request, CancellationToken cancellationToken)
-        {
-            var log = new ApiLogModel(request.HeaderInfo)
-            {
-                Parameter = new List<LogParamModel>
-                {
-                    new(nameof(request.Id), request.Id)
-                }
-            };
-
-            try
-            {
-                using (var dbContext = new DbContext(openTransaction: true))
-                {
-                    try
-                    {
-                        var employee = await dbContext.Set<HrEmployees>()
-                            .FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken);
-
-                        if (employee == null)
-                        {
-                            var notFoundResponse = ResponseHelper.NotFound<DeleteEmployeeCommand.Response>(string.Format(CoreResource.common_notFound, CoreResource.entity_employee));
-                            log.Message = notFoundResponse.Message;
-                            log.ReturnCode = notFoundResponse.ReturnCode;
-                            return notFoundResponse;
-                        }
-
-                        // Th?c hi?n x�a th?c th?
-                        dbContext.Set<HrEmployees>().Remove(employee);
-                        await dbContext.SaveChangesAsync(cancellationToken);
-                        await dbContext.CommitAsync();
-
-                        var responseData = new DeleteEmployeeCommand.Response { Id = request.Id };
-                        var response = ResponseHelper.Success(responseData, string.Format(CoreResource.common_deleteSuccess, CoreResource.entity_employee));
-
-                        log.Result = responseData;
-                        log.Message = response.Message;
-                        log.ReturnCode = response.ReturnCode;
-
-                        return response;
-                    }
-                    catch (Exception ex)
-                    {
-                        await dbContext.RollbackAsync();
-                        log.IsException = true;
-                        log.Message = ex.Message;
-                        log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
-                        return ResponseHelper.Error<DeleteEmployeeCommand.Response>(CoreResource.common_error);
-                    }
-                }
-            }
-            finally
-            {
-                UniLogManager.WriteApiLog(log);
-            }
-        }
-    }
-
-    #endregion
 }
 
+#endregion
 
+#region Handler
 
+/// <summary>
+/// Handler for DeleteEmployeeCommand.
+/// </summary>
+public sealed class DeleteEmployeeCommandHandler : IRequestHandler<DeleteEmployeeCommand, ApiResponse<DeleteEmployeeCommand.Response>>
+{
+    /// <summary>
+    /// Handles deletion of an employee record.
+    /// </summary>
+    public async Task<ApiResponse<DeleteEmployeeCommand.Response>> Handle(DeleteEmployeeCommand request, CancellationToken cancellationToken)
+    {
+        using (var dbContext = new DbContext(openTransaction: true))
+        {
+            try
+            {
+                var employee = await dbContext.Set<HrEmployees>()
+                    .FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken);
+
+                if (employee == null)
+                {
+                    return ResponseHelper.NotFound<DeleteEmployeeCommand.Response>(string.Format(CoreResource.common_notFound, CoreResource.entity_employee));
+                }
+
+                dbContext.Set<HrEmployees>().Remove(employee);
+                await dbContext.SaveChangesAsync(cancellationToken);
+                await dbContext.CommitAsync(cancellationToken);
+
+                var responseData = new DeleteEmployeeCommand.Response { Id = request.Id };
+                return ResponseHelper.Success(responseData, string.Format(CoreResource.common_deleteSuccess, CoreResource.entity_employee));
+            }
+            catch (Exception ex)
+            {
+                await dbContext.RollbackAsync();
+                UniLogger.Error($"Error deleting employee {request.Id}: {ex.Message}", ex);
+                return ResponseHelper.Error<DeleteEmployeeCommand.Response>(CoreResource.common_error);
+            }
+        }
+    }
+}
+
+#endregion

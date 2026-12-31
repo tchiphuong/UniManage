@@ -11,7 +11,7 @@ import {
     UserPlusIcon,
     UsersIcon,
 } from "@heroicons/react/24/outline";
-import { useTranslation } from "react-i18next";
+import { useTranslations } from "next-intl";
 
 const actions = [
     { icon: PlusIcon, labelKey: "dashboard.newOrder", color: "blue" },
@@ -71,7 +71,7 @@ const colorClasses: Record<
 };
 
 export function QuickActions() {
-    const { t } = useTranslation();
+    const t = useTranslations();
 
     return (
         <div className="rounded-xl border border-zinc-200 bg-white p-6 shadow-lg lg:col-span-2 dark:border-zinc-700 dark:bg-zinc-800">

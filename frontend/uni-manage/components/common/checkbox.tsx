@@ -12,6 +12,7 @@ export interface CheckboxProps {
     description?: string;
     isDisabled?: boolean;
     isReadOnly?: boolean;
+    isInvalid?: boolean;
     variant?: "primary" | "secondary";
     name?: string;
     value?: string;
@@ -19,10 +20,9 @@ export interface CheckboxProps {
 }
 
 /**
- * Checkbox Component chuẩn hóa cho dự án UniManage
- * Wrapper HeroUI v3 Checkbox với compound pattern và layout levels (primary, secondary)
+ * Base Checkbox wrapper supporting both simplified props (label) and HeroUI v3 compound children.
  */
-export function Checkbox({
+function CheckboxBase({
     isSelected,
     defaultSelected,
     onChange,
@@ -31,11 +31,19 @@ export function Checkbox({
     description,
     isDisabled = false,
     isReadOnly = false,
+    isInvalid = false,
     variant = "primary",
     name,
     value,
     className = "",
 }: Readonly<CheckboxProps>) {
+    const hasCompoundChildren = React.Children.toArray(children).some(
+        (child) =>
+            React.isValidElement(child) &&
+            (child.type === HeroCheckbox.Content ||
+                child.type === HeroCheckbox.Control),
+    );
+
     const content = children ?? label;
 
     return (
@@ -45,20 +53,36 @@ export function Checkbox({
             onChange={onChange}
             isDisabled={isDisabled}
             isReadOnly={isReadOnly}
+            isInvalid={isInvalid}
             variant={variant}
             name={name}
             value={value}
             className={className}
         >
-            <HeroCheckbox.Content>
-                <HeroCheckbox.Control>
-                    <HeroCheckbox.Indicator />
-                </HeroCheckbox.Control>
-                {content}
-            </HeroCheckbox.Content>
-            {description && <Description>{description}</Description>}
+            {hasCompoundChildren ? (
+                children
+            ) : (
+                <>
+                    <HeroCheckbox.Content>
+                        <HeroCheckbox.Control>
+                            <HeroCheckbox.Indicator />
+                        </HeroCheckbox.Control>
+                        {content}
+                    </HeroCheckbox.Content>
+                    {description && <Description>{description}</Description>}
+                </>
+            )}
         </HeroCheckbox>
     );
 }
+
+/**
+ * Standardized Checkbox wrapper with HeroUI v3 compound sub-components attached.
+ */
+export const Checkbox = Object.assign(CheckboxBase, {
+    Content: HeroCheckbox.Content,
+    Control: HeroCheckbox.Control,
+    Indicator: HeroCheckbox.Indicator,
+});
 
 export { HeroCheckbox };

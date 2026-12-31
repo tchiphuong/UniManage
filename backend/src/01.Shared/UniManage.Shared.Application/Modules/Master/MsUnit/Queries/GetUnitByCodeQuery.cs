@@ -28,7 +28,7 @@ public sealed class GetUnitByCodeQueryValidator : FluentValidation.AbstractValid
 {
     public GetUnitByCodeQueryValidator()
     {
-        RuleFor(x => x.Code).NotEmpty().WithMessage("Code is required");
+        RuleFor(x => x.Code).NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_code));
     }
 }
 

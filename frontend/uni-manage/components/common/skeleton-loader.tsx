@@ -1,5 +1,9 @@
-import { Card, Separator, Skeleton } from "@heroui/react";
+"use client";
+
+import { Separator, Skeleton } from "@heroui/react";
 import React from "react";
+
+import { Card } from "./card";
 
 export const CardSkeleton = () => {
     return (

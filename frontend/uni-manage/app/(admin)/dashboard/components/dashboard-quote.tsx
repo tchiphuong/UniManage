@@ -4,14 +4,14 @@ import {
     ArrowPathIcon,
     ChatBubbleBottomCenterTextIcon,
 } from "@heroicons/react/24/outline";
-import { Button } from "@heroui/react";
+import { Button } from "@/components/common";
 import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslations } from "next-intl";
 
 import { Quote } from "@/types";
 
 export function DashboardQuote() {
-    const { t } = useTranslation();
+    const t = useTranslations();
     const [quote, setQuote] = useState<Quote | null>(null);
     const [loading, setLoading] = useState(true);
 

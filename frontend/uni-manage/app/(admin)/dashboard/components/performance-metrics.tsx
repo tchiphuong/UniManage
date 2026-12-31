@@ -1,7 +1,7 @@
 "use client";
 
 import { PresentationChartLineIcon } from "@heroicons/react/24/outline";
-import { useTranslation } from "react-i18next";
+import { useTranslations } from "next-intl";
 
 import { PerformanceMetric } from "@/types";
 
@@ -28,7 +28,7 @@ const colorClasses: Record<string, { text: string; bg: string }> = {
 };
 
 export function PerformanceMetrics({ metrics }: PerformanceMetricsProps) {
-    const { t } = useTranslation();
+    const t = useTranslations();
 
     return (
         <div className="rounded-xl border border-zinc-200 bg-white p-6 shadow-lg dark:border-zinc-700 dark:bg-zinc-800">

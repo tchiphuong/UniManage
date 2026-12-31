@@ -12,7 +12,7 @@ import {
 } from "@/components/common";
 import { useApiHandler } from "@/hooks/use-api-handler";
 import { roleService } from "@/services/system/role.service";
-import { RolePermissionMatrixItem } from "@/types/system";
+import { RolePermissionMatrixModel } from "@/types/system";
 
 interface RolePermissionModalProps {
     isOpen: boolean;
@@ -36,7 +36,7 @@ export function RolePermissionModal({
 
     const [isLoading, setIsLoading] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
-    const [matrix, setMatrix] = useState<RolePermissionMatrixItem[]>([]);
+    const [matrix, setMatrix] = useState<RolePermissionMatrixModel[]>([]);
     // Selected keys format: `${functionCode}:${actionCode}`
     const [selectedPermissions, setSelectedPermissions] = useState<Set<string>>(
         new Set(),
@@ -79,7 +79,7 @@ export function RolePermissionModal({
 
     // Group items by groupCode
     const groupedMatrix = useMemo(() => {
-        const groups: Record<string, RolePermissionMatrixItem[]> = {};
+        const groups: Record<string, RolePermissionMatrixModel[]> = {};
         for (const item of matrix) {
             const grp = item.groupCode || "SYSTEM";
             if (!groups[grp]) {
@@ -103,7 +103,7 @@ export function RolePermissionModal({
         });
     };
 
-    const handleToggleFunctionAll = (item: RolePermissionMatrixItem) => {
+    const handleToggleFunctionAll = (item: RolePermissionMatrixModel) => {
         const allChecked = item.actions.every((act) =>
             selectedPermissions.has(`${item.functionCode}:${act.actionCode}`),
         );

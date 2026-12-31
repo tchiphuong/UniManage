@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
@@ -29,13 +29,13 @@ public sealed class UpdateUnitCommandValidator : AbstractValidator<UpdateUnitCom
 {
     public UpdateUnitCommandValidator()
     {
-        RuleFor(x => x.Code).NotEmpty().WithMessage("Code is required");
+        RuleFor(x => x.Code).NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_code));
 
-        RuleFor(x => x.NameVi).NotEmpty().WithMessage("Vietnamese name is required").Length(1, 100).WithMessage("Vietnamese name must be between 1 and 100 characters");
+        RuleFor(x => x.NameVi).NotEmpty().WithMessage(string.Format(CoreResource.validation_required, nameof(UpdateUnitCommand.NameVi))).Length(1, 100).WithMessage(string.Format(CoreResource.validation_length, nameof(UpdateUnitCommand.NameVi), 1, 100));
 
-        RuleFor(x => x.NameEn).NotEmpty().WithMessage("English name is required").Length(1, 100).WithMessage("English name must be between 1 and 100 characters");
+        RuleFor(x => x.NameEn).NotEmpty().WithMessage(string.Format(CoreResource.validation_required, nameof(UpdateUnitCommand.NameEn))).Length(1, 100).WithMessage(string.Format(CoreResource.validation_length, nameof(UpdateUnitCommand.NameEn), 1, 100));
 
-        RuleFor(x => x.DataRowVersion).NotEmpty().WithMessage("DataRowVersion is required");
+        RuleFor(x => x.DataRowVersion).NotEmpty().WithMessage(string.Format(CoreResource.validation_required, nameof(UpdateUnitCommand.DataRowVersion)));
     }
 }
 

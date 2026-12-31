@@ -1,9 +1,9 @@
 "use client";
 
 import { ChatBubbleLeftRightIcon } from "@heroicons/react/24/outline";
-import { User } from "@heroui/user";
-import { useTranslation } from "react-i18next";
+import { useTranslations } from "next-intl";
 
+import { Avatar } from "@/components/common";
 import { Comment } from "@/types";
 
 interface RecentCommentsProps {
@@ -11,7 +11,7 @@ interface RecentCommentsProps {
 }
 
 export function RecentComments({ comments }: RecentCommentsProps) {
-    const { t } = useTranslation();
+    const t = useTranslations();
 
     return (
         <div className="rounded-xl border border-zinc-200 bg-white p-6 shadow-lg dark:border-zinc-700 dark:bg-zinc-800">
@@ -26,15 +26,27 @@ export function RecentComments({ comments }: RecentCommentsProps) {
                         className="rounded-lg bg-gray-50 p-3 transition-colors hover:bg-gray-100 dark:bg-zinc-700/50 dark:hover:bg-gray-700"
                     >
                         <div className="flex items-start gap-3">
-                            <User
-                                name={comment.user.username}
-                                description={`@${comment.user.username}`}
-                                avatarProps={{
-                                    src: `https://i.pravatar.cc/150?u=${comment.user.id}`,
-                                    size: "sm",
-                                }}
-                                className="flex-shrink-0"
-                            />
+                            <div className="flex flex-shrink-0 items-center gap-2.5">
+                                <Avatar size="sm">
+                                    <Avatar.Image
+                                        alt={comment.user.username}
+                                        src={`https://i.pravatar.cc/150?u=${comment.user.id}`}
+                                    />
+                                    <Avatar.Fallback>
+                                        {comment.user.username
+                                            .slice(0, 2)
+                                            .toUpperCase()}
+                                    </Avatar.Fallback>
+                                </Avatar>
+                                <div className="flex flex-col">
+                                    <span className="text-foreground text-sm font-medium leading-tight">
+                                        {comment.user.username}
+                                    </span>
+                                    <span className="text-muted text-xs">
+                                        @{comment.user.username}
+                                    </span>
+                                </div>
+                            </div>
                             <div className="min-w-0 flex-1">
                                 <p className="line-clamp-2 text-sm text-gray-600 italic dark:text-gray-300">
                                     "{comment.body}"

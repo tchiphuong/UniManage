@@ -7,7 +7,6 @@ import {
     XMarkIcon,
 } from "@heroicons/react/24/outline";
 import { StarIcon as StarIconSolid } from "@heroicons/react/24/solid";
-import { Dropdown } from "@heroui/react";
 import Cookies from "js-cookie";
 import { useLocale, useTranslations } from "next-intl";
 import React, {
@@ -23,7 +22,7 @@ import { useNavbarContext } from "@/contexts/navbar-context";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useNavbar } from "@/services/navbar.service";
 import { NavbarItem } from "@/types";
-import { GroupIcon } from "@/components/common";
+import { Dropdown, GroupIcon } from "@/components/common";
 
 // Menu data with translation keys - organized by groups
 // Menu data is now fetched from API via useMenu hook

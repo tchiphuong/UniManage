@@ -1,7 +1,8 @@
 "use client";
 
-import { Card } from "@heroui/react";
 import { useTranslations } from "next-intl";
+
+import { Card } from "@/components/common";
 
 import { StatsCard } from "./components";
 import { RecentOrders } from "./components/recent-orders";

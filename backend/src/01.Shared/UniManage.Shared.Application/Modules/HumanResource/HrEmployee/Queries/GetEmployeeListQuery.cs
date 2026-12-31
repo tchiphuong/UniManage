@@ -1,148 +1,184 @@
-using System.Text;
+namespace UniManage.Shared.Application.Modules.HrEmployee.Queries;
 
-namespace UniManage.Shared.Application.Modules.HrEmployee.Queries
+#region Query
+
+/// <summary>
+/// Query to get paginated list of employees with filters.
+/// </summary>
+public sealed class GetEmployeeListQuery : BaseListQuery, IRequest<PagedResponse<GetEmployeeListQuery.Response>>, ILoggableCommand
 {
-
-
+    /// <summary>
+    /// Gets the optional department code filter.
+    /// </summary>
+    public string? DepartmentCode { get; init; }
 
     /// <summary>
-    /// Query to get paginated list of employees
+    /// Gets the optional position code filter.
     /// </summary>
-    #region Query
+    public string? PositionCode { get; init; }
 
     /// <summary>
-    /// Query to get paginated list of employees
+    /// Represents an employee list item response.
     /// </summary>
-    public sealed class GetEmployeeListQuery : BaseListQuery, IRequest<ApiResponse<PagedResult<GetEmployeeListQuery.Response>>>
+    public sealed record Response
     {
-        public string? DepartmentCode { get; init; }
-        public string? PositionCode { get; init; }
-        public byte? Status { get; init; }
+        /// <summary>
+        /// Gets or sets the employee code.
+        /// </summary>
+        public string EmployeeCode { get; set; } = default!;
 
-        public sealed record Response
-        {
-            public string EmployeeCode { get; set; } = default!;
-            public string FullName { get; set; } = default!;
-            public string? Email { get; set; }
-            public string? PhoneNumber { get; set; }
-            public string? DepartmentCode { get; set; }
-            public string? DepartmentName { get; set; }
-            public string? PositionCode { get; set; }
-            public string? PositionName { get; set; }
-            public byte Status { get; set; }
-            public DateTime CreatedAt { get; set; }
-        }
+        /// <summary>
+        /// Gets or sets the employee's full name.
+        /// </summary>
+        public string FullName { get; set; } = default!;
+
+        /// <summary>
+        /// Gets or sets the employee's email address.
+        /// </summary>
+        public string? Email { get; set; }
+
+        /// <summary>
+        /// Gets or sets the employee's phone number.
+        /// </summary>
+        public string? PhoneNumber { get; set; }
+
+        /// <summary>
+        /// Gets or sets the department code.
+        /// </summary>
+        public string? DepartmentCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets the localized department name.
+        /// </summary>
+        public string? DepartmentName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the position code.
+        /// </summary>
+        public string? PositionCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets the localized position name.
+        /// </summary>
+        public string? PositionName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the creation timestamp.
+        /// </summary>
+        public DateTime CreatedAt { get; set; }
     }
+}
 
-    #endregion
+#endregion
 
-    #region Validator
+#region Handler
 
+/// <summary>
+/// Handler for GetEmployeeListQuery using EF Core.
+/// </summary>
+public sealed class GetEmployeeListQueryHandler : IRequestHandler<GetEmployeeListQuery, PagedResponse<GetEmployeeListQuery.Response>>
+{
     /// <summary>
-    /// Validator for ListEmployeesQuery
+    /// Handles retrieving a paginated list of employees.
     /// </summary>
-    /// <summary>
-    /// Validator for ListEmployeesQuery
-    /// </summary>
-    public sealed class GetEmployeeListQueryValidator : AbstractValidator<GetEmployeeListQuery>
+    public async Task<PagedResponse<GetEmployeeListQuery.Response>> Handle(GetEmployeeListQuery request, CancellationToken cancellationToken)
     {
-        public GetEmployeeListQueryValidator()
+        using (var dbContext = new DbContext())
         {
-            RuleFor(x => x.PageIndex)
-                .GreaterThan(0).WithMessage(string.Format(CoreResource.validation_invalidFormat, CoreResource.lbl_pageIndex));
-
-            RuleFor(x => x.PageSize)
-                .InclusiveBetween(1, 100).WithMessage(string.Format(CoreResource.validation_maxLength, CoreResource.lbl_pageSize, 100));
-
-            RuleFor(x => x.Status)
-                .InclusiveBetween((byte)0, (byte)1).When(x => x.Status.HasValue)
-                .WithMessage(string.Format(CoreResource.validation_invalidStatus, CoreResource.lbl_status));
-        }
-    }
-
-    #endregion
-
-    #region Handler
-
-    /// <summary>
-    /// Handler for ListEmployeesQuery
-    /// </summary>
-    public sealed class GetEmployeeListQueryHandler : IRequestHandler<GetEmployeeListQuery, ApiResponse<PagedResult<GetEmployeeListQuery.Response>>>
-    {
-        public async Task<ApiResponse<PagedResult<GetEmployeeListQuery.Response>>> Handle(GetEmployeeListQuery request, CancellationToken cancellationToken)
-        {
-            // X?c d?nh c?t da ng?n ng? cho t?n ph?ng ban v? ch?c v?
-            var suffix = TranslateHelper.GetLanguageSuffix(request.HeaderInfo?.Language);
-            var deptNameCol = $"d.Name{suffix}";
-            var posNameCol = $"p.Name{suffix}";
-
-            // Initialize log data
-            ApiLogModel logData = new ApiLogModel(request.HeaderInfo);
-            logData.Parameter = new List<LogParamModel>
-        {
-            new(nameof(request.Keyword), request.Keyword),
-            new(nameof(request.DepartmentCode), request.DepartmentCode),
-            new(nameof(request.PositionCode), request.PositionCode)
-        };
-
-            using (DbContext dbContext = new DbContext())
+            try
             {
-                try
-                {
-                    var query = new StringBuilder();
-                    query.AppendLine($@"SELECT 
-                                        e.EmployeeCode     AS {nameof(GetEmployeeListQuery.Response.EmployeeCode)},
-                                        e.FullName         AS {nameof(GetEmployeeListQuery.Response.FullName)},
-                                        e.Email            AS {nameof(GetEmployeeListQuery.Response.Email)},
-                                        e.PhoneNumber      AS {nameof(GetEmployeeListQuery.Response.PhoneNumber)},
-                                        e.DepartmentCode   AS {nameof(GetEmployeeListQuery.Response.DepartmentCode)},
-                                        {deptNameCol}      AS {nameof(GetEmployeeListQuery.Response.DepartmentName)},
-                                        e.PositionCode     AS {nameof(GetEmployeeListQuery.Response.PositionCode)},
-                                        {posNameCol}      AS {nameof(GetEmployeeListQuery.Response.PositionName)},
-                                        e.Status           AS {nameof(GetEmployeeListQuery.Response.Status)},
-                                        e.CreatedAt        AS {nameof(GetEmployeeListQuery.Response.CreatedAt)}
-                                    FROM HrEmployees e
-                                    LEFT JOIN HrDepartments d ON e.DepartmentCode = d.Code
-                                    LEFT JOIN HrPositions p ON e.PositionCode = p.Code
-                                    WHERE 1 = 1");
+                var query = dbContext.Set<HrEmployees>()
+                    .AsNoTracking()
+                    .WhereIf(!string.IsNullOrEmpty(request.DepartmentCode), e => e.DepartmentCode == request.DepartmentCode)
+                    .WhereIf(!string.IsNullOrEmpty(request.PositionCode), e => e.PositionCode == request.PositionCode)
+                    .WhereKeyword(request.Keyword, e => e.EmployeeCode, e => e.FullName, e => e.Email, e => e.PhoneNumber);
 
-                    if (!string.IsNullOrEmpty(request.DepartmentCode))
+                var totalItems = await query.CountAsync(cancellationToken);
+
+                var isDesc = request.SortDirection == SortDirection.Desc;
+                query = (request.SortBy?.ToLowerInvariant()) switch
+                {
+                    "employeecode" => isDesc ? query.OrderByDescending(e => e.EmployeeCode) : query.OrderBy(e => e.EmployeeCode),
+                    "fullname" => isDesc ? query.OrderByDescending(e => e.FullName) : query.OrderBy(e => e.FullName),
+                    "email" => isDesc ? query.OrderByDescending(e => e.Email) : query.OrderBy(e => e.Email),
+                    "departmentcode" => isDesc ? query.OrderByDescending(e => e.DepartmentCode) : query.OrderBy(e => e.DepartmentCode),
+                    "positioncode" => isDesc ? query.OrderByDescending(e => e.PositionCode) : query.OrderBy(e => e.PositionCode),
+                    "createdat" => isDesc ? query.OrderByDescending(e => e.CreatedAt) : query.OrderBy(e => e.CreatedAt),
+                    _ => query.OrderBy(e => e.EmployeeCode)
+                };
+
+                var items = await query
+                    .Skip(request.Offset)
+                    .Take(request.PageSize)
+                    .ToListAsync(cancellationToken);
+
+                var departmentCodes = items
+                    .Where(e => !string.IsNullOrEmpty(e.DepartmentCode))
+                    .Select(e => e.DepartmentCode)
+                    .Distinct()
+                    .ToList();
+
+                var positionCodes = items
+                    .Where(e => !string.IsNullOrEmpty(e.PositionCode))
+                    .Select(e => e.PositionCode)
+                    .Distinct()
+                    .ToList();
+
+                var language = request.HeaderInfo?.Language;
+
+                var departmentMap = departmentCodes.Count > 0
+                    ? (await dbContext.Set<HrDepartments>()
+                        .AsNoTracking()
+                        .Where(d => departmentCodes.Contains(d.Code))
+                        .ToListAsync(cancellationToken))
+                        .ToDictionary(d => d.Code, d => d.GetLocalizedName(language))
+                    : new Dictionary<string, string>();
+
+                var positionMap = positionCodes.Count > 0
+                    ? (await dbContext.Set<HrPositions>()
+                        .AsNoTracking()
+                        .Where(p => positionCodes.Contains(p.Code))
+                        .ToListAsync(cancellationToken))
+                        .ToDictionary(p => p.Code, p => p.GetLocalizedName(language))
+                    : new Dictionary<string, string>();
+
+                var mappedItems = items.Select(e => new GetEmployeeListQuery.Response
+                {
+                    EmployeeCode = e.EmployeeCode,
+                    FullName = e.FullName,
+                    Email = e.Email,
+                    PhoneNumber = e.PhoneNumber,
+                    DepartmentCode = e.DepartmentCode,
+                    DepartmentName = !string.IsNullOrEmpty(e.DepartmentCode) && departmentMap.TryGetValue(e.DepartmentCode, out var deptName)
+                        ? deptName
+                        : null,
+                    PositionCode = e.PositionCode,
+                    PositionName = !string.IsNullOrEmpty(e.PositionCode) && positionMap.TryGetValue(e.PositionCode, out var posName)
+                        ? posName
+                        : null,
+                    CreatedAt = e.CreatedAt
+                }).ToList();
+
+                var result = new PagedResult<GetEmployeeListQuery.Response>
+                {
+                    Items = mappedItems,
+                    Paging = new PagingInfo
                     {
-                        query.AppendLine("AND e.DepartmentCode = @DepartmentCode");
+                        PageIndex = request.PageIndex,
+                        PageSize = request.PageSize,
+                        TotalItems = totalItems
                     }
+                };
 
-                    if (!string.IsNullOrEmpty(request.PositionCode))
-                    {
-                        query.AppendLine("AND e.PositionCode = @PositionCode");
-                    }
-
-                    var result = await dbContext.QueryPagingAsync<GetEmployeeListQuery.Response>(query, request);
-
-                    var response = ResponseHelper.Success(result, string.Format(CoreResource.common_listSuccess, CoreResource.entity_employee));
-
-                    logData.Result = result;
-                    logData.ReturnCode = response.ReturnCode;
-                    logData.Message = response.Message;
-
-                    return response;
-                }
-                catch (Exception ex)
-                {
-                    logData.Message = ex.Message;
-                    logData.IsException = true;
-                    logData.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
-
-                    return ResponseHelper.Error<PagedResult<GetEmployeeListQuery.Response>>(CoreResource.common_error);
-                }
-                finally
-                {
-                    UniLogManager.WriteApiLog(logData);
-                }
+                return ResponseHelper.PagedSuccess(result, string.Format(CoreResource.common_listSuccess, CoreResource.entity_employee));
+            }
+            catch (Exception ex)
+            {
+                UniLogger.Error($"Error retrieving employee list: {ex.Message}", ex);
+                return ResponseHelper.PagedError<GetEmployeeListQuery.Response>(CoreResource.common_error);
             }
         }
     }
-
-    #endregion
-
-
 }
+
+#endregion

@@ -2,7 +2,7 @@
 
 import { ChartPieIcon } from "@heroicons/react/24/outline";
 import { useTheme } from "next-themes";
-import { useTranslation } from "react-i18next";
+import { useTranslations } from "next-intl";
 import {
     Cell,
     Legend,
@@ -51,7 +51,7 @@ const renderCustomLabel = ({
 };
 
 export function RevenueChart({ data }: RevenueChartProps) {
-    const { t } = useTranslation();
+    const t = useTranslations();
     const { resolvedTheme } = useTheme();
     const darkMode = resolvedTheme === "dark";
 

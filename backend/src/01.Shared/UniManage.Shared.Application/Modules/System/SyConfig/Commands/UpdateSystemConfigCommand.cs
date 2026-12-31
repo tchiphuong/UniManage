@@ -1,80 +1,66 @@
-﻿using FluentValidation;
-using MediatR;
+﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
+using UniManage.Shared.Infrastructure.Database;
+using UniManage.Shared.Infrastructure.Logging;
+using UniManage.Shared.Infrastructure.Utilities;
 using UniManage.Shared.Resource;
 
-namespace UniManage.Shared.Application.Modules.SyConfig.Commands
+namespace UniManage.Shared.Application.Modules.SyConfig.Commands;
+
+#region Command
+
+/// <summary>
+/// Command to update a system configuration value by UUID
+/// </summary>
+public sealed class UpdateSystemConfigCommand : BaseCommand, IRequest<ApiResponse<bool>>, ILoggableCommand
 {
-    #region Command
+    /// <summary>
+    /// Unique identifier of the configuration record
+    /// </summary>
+    public Guid Uuid { get; set; }
 
-    public sealed class UpdateSystemConfigCommand : BaseCommand, IRequest<ApiResponse<bool>>
+    /// <summary>
+    /// New configuration value
+    /// </summary>
+    public string? ConfigValue { get; init; }
+}
+
+#endregion
+
+#region Handler
+
+/// <summary>
+/// Handler for updating a system configuration value
+/// </summary>
+public sealed class UpdateSystemConfigCommandHandler : IRequestHandler<UpdateSystemConfigCommand, ApiResponse<bool>>
+{
+    /// <summary>
+    /// Executes the update operation for a system configuration
+    /// </summary>
+    public async Task<ApiResponse<bool>> Handle(UpdateSystemConfigCommand request, CancellationToken cancellationToken)
     {
-        public Guid Uuid { get; set; }
-        public string? ConfigValue { get; init; }
-    }
-
-    #endregion
-
-    #region Validator
-
-    public sealed class UpdateSystemConfigValidator : AbstractValidator<UpdateSystemConfigCommand>
-    {
-        public UpdateSystemConfigValidator()
+        using (var dbContext = new DbContext(openTransaction: true))
         {
-            RuleFor(x => x.Uuid)
-                .NotEmpty()
-                .WithMessage(string.Format(CoreResource.validation_required, "Uuid"));
-        }
-    }
-
-    #endregion
-
-    #region Handler
-
-    public sealed class UpdateSystemConfigCommandHandler : IRequestHandler<UpdateSystemConfigCommand, ApiResponse<bool>>
-    {
-        public async Task<ApiResponse<bool>> Handle(UpdateSystemConfigCommand request, CancellationToken cancellationToken)
-        {
-            var log = new ApiLogModel(request.HeaderInfo)
-            {
-                Parameters = new List<LogParamModel>
-                {
-                    new(nameof(request.Uuid), request.Uuid.ToString()),
-                    new(nameof(request.ConfigValue), request.ConfigValue)
-                }
-            };
-
             try
             {
-                using var dbContext = new DbContext(openTransaction: true);
-
                 var config = await dbContext.Set<SyConfigs>()
                     .FirstOrDefaultAsync(x => x.Uuid == request.Uuid, cancellationToken);
 
                 if (config == null)
                 {
-                    var notFoundResponse = ResponseHelper.NotFound<bool>(string.Format(CoreResource.common_notFound, CoreResource.lbl_config));
-                    log.Message = notFoundResponse.Message;
-                    log.ReturnCode = notFoundResponse.ReturnCode;
-                    return notFoundResponse;
+                    return ResponseHelper.NotFound<bool>(string.Format(CoreResource.common_notFound, CoreResource.lbl_config));
                 }
 
-                // Validate Data Type
+                // Validate configuration value against its declared data type
                 if (config.DataType == "BOOL" && request.ConfigValue != "true" && request.ConfigValue != "false")
                 {
-                    var errorResponse = ResponseHelper.Error<bool>(string.Format(CoreResource.validation_invalidFormat, CoreResource.lbl_configValue));
-                    log.Message = errorResponse.Message;
-                    log.ReturnCode = errorResponse.ReturnCode;
-                    return errorResponse;
+                    return ResponseHelper.Error<bool>(CoreResource.validation_invalidFormat);
                 }
 
                 if (config.DataType == "INT" && !int.TryParse(request.ConfigValue, out _))
                 {
-                    var errorResponse = ResponseHelper.Error<bool>(string.Format(CoreResource.validation_invalidFormat, CoreResource.lbl_configValue));
-                    log.Message = errorResponse.Message;
-                    log.ReturnCode = errorResponse.ReturnCode;
-                    return errorResponse;
+                    return ResponseHelper.Error<bool>(CoreResource.validation_invalidFormat);
                 }
 
                 config.ConfigValue = request.ConfigValue;
@@ -84,35 +70,16 @@ namespace UniManage.Shared.Application.Modules.SyConfig.Commands
                 await dbContext.SaveChangesAsync(cancellationToken);
                 await dbContext.CommitAsync();
 
-                var response = ResponseHelper.Success(true, string.Format(CoreResource.common_updateSuccess, CoreResource.lbl_config));
-
-                log.Result = response.Data;
-                log.Message = response.Message;
-                log.ReturnCode = response.ReturnCode;
-
-                return response;
+                return ResponseHelper.Success(true, string.Format(CoreResource.common_updateSuccess, CoreResource.lbl_config));
             }
             catch (Exception ex)
             {
-                log.IsException = true;
-                log.Message = ex.Message;
-                log.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
-                throw;
-            }
-            finally
-            {
-                UniLogManager.WriteApiLog(log);
+                await dbContext.RollbackAsync();
+                UniLogger.Error($"Error updating system config {request.Uuid}: {ex.Message}", ex);
+                return ResponseHelper.Error<bool>(CoreResource.common_error);
             }
         }
     }
-
-    #endregion
 }
 
-
-
-
-
-
-
-
+#endregion

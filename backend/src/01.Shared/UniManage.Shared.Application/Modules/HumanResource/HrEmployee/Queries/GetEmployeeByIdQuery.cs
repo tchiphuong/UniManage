@@ -1,55 +1,86 @@
-using FluentValidation;
-using MediatR;
-using UniManage.Shared.Infrastructure.Constant;
-using UniManage.Shared.Infrastructure.Database;
-using UniManage.Shared.Infrastructure.Logging;
-using UniManage.Shared.Infrastructure.Utilities;
-using UniManage.Shared.Resource;
-
 namespace UniManage.Shared.Application.Modules.HrEmployee.Queries;
 
 #region Query
 
 /// <summary>
-/// Query to get employee by id
+/// Query to get employee details by identifier.
 /// </summary>
-public sealed class GetEmployeeByIdQuery : BaseQuery, IRequest<ApiResponse<GetEmployeeByIdQuery.Response>>
+public sealed class GetEmployeeByIdQuery : BaseQuery, IRequest<ApiResponse<GetEmployeeByIdQuery.Response>>, ILoggableCommand
 {
+    /// <summary>
+    /// Gets the employee identifier.
+    /// </summary>
     public long Id { get; init; }
 
+    /// <summary>
+    /// Represents the detailed employee response payload.
+    /// </summary>
     public sealed record Response
     {
+        /// <summary>
+        /// Gets or sets the employee code.
+        /// </summary>
         public string EmployeeCode { get; set; } = default!;
+
+        /// <summary>
+        /// Gets or sets the employee's full name.
+        /// </summary>
         public string FullName { get; set; } = default!;
+
+        /// <summary>
+        /// Gets or sets the employee's email address.
+        /// </summary>
         public string? Email { get; set; }
+
+        /// <summary>
+        /// Gets or sets the employee's phone number.
+        /// </summary>
         public string? PhoneNumber { get; set; }
+
+        /// <summary>
+        /// Gets or sets the employee's date of birth.
+        /// </summary>
         public DateTime? BirthDate { get; set; }
+
+        /// <summary>
+        /// Gets or sets the employee's gender.
+        /// </summary>
         public string? Gender { get; set; }
+
+        /// <summary>
+        /// Gets or sets the employee's address.
+        /// </summary>
         public string? Address { get; set; }
+
+        /// <summary>
+        /// Gets or sets the department code.
+        /// </summary>
         public string? DepartmentCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets the localized department name.
+        /// </summary>
         public string? DepartmentName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the position code.
+        /// </summary>
         public string? PositionCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets the localized position name.
+        /// </summary>
         public string? PositionName { get; set; }
-        public DateTime? JoinDate { get; set; }
-        public byte Status { get; set; }
+
+        /// <summary>
+        /// Gets or sets the creation timestamp.
+        /// </summary>
         public DateTime CreatedAt { get; set; }
+
+        /// <summary>
+        /// Gets or sets the last update timestamp.
+        /// </summary>
         public DateTime? UpdatedAt { get; set; }
-    }
-}
-
-#endregion
-
-#region Validator
-
-/// <summary>
-/// Validator for GetEmployeeByIdQuery
-/// </summary>
-public sealed class GetEmployeeByIdQueryValidator : AbstractValidator<GetEmployeeByIdQuery>
-{
-    public GetEmployeeByIdQueryValidator()
-    {
-        RuleFor(x => x.Id)
-            .GreaterThan(0).WithMessage("Id must be greater than 0");
     }
 }
 
@@ -58,84 +89,74 @@ public sealed class GetEmployeeByIdQueryValidator : AbstractValidator<GetEmploye
 #region Handler
 
 /// <summary>
-/// Handler for GetEmployeeByIdQuery
+/// Handler for GetEmployeeByIdQuery using EF Core.
 /// </summary>
 public sealed class GetEmployeeByIdQueryHandler : IRequestHandler<GetEmployeeByIdQuery, ApiResponse<GetEmployeeByIdQuery.Response>>
 {
+    /// <summary>
+    /// Handles retrieving employee details by identifier.
+    /// </summary>
     public async Task<ApiResponse<GetEmployeeByIdQuery.Response>> Handle(GetEmployeeByIdQuery request, CancellationToken cancellationToken)
     {
-        ApiResponse<GetEmployeeByIdQuery.Response> response;
-
-        // Initialize log data
-        ApiLogModel logData = new ApiLogModel(request.HeaderInfo);
-        logData.Parameter = new List<LogParamModel>
-        {
-            new LogParamModel(nameof(request.Id), request.Id.ToString())
-        };
-
-        using (DbContext dbContext = new DbContext())
+        using (var dbContext = new DbContext())
         {
             try
             {
-                var query = $@"
-                    SELECT 
-                        e.EmployeeCode   AS {nameof(GetEmployeeByIdQuery.Response.EmployeeCode)},
-                        e.FullName       AS {nameof(GetEmployeeByIdQuery.Response.FullName)},
-                        e.Email          AS {nameof(GetEmployeeByIdQuery.Response.Email)},
-                        e.PhoneNumber    AS {nameof(GetEmployeeByIdQuery.Response.PhoneNumber)},
-                        e.BirthDate      AS {nameof(GetEmployeeByIdQuery.Response.BirthDate)},
-                        e.Gender         AS {nameof(GetEmployeeByIdQuery.Response.Gender)},
-                        e.Address        AS {nameof(GetEmployeeByIdQuery.Response.Address)},
-                        e.DepartmentCode AS {nameof(GetEmployeeByIdQuery.Response.DepartmentCode)},
-                        d.NameVi           AS {nameof(GetEmployeeByIdQuery.Response.DepartmentName)},
-                        e.PositionCode   AS {nameof(GetEmployeeByIdQuery.Response.PositionCode)},
-                        p.NameVi           AS {nameof(GetEmployeeByIdQuery.Response.PositionName)},
-                        e.JoinDate       AS {nameof(GetEmployeeByIdQuery.Response.JoinDate)},
-                        e.CreatedAt      AS {nameof(GetEmployeeByIdQuery.Response.CreatedAt)},
-                        e.UpdatedAt      AS {nameof(GetEmployeeByIdQuery.Response.UpdatedAt)}
-                    FROM HrEmployees e
-                    LEFT JOIN HrDepartments d ON e.DepartmentCode = d.Code
-                    LEFT JOIN HrPositions p ON e.PositionCode = p.PositionCode
-                    WHERE e.Id = @Id";
-
-                var employee = await dbContext.QueryFirstOrDefaultAsync<GetEmployeeByIdQuery.Response>(
-                    query,
-                    new { request.Id },
-                    cancellationToken);
+                var employee = await dbContext.Set<HrEmployees>()
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(e => e.Id == request.Id, cancellationToken);
 
                 if (employee == null)
                 {
-                    response = ResponseHelper.NotFound<GetEmployeeByIdQuery.Response>("Employee not found");
-                    logData.ReturnCode = response.ReturnCode;
+                    return ResponseHelper.NotFound<GetEmployeeByIdQuery.Response>(string.Format(CoreResource.common_notFound, CoreResource.entity_employee));
                 }
-                else
+
+                string? departmentName = null;
+                if (!string.IsNullOrEmpty(employee.DepartmentCode))
                 {
-                    response = ResponseHelper.Success(employee, string.Format(CoreResource.common_getSuccess, CoreResource.entity_employee));
-                    
-                    logData.Result = employee;
-                    logData.ReturnCode = response.ReturnCode;
-                    logData.Message = "Get employee by ID success";
+                    var dept = await dbContext.Set<HrDepartments>()
+                        .AsNoTracking()
+                        .FirstOrDefaultAsync(d => d.Code == employee.DepartmentCode, cancellationToken);
+
+                    departmentName = dept?.GetLocalizedName(request.HeaderInfo?.Language);
                 }
+
+                string? positionName = null;
+                if (!string.IsNullOrEmpty(employee.PositionCode))
+                {
+                    var pos = await dbContext.Set<HrPositions>()
+                        .AsNoTracking()
+                        .FirstOrDefaultAsync(p => p.Code == employee.PositionCode, cancellationToken);
+
+                    positionName = pos?.GetLocalizedName(request.HeaderInfo?.Language);
+                }
+
+                var responseData = new GetEmployeeByIdQuery.Response
+                {
+                    EmployeeCode = employee.EmployeeCode,
+                    FullName = employee.FullName,
+                    Email = employee.Email,
+                    PhoneNumber = employee.PhoneNumber,
+                    BirthDate = employee.DateOfBirth,
+                    Gender = employee.Gender,
+                    Address = employee.Address,
+                    DepartmentCode = employee.DepartmentCode,
+                    DepartmentName = departmentName,
+                    PositionCode = employee.PositionCode,
+                    PositionName = positionName,
+                    CreatedAt = employee.CreatedAt,
+                    UpdatedAt = employee.UpdatedAt
+                };
+
+                return ResponseHelper.Success(responseData, string.Format(CoreResource.common_getSuccess, CoreResource.entity_employee));
             }
             catch (Exception ex)
             {
-                logData.IsException = true;
-                logData.Message = ex.Message;
-                logData.ReturnCode = CoreApiReturnCode.ExceptionOccurred;
-                
-                response = ResponseHelper.Error<GetEmployeeByIdQuery.Response>(CoreResource.common_error);
+                UniLogger.Error($"Error retrieving employee {request.Id}: {ex.Message}", ex);
+                return ResponseHelper.Error<GetEmployeeByIdQuery.Response>(CoreResource.common_error);
             }
-            finally
-            {
-                UniLogManager.WriteApiLog(logData);
-            }
-
-            return response;
         }
     }
 }
 
 #endregion
-
-
-

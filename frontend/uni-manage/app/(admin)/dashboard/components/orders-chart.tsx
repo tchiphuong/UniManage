@@ -2,7 +2,7 @@
 
 import { ChartBarIcon } from "@heroicons/react/24/outline";
 import { useTheme } from "next-themes";
-import { useTranslation } from "react-i18next";
+import { useTranslations } from "next-intl";
 import {
     Bar,
     BarChart,
@@ -19,7 +19,7 @@ interface OrdersChartProps {
 }
 
 export function OrdersChart({ data }: OrdersChartProps) {
-    const { t } = useTranslation();
+    const t = useTranslations();
     const { resolvedTheme } = useTheme();
     const darkMode = resolvedTheme === "dark";
 

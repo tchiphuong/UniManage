@@ -1,11 +1,13 @@
+"use client";
+
 import {
     CheckCircleIcon,
     InformationCircleIcon,
     XCircleIcon,
 } from "@heroicons/react/24/outline";
-import { Button } from "@heroui/react";
-import { useTranslation } from "react-i18next";
+import { useTranslations } from "next-intl";
 
+import { Button } from "./button";
 import { Modal } from "./modal";
 
 interface AlertModalProps {
@@ -25,7 +27,7 @@ export function AlertModal({
     buttonText,
     type = "info",
 }: Readonly<AlertModalProps>) {
-    const { t } = useTranslation();
+    const t = useTranslations("common");
 
     const getIcon = () => {
         switch (type) {
@@ -65,12 +67,12 @@ export function AlertModal({
             title={
                 <div className="flex items-center gap-2">
                     {getIcon()}
-                    <span>{title || t("common.alert")}</span>
+                    <span>{title || t("alert")}</span>
                 </div>
             }
             footer={
                 <Button variant={getVariant()} onPress={onClose} fullWidth>
-                    {buttonText || t("common.ok")}
+                    {buttonText || t("ok")}
                 </Button>
             }
         >

@@ -27,10 +27,12 @@ description: Mandatory coding constraints for UniManage backend (.NET 9, CQRS, E
 
 ## 3. Base Class Inheritance (MANDATORY)
 
-- **Command** → `BaseCommand` (provides `HeaderInfo`).
-- **Query (single item)** → `BaseQuery` (provides `HeaderInfo`).
-- **Query (list/paged)** → `BaseListQuery` (provides `HeaderInfo` + `Keyword`, `PageIndex`, `PageSize`, `SortBy`, `SortDirection`).
-- **Controller** → `BaseController`. Must assign `command.HeaderInfo = HeaderInfo` before `_mediator.Send()`.
+- **Command** → `BaseCommand` (đã kế thừa `BaseModel` có `HeaderInfo [JsonIgnore]`, `ITransactionalCommand`, `ILoggableCommand` — không cần khai báo lặp).
+- **Query (single item)** → `BaseQuery` (đã kế thừa `BaseModel` và `ILoggableCommand`, có sẵn `HeaderInfo [JsonIgnore]`).
+- **Query (export / unpaged search & sort)** → `BaseExportQuery`.
+- **Query (list/paged)** → `BaseListQuery` (kế thừa `BaseExportQuery`, bổ sung `PageIndex`, `PageSize`, `Offset`).
+- **Command (import)** → `BaseImportCommand<T>`.
+- **Controller** → `BaseController`. (`HeaderInfoFilter` tự inject `HeaderInfo`; chỉ gán tay khi controller tự `new` object).
 
 ## 4. Automated Logging (ILoggableCommand)
 
@@ -61,7 +63,11 @@ description: Mandatory coding constraints for UniManage backend (.NET 9, CQRS, E
 
 - **EF Core**: Single entity CRUD, basic filters, `.Set<T>()` pattern.
 - **Dapper**: Complex joins, aggregations, performance-critical queries.
-- **Status values**: Use `CoreCommon.Value.{Type}.{Value}` constants. NEVER hardcode strings.
+- **Zero Hardcoding — 4 nhóm bắt buộc**:
+  - **Ngôn ngữ**: Cấm hardcode `"vi"`, `"en"`, `"vi-VN"`, `"en-US"` hay `isVi = lang != "en"`. Dùng `CultureInfo`, `LocalizationHelper` và `sy_languages`.
+  - **Câu thông báo**: Cấm hardcode text lỗi/thành công/label trong code. Bắt buộc lấy từ `CoreResource.*`.
+  - **Tên trường**: Cấm magic string (`"Code"`, `"Status"`, `"DataRowVersion"`...) trong validation, logging, sorting. Bắt buộc dùng `nameof(Entity.Property)`.
+  - **Giá trị biến / Enum / Options**: Cấm hardcode chuỗi trạng thái (`"active"`), policy (`"none"`, `"monthly"`...), data type (`"BOOL"`, `"INT"`...) hay magic number. Bắt buộc dùng `CoreCommon.Value.*` (từ `sy_commons`) hoặc `CoreConstant.*`.
 - **Validators**: Use EF Core `AnyAsync()` for existence checks, NOT raw SQL.
 - **Khớp 100% Schema CSDL thực tế (MANDATORY)**:
   - Mọi Command, Query, Model, Validator, Filter và Frontend Type **bắt buộc phải khớp 100% tên cột và kiểu dữ liệu với Database schema** (tra cứu trực tiếp trong `UniManage.Shared.Domain.Entities.Generated` hoặc file cấu hình `Configurations.Generated`).
@@ -107,3 +113,14 @@ description: Mandatory coding constraints for UniManage backend (.NET 9, CQRS, E
 - Guessing or fabricating API responses in evidence files without live execution.
 - `throw;` trong Handlers làm bung Unhandled Exception 500 ra ngoài Controller/Frontend.
 - Để lộ stack trace, chi tiết lỗi SQL hoặc raw exception message của hệ điều hành/database ra API response.
+
+## 10. Mobile & Multi-Client API Compatibility (MANDATORY)
+
+- **Backward Compatibility & Versioning (theo giai đoạn)**:
+  - **Pre-Release (hiện tại — chưa có user / bản mobile thật)**: Ưu tiên thiết kế API **sạch, gọn, chuẩn hóa và khớp 100% schema DB thật**; **không giữ field giả hoặc thừa** (như `JoinDate = null`, `Status = 0` khi bảng không có cột) để giả vờ tương thích ngược.
+  - **Post-Release (sau khi Go-Live v1.0 / phát hành Mobile app)**: Bắt buộc không xóa, đổi tên hoặc đổi kiểu dữ liệu field đang dùng trên `/api/v1/...`; mọi breaking change phải lên `/api/v2/...`, chỉ thêm field mới optional/nullable.
+- **Stateless Auth (Không phụ thuộc Cookie)**: Mọi endpoint dùng chung cho Web & Mobile phải xác thực bằng `Authorization: Bearer <JWT>` + Refresh Token flow (không bắt buộc cookie cho native app).
+- **Device & Context Headers chuẩn**: Tận dụng `HeaderInfoFilter` để nhận `Device-Id`, `Device-Type`, `App-Version`, `Session-Id`, `Accept-Language`, `X-Timezone-Offset`, `X-Correlation-Id`.
+- **Uniform camelCase Envelope**: Cả response thành công lẫn lỗi (`400`, `401`, `403`, `429`, `500`) đều trả đúng cấu trúc `ApiResponse<T>` / `PagedResponse<T>` với `camelCase` (`returnCode`, `message`, `data`, `errors`, `traceId`).
+- **UI-Agnostic & Localization**: Backend chỉ trả dữ liệu trung tính + nhãn đã localize theo `Accept-Language` (`GetLocalizedName`). Tuyệt đối không trả HTML, CSS class, hay chuỗi định dạng chỉ dành cho Web.
+- **Mobile Bandwidth & Timezone**: Mọi list API bắt buộc phân trang (`PagedResponse<T>`), tránh trả blob/field thừa không cần thiết; ngày giờ thống nhất định dạng ISO-8601 UTC.

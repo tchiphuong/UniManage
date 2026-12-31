@@ -1,9 +1,9 @@
 "use client";
 
 import { CheckIcon, XMarkIcon } from "@heroicons/react/24/outline";
-import { AlertDialog } from "@heroui/react";
 import { ReactNode } from "react";
 
+import { AlertDialog } from "./alert-dialog";
 import { Button } from "./button";
 
 export interface ConfirmModalProps {
@@ -59,7 +59,7 @@ export function ConfirmModal({
                         </AlertDialog.Heading>
                         <AlertDialog.CloseTrigger
                             className="text-default-400 hover:text-default-600 absolute top-4 right-4"
-                            onClick={onClose}
+                            onPress={onClose}
                         />
                     </AlertDialog.Header>
 

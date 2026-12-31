@@ -1,4 +1,4 @@
-import { Card } from "@heroui/react";
+import { Card } from "@/components/common";
 
 export interface StatItem {
     title: string;

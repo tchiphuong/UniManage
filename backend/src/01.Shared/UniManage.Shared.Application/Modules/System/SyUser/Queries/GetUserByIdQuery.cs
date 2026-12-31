@@ -66,7 +66,7 @@ namespace UniManage.Shared.Application.Modules.SyUser.Queries;
 
                 if (user == null)
                 {
-                    var notFoundResponse = ResponseHelper.NotFound<GetUserByIdQuery.Response>("User not found");
+                    var notFoundResponse = ResponseHelper.NotFound<GetUserByIdQuery.Response>(string.Format(CoreResource.common_notFound, CoreResource.entity_user));
                     return notFoundResponse;
                 }
 

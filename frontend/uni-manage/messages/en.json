@@ -868,6 +868,137 @@
                 "updateSuccess": "User updated successfully"
             },
             "title": "User Management"
+        },
+        "settings": {
+            "title": "System Settings",
+            "description": "Manage system configuration parameters and company profile information",
+            "tabs": {
+                "parameters": "System Parameters",
+                "company": "Company Profile"
+            },
+            "btn": {
+                "edit": "Edit",
+                "save": "Save Changes",
+                "cancel": "Cancel",
+                "refresh": "Refresh"
+            },
+            "fields": {
+                "configCode": "Config Code",
+                "configName": "Config Name",
+                "configValue": "Value",
+                "dataType": "Data Type",
+                "description": "Description",
+                "isSystem": "System Config",
+                "updatedBy": "Updated By",
+                "updatedAt": "Updated At",
+                "companyName": "Company Name",
+                "companyAddress": "Address",
+                "companyPhone": "Phone Number",
+                "companyEmail": "Email",
+                "companyTaxCode": "Tax Code",
+                "companyLogo": "Logo URL"
+            },
+            "ph": {
+                "search": "Search by config code or name...",
+                "configValue": "Enter configuration value...",
+                "companyName": "Enter company name...",
+                "companyAddress": "Enter company address...",
+                "companyPhone": "Enter phone number...",
+                "companyEmail": "Enter email address...",
+                "companyTaxCode": "Enter tax code...",
+                "companyLogo": "https://example.com/logo.png"
+            },
+            "lbl": {
+                "editModalTitle": "Edit Configuration Parameter",
+                "companySectionTitle": "Company Profile",
+                "companySectionDesc": "Organization identity details displayed on documents and reports",
+                "logoPreview": "Logo preview",
+                "systemBadge": "System",
+                "customBadge": "Custom",
+                "boolEnabled": "Enabled",
+                "boolDisabled": "Disabled",
+                "emptyValue": "Not set"
+            },
+            "filters": {
+                "dataType": "Data Type",
+                "allTypes": "All data types",
+                "typeString": "String (STRING)",
+                "typeInt": "Integer (INT)",
+                "typeBool": "Boolean (BOOL)",
+                "typeJson": "JSON"
+            },
+            "msg": {
+                "updateSuccess": "Configuration parameter updated successfully",
+                "companyUpdateSuccess": "Company profile updated successfully",
+                "invalidNumber": "Please enter a valid integer number",
+                "invalidJson": "Invalid JSON format",
+                "invalidEmail": "Invalid email address"
+            }
+        },
+        "numberingRules": {
+            "title": "Document Numbering Rules",
+            "description": "Configure prefixes, date formats, separators, and sequence reset policies for system documents",
+            "btn": {
+                "add": "Add Rule",
+                "edit": "Edit",
+                "delete": "Delete",
+                "save": "Save",
+                "cancel": "Cancel"
+            },
+            "fields": {
+                "ruleCode": "Rule Code",
+                "nameVi": "Rule Name (VI)",
+                "nameEn": "Rule Name (EN)",
+                "displayName": "Rule Name",
+                "prefix": "Prefix",
+                "dateFormat": "Date Format",
+                "separator": "Separator",
+                "sequenceLength": "Sequence Length",
+                "currentValue": "Current Value",
+                "resetPolicy": "Reset Policy",
+                "lastResetAt": "Last Reset At",
+                "status": "Status",
+                "sampleCode": "Sample Code",
+                "updatedAt": "Updated At"
+            },
+            "ph": {
+                "search": "Search by code, name, or prefix...",
+                "ruleCode": "e.g., PO, SO, INV...",
+                "nameVi": "Enter Vietnamese rule name...",
+                "nameEn": "Enter English rule name...",
+                "prefix": "e.g., PO, INV, EMP...",
+                "separator": "e.g., -, _, /",
+                "sequenceLength": "e.g., 4 or 6"
+            },
+            "lbl": {
+                "createTitle": "Create Numbering Rule",
+                "editTitle": "Edit Numbering Rule",
+                "livePreview": "Live Sample Preview",
+                "previewHint": "Sample code updates automatically as you edit the fields",
+                "noDateFormat": "No date format",
+                "noSeparator": "No separator"
+            },
+            "dateFormats": {
+                "none": "None",
+                "yyyy": "yyyy (Year)",
+                "yyyyMM": "yyyyMM (YearMonth)",
+                "yyyyMMdd": "yyyyMMdd (YearMonthDay)",
+                "yyMM": "yyMM (Short Year + Month)",
+                "yyMMdd": "yyMMdd (Short Year + MonthDay)"
+            },
+            "resetPolicies": {
+                "none": "Never",
+                "daily": "Daily",
+                "monthly": "Monthly",
+                "yearly": "Yearly"
+            },
+            "msg": {
+                "createSuccess": "Numbering rule created successfully",
+                "updateSuccess": "Numbering rule updated successfully",
+                "deleteSuccess": "Numbering rule deleted successfully",
+                "deleteConfirm": "Are you sure you want to delete this numbering rule?",
+                "invalidSequenceLength": "Sequence length must be between 1 and 12"
+            }
         }
     }
 }

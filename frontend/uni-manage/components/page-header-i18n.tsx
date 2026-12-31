@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@heroui/react";
+import { Button } from "@/components/common";
 
 import { LanguageSwitcher } from "./language-switcher";
 

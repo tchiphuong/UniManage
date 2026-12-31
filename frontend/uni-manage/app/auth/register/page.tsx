@@ -1,6 +1,13 @@
 "use client";
 
 import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import * as z from "zod";
+
+import { LanguageSwitcher } from "@/components";
 import {
     Button,
     Checkbox,
@@ -9,14 +16,7 @@ import {
     Input,
     Label,
     TextField,
-} from "@heroui/react";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useTranslations } from "next-intl";
-import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
-import * as z from "zod";
-
-import { LanguageSwitcher } from "@/components";
+} from "@/components/common";
 import { Link, useRouter } from "@/i18n/navigation";
 import { apiClient } from "@/lib";
 import { API_ENDPOINTS } from "@/lib/api-endpoints";

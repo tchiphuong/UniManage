@@ -7,7 +7,7 @@ import { useMemo } from "react";
 // Optional extra configuration you can pass to the toast
 type ToastOptions = {
     title?: string;
-    [key: string]: any;
+    [key: string]: unknown;
 };
 
 export const useAppToast = () => {

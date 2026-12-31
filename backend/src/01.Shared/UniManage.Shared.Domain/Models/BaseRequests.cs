@@ -39,20 +39,16 @@ namespace UniManage.Shared.Domain.Models
 
     /// <summary>
     /// Base class for single-item or condition-based queries (get by id, get by code, check exists, combobox...)
-    /// Only provides HeaderInfo for logging context
+    /// Inherits HeaderInfo (JsonIgnore) from BaseModel and enables automatic logging via LoggingBehavior
     /// </summary>
-    public abstract class BaseQuery
+    public abstract class BaseQuery : BaseModel, ILoggableCommand
     {
-        /// <summary>
-        /// Request header information for logging
-        /// </summary>
-        public HeaderInfo HeaderInfo { get; set; } = new();
     }
 
     /// <summary>
-    /// Base class for list/paged queries providing pagination, search, and sort properties
+    /// Base class for export queries providing search and sort properties without pagination
     /// </summary>
-    public abstract class BaseListQuery : BaseQuery
+    public abstract class BaseExportQuery : BaseQuery
     {
         /// <summary>
         /// Optional keyword for searching
@@ -65,6 +61,22 @@ namespace UniManage.Shared.Domain.Models
         /// </summary>
         public string? SearchFields { get; set; }
 
+        /// <summary>
+        /// Sort field
+        /// </summary>
+        public string? SortBy { get; set; }
+
+        /// <summary>
+        /// Sort direction (Asc/Desc)
+        /// </summary>
+        public SortDirection? SortDirection { get; set; }
+    }
+
+    /// <summary>
+    /// Base class for list/paged queries extending BaseExportQuery with pagination properties
+    /// </summary>
+    public abstract class BaseListQuery : BaseExportQuery
+    {
         /// <summary>
         /// Page number, starting from 1
         /// </summary>
@@ -79,27 +91,6 @@ namespace UniManage.Shared.Domain.Models
         /// Calculated offset for pagination (skip count)
         /// </summary>
         public int Offset => (PageIndex - 1) * PageSize;
-
-        /// <summary>
-        /// Sort field
-        /// </summary>
-        public string? SortBy { get; set; }
-
-        /// <summary>
-        /// Sort direction (Asc/Desc)
-        /// </summary>
-        public SortDirection? SortDirection { get; set; }
-    }
-
-    /// <summary>
-    /// Base class for export queries providing search and sort properties without pagination
-    /// </summary>
-    public abstract class BaseExportQuery : BaseQuery
-    {
-        public string? Keyword { get; set; }
-        public string? SearchFields { get; set; }
-        public string? SortBy { get; set; }
-        public SortDirection? SortDirection { get; set; }
     }
 
     /// <summary>

@@ -36,7 +36,7 @@ namespace UniManage.Shared.Application.Modules.MsCountry.Commands
             RuleFor(x => x.Codes)
                 .NotEmpty().WithMessage(CoreResource.validation_required)
                 .Must(codes => codes.All(c => !string.IsNullOrEmpty(c)))
-                .WithMessage("All codes must be non-empty");
+                .WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_code));
         }
     }
 

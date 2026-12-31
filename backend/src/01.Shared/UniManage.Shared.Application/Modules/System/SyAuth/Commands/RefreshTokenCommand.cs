@@ -38,7 +38,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
         public RefreshTokenCommandValidator()
         {
             RuleFor(x => x.RefreshToken)
-                .NotEmpty().WithMessage("Refresh token is required");
+                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, nameof(RefreshTokenCommand.RefreshToken)));
         }
     }
 
@@ -70,7 +70,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Commands
 
                 if (!success || tokenData == null)
                 {
-                    var errorResponse = ResponseHelper.Error<RefreshTokenCommand.Response>("Invalid or expired refresh token");
+                    var errorResponse = ResponseHelper.Error<RefreshTokenCommand.Response>(CoreResource.common_unauthorized);
                     return errorResponse;
                 }
 

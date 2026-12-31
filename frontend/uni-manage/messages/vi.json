@@ -868,6 +868,137 @@
                 "updatePermissionsSuccess": "Cập nhật phân quyền vai trò thành công",
                 "updateSuccess": "Cập nhật vai trò thành công"
             }
+        },
+        "settings": {
+            "title": "Cài đặt hệ thống",
+            "description": "Quản lý tham số cấu hình hệ thống và thông tin hồ sơ công ty",
+            "tabs": {
+                "parameters": "Tham số hệ thống",
+                "company": "Thông tin công ty"
+            },
+            "btn": {
+                "edit": "Chỉnh sửa",
+                "save": "Lưu thay đổi",
+                "cancel": "Hủy",
+                "refresh": "Làm mới"
+            },
+            "fields": {
+                "configCode": "Mã tham số",
+                "configName": "Tên tham số",
+                "configValue": "Giá trị",
+                "dataType": "Kiểu dữ liệu",
+                "description": "Mô tả",
+                "isSystem": "Tham số hệ thống",
+                "updatedBy": "Người cập nhật",
+                "updatedAt": "Cập nhật lúc",
+                "companyName": "Tên công ty",
+                "companyAddress": "Địa chỉ",
+                "companyPhone": "Số điện thoại",
+                "companyEmail": "Email",
+                "companyTaxCode": "Mã số thuế",
+                "companyLogo": "Đường dẫn logo"
+            },
+            "ph": {
+                "search": "Tìm theo mã hoặc tên tham số...",
+                "configValue": "Nhập giá trị cấu hình...",
+                "companyName": "Nhập tên công ty...",
+                "companyAddress": "Nhập địa chỉ công ty...",
+                "companyPhone": "Nhập số điện thoại...",
+                "companyEmail": "Nhập địa chỉ email...",
+                "companyTaxCode": "Nhập mã số thuế...",
+                "companyLogo": "https://example.com/logo.png"
+            },
+            "lbl": {
+                "editModalTitle": "Chỉnh sửa tham số cấu hình",
+                "companySectionTitle": "Hồ sơ công ty",
+                "companySectionDesc": "Thông tin định danh doanh nghiệp hiển thị trên chứng từ và báo cáo",
+                "logoPreview": "Xem trước logo",
+                "systemBadge": "Hệ thống",
+                "customBadge": "Tùy chỉnh",
+                "boolEnabled": "Bật",
+                "boolDisabled": "Tắt",
+                "emptyValue": "Chưa thiết lập"
+            },
+            "filters": {
+                "dataType": "Kiểu dữ liệu",
+                "allTypes": "Tất cả kiểu dữ liệu",
+                "typeString": "Chuỗi (STRING)",
+                "typeInt": "Số nguyên (INT)",
+                "typeBool": "Logic (BOOL)",
+                "typeJson": "JSON"
+            },
+            "msg": {
+                "updateSuccess": "Cập nhật tham số cấu hình thành công",
+                "companyUpdateSuccess": "Cập nhật thông tin công ty thành công",
+                "invalidNumber": "Vui lòng nhập một số nguyên hợp lệ",
+                "invalidJson": "Nội dung JSON không hợp lệ",
+                "invalidEmail": "Địa chỉ email không hợp lệ"
+            }
+        },
+        "numberingRules": {
+            "title": "Quy tắc sinh mã tự động",
+            "description": "Thiết lập định dạng tiền tố, ngày tháng, ký tự ngăn cách và chính sách đặt lại số thứ tự cho chứng từ",
+            "btn": {
+                "add": "Thêm quy tắc",
+                "edit": "Chỉnh sửa",
+                "delete": "Xóa",
+                "save": "Lưu",
+                "cancel": "Hủy"
+            },
+            "fields": {
+                "ruleCode": "Mã quy tắc",
+                "nameVi": "Tên quy tắc (VI)",
+                "nameEn": "Tên quy tắc (EN)",
+                "displayName": "Tên quy tắc",
+                "prefix": "Tiền tố",
+                "dateFormat": "Định dạng ngày",
+                "separator": "Ký tự ngăn cách",
+                "sequenceLength": "Độ dài số thứ tự",
+                "currentValue": "Giá trị hiện tại",
+                "resetPolicy": "Chính sách reset",
+                "lastResetAt": "Reset gần nhất",
+                "status": "Trạng thái",
+                "sampleCode": "Mã mẫu",
+                "updatedAt": "Cập nhật lúc"
+            },
+            "ph": {
+                "search": "Tìm theo mã, tên hoặc tiền tố...",
+                "ruleCode": "VD: PO, SO, INV...",
+                "nameVi": "Nhập tên quy tắc tiếng Việt...",
+                "nameEn": "Nhập tên quy tắc tiếng Anh...",
+                "prefix": "VD: PO, HD, NV...",
+                "separator": "VD: -, _, /",
+                "sequenceLength": "VD: 4 hoặc 6"
+            },
+            "lbl": {
+                "createTitle": "Thêm quy tắc sinh mã",
+                "editTitle": "Chỉnh sửa quy tắc sinh mã",
+                "livePreview": "Xem trước mã mẫu",
+                "previewHint": "Mã mẫu tự động cập nhật theo thông số đã nhập",
+                "noDateFormat": "Không dùng ngày tháng",
+                "noSeparator": "Không dùng ký tự ngăn cách"
+            },
+            "dateFormats": {
+                "none": "Không dùng",
+                "yyyy": "yyyy (Năm)",
+                "yyyyMM": "yyyyMM (NămTháng)",
+                "yyyyMMdd": "yyyyMMdd (NămThángNgày)",
+                "yyMM": "yyMM (Năm ngắn + Tháng)",
+                "yyMMdd": "yyMMdd (Năm ngắn + ThángNgày)"
+            },
+            "resetPolicies": {
+                "none": "Không đặt lại",
+                "daily": "Hàng ngày",
+                "monthly": "Hàng tháng",
+                "yearly": "Hàng năm"
+            },
+            "msg": {
+                "createSuccess": "Tạo quy tắc sinh mã thành công",
+                "updateSuccess": "Cập nhật quy tắc sinh mã thành công",
+                "deleteSuccess": "Xóa quy tắc sinh mã thành công",
+                "deleteConfirm": "Anh có chắc muốn xóa quy tắc sinh mã này không?",
+                "invalidSequenceLength": "Độ dài số thứ tự phải nằm trong khoảng từ 1 đến 12"
+            }
         }
     }
 }

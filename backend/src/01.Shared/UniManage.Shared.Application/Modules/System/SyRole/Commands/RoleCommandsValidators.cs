@@ -143,7 +143,7 @@ namespace UniManage.Shared.Application.Modules.SyRole.Commands;
 
             RuleFor(x => x.RoleCodes)
                 .MustAsync(async (codes, cancel) => !await RoleValidatorHelper.IsAnyRoleInUseAsync(codes))
-                .WithMessage("One or more roles are assigned to users and cannot be deleted");
+                .WithMessage(CoreResource.validation_invalidRole);
         }
     }
 

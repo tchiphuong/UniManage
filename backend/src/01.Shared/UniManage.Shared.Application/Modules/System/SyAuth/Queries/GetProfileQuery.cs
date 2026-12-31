@@ -82,7 +82,7 @@ namespace UniManage.Shared.Application.Modules.SyAuth.Queries
                         return notFound;
                     }
 
-                    var response = ResponseHelper.Success(profile, "Success");
+                    var response = ResponseHelper.Success(profile, CoreResource.common_getSuccess);
                     log.ReturnCode = response.ReturnCode;
                     return response;
                 }

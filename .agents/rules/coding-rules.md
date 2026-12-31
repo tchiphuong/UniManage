@@ -54,10 +54,18 @@ description: Universal coding standards, AI communication persona, evidence veri
 - Inline comments (`//`) may use Vietnamese for quick notes, but doc comments are always English.
 - Reason: Doc comments are consumed by IDE tooltips, generated documentation, and future contributors — English ensures universal readability.
 
+### Zero Hardcoding — 4 Nhóm Bắt Buộc (Mandatory)
+
+- **Ngôn ngữ**: Cấm hardcode `"vi"`, `"en"`, `"vi-VN"`, `"en-US"` hay map tĩnh `{ vi: ..., en: ... }`. Dùng `useLocale()` + `Intl.Locale` (`resolveAcceptLanguage`) và `sy_languages`.
+- **Câu thông báo**: Cấm hardcode text UI, label, placeholder, toast hay thông báo lỗi. Bắt buộc dùng `useTranslations()` từ `messages/*.json`.
+- **Tên trường**: Cấm magic string tên field rời rạc khi map/sort/validate. Bám sát type-safe key từ TypeScript interface (`types/`) khớp DTO Backend.
+- **Giá trị biến / Enum / Options**: Cấm hardcode mảng `*_OPTIONS`, status string, default config, URL, mock data hay credentials. Tải động từ Backend (`/api/v1/commons?type=...`, `/combobox`) hoặc `appConfig` / `process.env`.
+
 ### Combobox & Select Data Loading Rules (Mandatory)
 
-- Tất cả dữ liệu cho **Combobox (CBB), Dropdown, Select** trong form và bộ lọc **bắt buộc phải được tải động từ API của Backend** (ví dụ: `/api/v1/{entity}/combobox`).
-- Tuyệt đối **không hardcode** danh sách option tĩnh trong frontend.
+- **Zero Hardcoding**: Tuyệt đối **cấm hardcode** mảng option tĩnh (`const *_OPTIONS = [...]`), mock data, URL, text hiển thị, locale tĩnh (`"vi-VN"`, `"en-US"`), hoặc credential trong code.
+- Tất cả dữ liệu cho **Combobox (CBB), Dropdown, Select** trong form và bộ lọc (kể cả `status`, `resetPolicy`, `dataType`...) **bắt buộc phải được tải động từ API của Backend** (ví dụ: `/api/v1/commons?type=...` hoặc `/api/v1/{entity}/combobox`).
+- Khi BE và FE cùng tham chiếu một tập giá trị, bắt buộc dùng chung **một nguồn dữ liệu duy nhất** từ DB (`sy_commons`) / API — cấm khai báo 2 mảng riêng ở 2 bên.
 - Khi cần lấy dữ liệu cho Combobox, phải sử dụng service tương ứng và xử lý kết quả thông qua hook `useApiHandler`.
 - Các giá trị hiển thị trên Combobox phải hỗ trợ đa ngôn ngữ (i18n) theo đúng nhãn hoặc mã trả về từ API backend.
 

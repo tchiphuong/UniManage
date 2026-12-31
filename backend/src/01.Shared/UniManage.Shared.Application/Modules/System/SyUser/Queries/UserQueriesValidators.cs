@@ -26,7 +26,7 @@ namespace UniManage.Shared.Application.Modules.SyUser.Queries;
         public GetUserByIdQueryValidator()
         {
             RuleFor(x => x.Uuid)
-                .NotEmpty().WithMessage("Uuid must not be empty");
+                .NotEmpty().WithMessage(string.Format(CoreResource.validation_required, nameof(GetUserByIdQuery.Uuid)));
         }
     }
 

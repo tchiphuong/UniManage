@@ -6,15 +6,6 @@ import {
     EyeSlashIcon,
     UserIcon,
 } from "@heroicons/react/24/outline";
-import {
-    Button,
-    Checkbox,
-    FieldError,
-    Form,
-    Input,
-    Label,
-    TextField,
-} from "@heroui/react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Icon } from "@iconify/react";
 import { useTranslations } from "next-intl";
@@ -23,6 +14,15 @@ import { Controller, useForm } from "react-hook-form";
 import * as z from "zod";
 
 import { LanguageSwitcher } from "@/components";
+import {
+    Button,
+    Checkbox,
+    FieldError,
+    Form,
+    Input,
+    Label,
+    TextField,
+} from "@/components/common";
 import { useAuth } from "@/hooks/use-auth";
 import { useRouter } from "@/i18n/navigation";
 import { setAccessToken } from "@/lib";

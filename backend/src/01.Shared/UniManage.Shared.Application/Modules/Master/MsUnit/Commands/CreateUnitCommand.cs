@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
@@ -29,11 +29,11 @@ public sealed class CreateUnitCommandValidator : AbstractValidator<CreateUnitCom
 {
     public CreateUnitCommandValidator()
     {
-        RuleFor(x => x.Code).Cascade(CascadeMode.Stop).NotEmpty().WithMessage("Code is required").Length(1, 50).WithMessage("Code must be between 1 and 50 characters").Must(ValidationHelper.IsValidUserCode).WithMessage("Code allows only alphanumeric and underscore").MustAsync(async (code, cancel) => !await IsCodeExistsAsync(code)).WithMessage("Code already exists");
+        RuleFor(x => x.Code).Cascade(CascadeMode.Stop).NotEmpty().WithMessage(string.Format(CoreResource.validation_required, CoreResource.lbl_code)).Length(1, 50).WithMessage(string.Format(CoreResource.validation_length, CoreResource.lbl_code, 1, 50)).Must(ValidationHelper.IsValidUserCode).WithMessage(CoreResource.validation_alphanumericOnly).MustAsync(async (code, cancel) => !await IsCodeExistsAsync(code)).WithMessage(CoreResource.validation_alreadyExists);
 
-        RuleFor(x => x.NameVi).NotEmpty().WithMessage("Vietnamese name is required").Length(1, 100).WithMessage("Vietnamese name must be between 1 and 100 characters");
+        RuleFor(x => x.NameVi).NotEmpty().WithMessage(string.Format(CoreResource.validation_required, nameof(CreateUnitCommand.NameVi))).Length(1, 100).WithMessage(string.Format(CoreResource.validation_length, nameof(CreateUnitCommand.NameVi), 1, 100));
 
-        RuleFor(x => x.NameEn).NotEmpty().WithMessage("English name is required").Length(1, 100).WithMessage("English name must be between 1 and 100 characters");
+        RuleFor(x => x.NameEn).NotEmpty().WithMessage(string.Format(CoreResource.validation_required, nameof(CreateUnitCommand.NameEn))).Length(1, 100).WithMessage(string.Format(CoreResource.validation_length, nameof(CreateUnitCommand.NameEn), 1, 100));
     }
 
     private static async Task<bool> IsCodeExistsAsync(string code)

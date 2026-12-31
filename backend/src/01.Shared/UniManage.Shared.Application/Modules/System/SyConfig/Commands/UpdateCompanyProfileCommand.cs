@@ -1,86 +1,95 @@
-﻿using FluentValidation;
-using MediatR;
+﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
 using UniManage.Shared.Domain;
+using UniManage.Shared.Infrastructure.Constant;
+using UniManage.Shared.Infrastructure.Database;
+using UniManage.Shared.Infrastructure.Logging;
+using UniManage.Shared.Infrastructure.Utilities;
 using UniManage.Shared.Resource;
 
-namespace UniManage.Shared.Application.Modules.SyConfig.Commands
+namespace UniManage.Shared.Application.Modules.SyConfig.Commands;
+
+#region Command
+
+/// <summary>
+/// Command to update company profile configuration entries
+/// </summary>
+public sealed class UpdateCompanyProfileCommand : BaseCommand, IRequest<ApiResponse<bool>>, ILoggableCommand
 {
-    #region Command
+    /// <summary>
+    /// Company name
+    /// </summary>
+    public string? CompanyName { get; init; }
 
-    public sealed class UpdateCompanyProfileCommand : BaseCommand, IRequest<ApiResponse<bool>>
+    /// <summary>
+    /// Company address
+    /// </summary>
+    public string? CompanyAddress { get; init; }
+
+    /// <summary>
+    /// Company phone number
+    /// </summary>
+    public string? CompanyPhone { get; init; }
+
+    /// <summary>
+    /// Company email address
+    /// </summary>
+    public string? CompanyEmail { get; init; }
+
+    /// <summary>
+    /// Company tax code
+    /// </summary>
+    public string? CompanyTaxCode { get; init; }
+
+    /// <summary>
+    /// Company logo URL or path
+    /// </summary>
+    public string? CompanyLogo { get; init; }
+}
+
+#endregion
+
+#region Handler
+
+/// <summary>
+/// Handler for updating company profile configuration entries
+/// </summary>
+public sealed class UpdateCompanyProfileCommandHandler : IRequestHandler<UpdateCompanyProfileCommand, ApiResponse<bool>>
+{
+    /// <summary>
+    /// Executes upsert operations for company profile configurations
+    /// </summary>
+    public async Task<ApiResponse<bool>> Handle(UpdateCompanyProfileCommand request, CancellationToken cancellationToken)
     {
-        public string? CompanyName { get; init; }
-        public string? CompanyAddress { get; init; }
-        public string? CompanyPhone { get; init; }
-        public string? CompanyEmail { get; init; }
-        public string? CompanyTaxCode { get; init; }
-        public string? CompanyLogo { get; init; }
-    }
-
-    #endregion
-
-    #region Validator
-
-    public sealed class UpdateCompanyProfileCommandValidator : AbstractValidator<UpdateCompanyProfileCommand>
-    {
-        public UpdateCompanyProfileCommandValidator()
+        var username = request.HeaderInfo?.Username;
+        if (string.IsNullOrEmpty(username))
         {
-            RuleFor(x => x.CompanyEmail)
-                .EmailAddress().When(x => !string.IsNullOrEmpty(x.CompanyEmail))
-                .WithMessage(CoreResource.validation_invalidFormat);
+            return ResponseHelper.Error<bool>(CoreResource.common_unauthorized);
         }
-    }
 
-    #endregion
-
-    #region Handler
-
-    public sealed class UpdateCompanyProfileCommandHandler : IRequestHandler<UpdateCompanyProfileCommand, ApiResponse<bool>>
-    {
-        public async Task<ApiResponse<bool>> Handle(UpdateCompanyProfileCommand request, CancellationToken cancellationToken)
+        using (var dbContext = new DbContext(openTransaction: true))
         {
-            var log = new ApiLogModel(request.HeaderInfo)
-            {
-                Parameters = new List<LogParamModel>
-                {
-                    new(nameof(request.CompanyName), request.CompanyName),
-                    new(nameof(request.CompanyAddress), request.CompanyAddress),
-                    new(nameof(request.CompanyPhone), request.CompanyPhone),
-                    new(nameof(request.CompanyEmail), request.CompanyEmail),
-                    new(nameof(request.CompanyTaxCode), request.CompanyTaxCode),
-                    new(nameof(request.CompanyLogo), request.CompanyLogo)
-                }
-            };
-
-            var username = request.HeaderInfo?.Username;
-            if (string.IsNullOrEmpty(username))
-            {
-                return ResponseHelper.Error<bool>(CoreResource.common_unauthorized);
-            }
-
             try
             {
-                using var dbContext = new DbContext(openTransaction: true);
-
-                var configCodes = new[] { 
-                    CoreConstant.ConfigCode.CompanyName, 
-                    CoreConstant.ConfigCode.CompanyAddress, 
-                    CoreConstant.ConfigCode.CompanyPhone, 
-                    CoreConstant.ConfigCode.CompanyEmail, 
-                    CoreConstant.ConfigCode.CompanyTaxCode, 
-                    CoreConstant.ConfigCode.CompanyLogo 
+                var configCodes = new[]
+                {
+                    CoreConstant.ConfigCode.CompanyName,
+                    CoreConstant.ConfigCode.CompanyAddress,
+                    CoreConstant.ConfigCode.CompanyPhone,
+                    CoreConstant.ConfigCode.CompanyEmail,
+                    CoreConstant.ConfigCode.CompanyTaxCode,
+                    CoreConstant.ConfigCode.CompanyLogo
                 };
-                
+
                 var configs = await dbContext.Set<SyConfigs>()
                     .Where(c => configCodes.Contains(c.ConfigCode))
                     .ToListAsync(cancellationToken);
 
-                // Helper local function to update or add config
+                // Update existing config or insert a new entry if missing
                 void UpdateOrAddConfig(string code, string? value)
                 {
                     if (value == null) return;
-                    
+
                     var config = configs.FirstOrDefault(c => c.ConfigCode == code);
                     if (config != null)
                     {
@@ -115,29 +124,16 @@ namespace UniManage.Shared.Application.Modules.SyConfig.Commands
                 await dbContext.SaveChangesAsync(cancellationToken);
                 await dbContext.CommitAsync();
 
-                var response = ResponseHelper.Success(true, CoreResource.common_updateSuccess);
-                log.ReturnCode = response.ReturnCode;
-                return response;
+                return ResponseHelper.Success(true, string.Format(CoreResource.common_updateSuccess, CoreResource.lbl_config));
             }
             catch (Exception ex)
             {
-                log.IsException = true;
-                log.Message = ex.Message;
-                log.ReturnCode = UniManage.Shared.Infrastructure.Constant.CoreApiReturnCode.ExceptionOccurred;
+                await dbContext.RollbackAsync();
+                UniLogger.Error($"Error updating company profile: {ex.Message}", ex);
                 return ResponseHelper.Error<bool>(CoreResource.common_error);
-            }
-            finally
-            {
-                UniLogManager.WriteApiLog(log);
             }
         }
     }
-
-    #endregion
 }
 
-
-
-
-
-
+#endregion

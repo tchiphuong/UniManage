@@ -62,21 +62,13 @@ export interface ActionPermissionModel {
 }
 
 /**
- * Function node grouping actions for permission matrix (Screen: Roles)
- */
-export interface FunctionPermissionModel {
-    functionCode: string;
-    functionName: string;
-    actions: ActionPermissionModel[];
-}
-
-/**
- * Group of functions for permission matrix hierarchy (Screen: Roles)
+ * Permission matrix row returned from GET /api/v1/roles/{roleCode}/permissions
  */
 export interface RolePermissionMatrixModel {
+    functionCode: string;
+    functionName: string;
     groupCode: string;
-    groupName: string;
-    functions: FunctionPermissionModel[];
+    actions: ActionPermissionModel[];
 }
 
 /**

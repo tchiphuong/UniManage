@@ -183,3 +183,14 @@ public class UsersController : BaseController
 - Strategy Pattern via `ISocialAuthProvider` interface
 - Register providers in `ApplicationModule` (Autofac)
 - Use `SocialAuthProviderFactory` in Handlers
+
+## Mobile-Ready API Checklist
+
+Every API serves both **Web (Next.js)** and **Mobile (iOS PWA & Android Native/Hybrid)**. Verify before finishing any endpoint:
+
+- [ ] **Pre-Release**: API sạch, gọn, khớp 100% schema DB thật (không giữ field giả/thừa)? *(Sau khi Go-Live v1.0 mới siết strict backward compatibility trên `/api/v1/`).*
+- [ ] Works statelessly with `Authorization: Bearer <token>` only (no cookie dependency)?
+- [ ] Uses pagination (`PagedResponse<T>`), lean payload, and no HTML/Web-only styling?
+- [ ] Returns `camelCase` `ApiResponse<T>` and `FieldError[]` keyed by field name for form highlighting?
+- [ ] Reads multi-device context from `HeaderInfoFilter` (`Device-Id`, `Device-Type`, `App-Version`, `Accept-Language`, `X-Timezone-Offset`)?
+- [ ] **Zero hardcoded messages**: Run regex audit for `.WithMessage("...")` and `ResponseHelper.*("...")` — MUST return **0 hits** (use `CoreResource.*` only).
